@@ -25,11 +25,14 @@ export function PriceControls({
   years,
   frequency = false,
   gdp = true,
+  real = true,
   showRange = true,
 }: {
   years: string[];
   frequency?: boolean;
   gdp?: boolean;
+  /** Real-terms needs a deflator. Without one, the control is omitted so the chart cannot claim an adjustment it does not make. */
+  real?: boolean;
   showRange?: boolean;
 }) {
   const view = usePriceView();
@@ -56,17 +59,19 @@ export function PriceControls({
           onChange={view.setFreq}
         />
       ) : null}
-      <Segmented
-        label="Price basis"
-        value={view.mode}
-        options={[
-          { value: "nominal", label: "Nominal" },
-          { value: "real", label: "Real terms" },
-          ...(gdp ? [{ value: "gdp" as const, label: "% of GDP" }] : []),
-        ]}
-        onChange={view.setMode}
-      />
-      {view.mode === "real" ? (
+      {real || gdp ? (
+        <Segmented
+          label="Price basis"
+          value={real || view.mode !== "real" ? view.mode : "nominal"}
+          options={[
+            { value: "nominal", label: "Nominal" },
+            ...(real ? [{ value: "real" as const, label: "Real terms" }] : []),
+            ...(gdp ? [{ value: "gdp" as const, label: "% of GDP" }] : []),
+          ]}
+          onChange={view.setMode}
+        />
+      ) : null}
+      {real && view.mode === "real" ? (
         <ChoiceSelect
           label="Base year"
           value={selectedBase}

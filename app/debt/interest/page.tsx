@@ -9,6 +9,7 @@ import { perDayMillions, shareOfReceipts } from "@/lib/debt-interest";
 import { formatGbpFromMillions, formatMillions, formatMonthLong, formatPercent } from "@/lib/format";
 import { pageMeta } from "@/lib/meta";
 import { PAGE_COPY } from "@/lib/page-copy";
+import { priceBundle } from "@/lib/prices";
 import { shareCard } from "@/lib/share-card";
 import { readSnapshot, takeSnapshot } from "@/lib/store";
 import { SITE_URL, SOURCES } from "@/lib/site";
@@ -24,8 +25,9 @@ export async function generateMetadata() {
 }
 
 export default async function DebtInterestPage() {
-  const loaded = await readSnapshot("ons-psf");
+  const [loaded, priceLoaded] = await Promise.all([readSnapshot("ons-psf"), readSnapshot("ons-prices")]);
   const ons = takeSnapshot("ons-psf", loaded.snapshot);
+  const prices = takeSnapshot("ons-prices", priceLoaded.snapshot);
   const meta = SOURCES["ons-psf"];
   const interest = ons?.data.series.nmfx?.latest ?? null;
   const receipts = ons?.data.series.jw2o?.latest ?? null;
@@ -83,7 +85,15 @@ export default async function DebtInterestPage() {
           source={<SourceNote publisher={meta.publisher} title="Public sector finances, series NMFX" url={ons.sourceUrl} releaseDate={ons.releaseDate} licenceUrl={meta.licenceUrl} sourceId="ons-psf" />}
         >
           <WhenVisible>
-            <HistoryChart points={months.map((point) => ({ period: point.period, value: point.value / 1000 }))} frequency="month" unit="billion" name="Net interest" gdp={false} showRange={false} />
+            <HistoryChart
+              points={months.map((point) => ({ period: point.period, value: point.value / 1000 }))}
+              frequency="month"
+              unit="billion"
+              name="Net interest"
+              prices={prices ? priceBundle(prices.data) : null}
+              gdp={false}
+              showRange={false}
+            />
           </WhenVisible>
         </ChartFrame>
       </div>

@@ -84,7 +84,7 @@ export default async function PublicSectorFinancesPage() {
         <Link className="underline decoration-neutral-500 underline-offset-4" href="/debt/interest">
           debt interest
         </Link>
-        . The release date on the loaded file is {ons?.nextRelease ? ons.nextRelease : "not stated"}.
+        . {ons?.nextRelease ? `The next release named in the file is ${ons.nextRelease}.` : "The file does not name a next release."} The figures above are from the publication of {formatDateLong(ons?.releaseDate ?? null)}.
       </p>
     </>
   );
