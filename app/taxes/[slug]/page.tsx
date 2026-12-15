@@ -8,6 +8,7 @@ import { RelatedPages } from "@/components/related-pages";
 import { WhenVisible } from "@/components/when-visible";
 import { Breadcrumb, ChartFrame, EmptySource, JsonLd, PageIntro, Reviewed, SourceNote, breadcrumbJsonLd, datasetJsonLd } from "@/components/blocks";
 import { pageMeta } from "@/lib/meta";
+import { priceBundle } from "@/lib/prices";
 import { shareCard } from "@/lib/share-card";
 import { readSnapshot, takeSnapshot } from "@/lib/store";
 import { SITE_URL, SOURCES } from "@/lib/site";
@@ -34,8 +35,9 @@ export default async function TaxPage({ params }: { params: Promise<{ slug: stri
   const { slug } = await params;
   const page = taxPage(slug);
   if (!page) notFound();
-  const loaded = await readSnapshot("hmrc-receipts");
+  const [loaded, priceLoaded] = await Promise.all([readSnapshot("hmrc-receipts"), readSnapshot("ons-prices")]);
   const hmrc = takeSnapshot("hmrc-receipts", loaded.snapshot);
+  const prices = takeSnapshot("ons-prices", priceLoaded.snapshot);
   const facts = hmrc ? taxFacts(page, hmrc.data.annualHistory) : null;
   if (!hmrc || !facts) return <EmptySource name={page.sourceName} />;
   const meta = SOURCES["hmrc-receipts"];
@@ -87,7 +89,7 @@ export default async function TaxPage({ params }: { params: Promise<{ slug: stri
           source={<SourceNote publisher={meta.publisher} title="HMRC tax and NICs receipts" url={hmrc.data.attachmentUrl} releaseDate={hmrc.releaseDate} licenceUrl={meta.licenceUrl} sourceId="hmrc-receipts" />}
         >
           <WhenVisible>
-            <HistoryChart points={taxBillions(facts.points)} frequency="financial" unit="billion" name={page.sourceName} gdp={false} showRange={false} />
+            <HistoryChart points={taxBillions(facts.points)} frequency="financial" unit="billion" name={page.sourceName} prices={prices ? priceBundle(prices.data) : null} gdp={false} showRange={false} />
           </WhenVisible>
         </ChartFrame>
       </div>

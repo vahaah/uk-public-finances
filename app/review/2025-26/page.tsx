@@ -24,7 +24,7 @@ export default async function AnnualReviewPage() {
   const pesa = takeSnapshot("pesa", pesaLoaded.snapshot);
   const ons = takeSnapshot("ons-psf", onsLoaded.snapshot);
   const receipts = hmrc?.data.annualHistory.find((year) => year.year === YEAR) ?? null;
-  const spending = pesa?.data.functions.year === YEAR ? pesa.data.functions : null;
+  const spending = pesa?.data.functionHistory.find((year) => year.year === YEAR) ?? null;
   const borrowing = ons ? financialYearBorrowingMillions(ons.data.series.j5ii?.months ?? []) : null;
   const topSpend = spending ? spendingShares(spending.items, null)[0] : null;
   const sentence = receipts
