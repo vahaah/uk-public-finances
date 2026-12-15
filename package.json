@@ -9,9 +9,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "playwright test",
+    "test:e2e": "playwright test --project=1280 --project=390",
+    "test:layout": "playwright test --project=layout",
+    "test:a11y": "playwright test --project=a11y",
     "fixtures": "tsx scripts/build-snapshots.ts",
     "publish-check": "tsx scripts/publish-check.ts",
     "indexnow": "tsx scripts/indexnow.ts"
@@ -33,6 +36,7 @@
     "zod": "^4.6.6"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.56.1",
     "@tailwindcss/postcss": "^4.1.16",
     "@types/node": "^22.19.0",

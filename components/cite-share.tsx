@@ -24,7 +24,7 @@ export function CiteShare({
   return (
     <div className="mt-3 flex flex-wrap items-center gap-2">
       <Popover>
-        <PopoverTrigger className={textButton} aria-label="Copy a citation for this summary">
+        <PopoverTrigger className={textButton} aria-label="Cite: copy a citation for this summary">
           Cite
         </PopoverTrigger>
         <PopoverContent side="bottom" align="start" sideOffset={8} collisionPadding={12} className={popupPanel}>

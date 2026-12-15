@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/react/collapsible";
 import { useShortcut, useShortcutHint } from "@ui-sdk/react/shortcuts";
 import { Toggle } from "@ui-sdk/react/toggle";
@@ -27,19 +27,17 @@ export function ThemeScript() {
 
 export function Header({ links }: { links: { href: string; label: string }[] }) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
-  const [palette, setPalette] = useState(false);
+  const [menuPath, setMenuPath] = useState<string | null>(null);
+  const [palettePath, setPalettePath] = useState<string | null>(null);
+  const open = menuPath === pathname;
+  const palette = palettePath === pathname;
   const searchKeys = useShortcutHint("mod+k");
   useShortcut("mod+k", (event) => {
     event.preventDefault();
-    setPalette((value) => !value);
+    setPalettePath((current) => (current === pathname ? null : pathname));
   });
-  useEffect(() => {
-    setOpen(false);
-    setPalette(false);
-  }, [pathname]);
   return (
-    <Collapsible open={open} onOpenChange={setOpen} className="contents">
+      <Collapsible open={open} onOpenChange={(next) => setMenuPath(next ? pathname : null)} className="contents">
       <header className="sticky top-0 z-20 border-b border-neutral-200 bg-white/90 backdrop-blur dark:border-neutral-800 dark:bg-black/90">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
           <Link href="/" className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold tracking-tight">
@@ -57,7 +55,7 @@ export function Header({ links }: { links: { href: string; label: string }[] }) 
               className="inline-flex h-11 items-center gap-1.5 rounded-md border border-neutral-300 px-2.5 text-sm md:h-9 dark:border-neutral-700"
               aria-label="Search"
               aria-keyshortcuts={searchKeys.ariaKeyshortcuts}
-              onClick={() => setPalette(true)}
+              onClick={() => setPalettePath(pathname)}
               onMouseEnter={() => void import("@/components/command-palette")}
               onFocus={() => void import("@/components/command-palette")}
             >
@@ -85,7 +83,7 @@ export function Header({ links }: { links: { href: string; label: string }[] }) 
             </Toolbar>
           </nav>
         </CollapsiblePanel>
-        {palette ? <CommandPalette onClose={() => setPalette(false)} /> : null}
+        {palette ? <CommandPalette onClose={() => setPalettePath(null)} /> : null}
       </header>
     </Collapsible>
   );
@@ -131,11 +129,18 @@ function SearchIcon() {
   );
 }
 
+function subscribeTheme(onStoreChange: () => void): () => void {
+  const observer = new MutationObserver(onStoreChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  return () => observer.disconnect();
+}
+
+function themeSnapshot(): boolean {
+  return document.documentElement.classList.contains("dark");
+}
+
 function ThemeToggle() {
-  const [dark, setDark] = useState(false);
-  useEffect(() => {
-    setDark(document.documentElement.classList.contains("dark"));
-  }, []);
+  const dark = useSyncExternalStore(subscribeTheme, themeSnapshot, () => false);
   return (
     <Toggle
       pressed={dark}
@@ -143,7 +148,6 @@ function ThemeToggle() {
       onPressedChange={(next) => {
         document.documentElement.classList.toggle("dark", next);
         localStorage.setItem("theme", next ? "dark" : "light");
-        setDark(next);
       }}
       className="inline-flex size-11 items-center justify-center rounded-md border border-neutral-300 md:size-9 dark:border-neutral-700"
     >

@@ -10,8 +10,8 @@ export function WhenVisible({ children, minHeight = 256 }: { children: ReactNode
     const node = ref.current;
     if (!node) return;
     if (typeof IntersectionObserver === "undefined") {
-      setShow(true);
-      return;
+      const frame = requestAnimationFrame(() => setShow(true));
+      return () => cancelAnimationFrame(frame);
     }
     const observer = new IntersectionObserver(
       (entries) => {

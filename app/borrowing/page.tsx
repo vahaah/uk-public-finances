@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { CiteShare } from "@/components/cite-share";
 import { JumpTo } from "@/components/jump-to";
 import { TopicStory } from "@/components/topic-story";
@@ -90,9 +92,9 @@ export default async function BorrowingPage() {
                 forecasts
               </a>
               , and how past forecasts turned out is on{" "}
-              <a className="underline decoration-neutral-500 underline-offset-4" href="/budgets">
+              <Link className="underline decoration-neutral-500 underline-offset-4" href="/budgets">
                 Budgets
-              </a>
+              </Link>
               .
             </p>
           </>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Accordion, AccordionHeader, AccordionItem, AccordionPanel, AccordionTrigger } from "@ui-sdk/react/accordion";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 import { CiteShare } from "@/components/cite-share";
 import { GlossaryText } from "@/components/glossary-term";
@@ -10,14 +10,20 @@ import type { FaqItem } from "@/lib/content";
 import { faqAnchor } from "@/lib/faq-anchor";
 import { SITE_URL } from "@/lib/site";
 
+function readHash(): string {
+  return window.location.hash.replace(/^#/, "");
+}
+
+function subscribeHash(onStoreChange: () => void): () => void {
+  window.addEventListener("hashchange", onStoreChange);
+  return () => window.removeEventListener("hashchange", onStoreChange);
+}
+
 export function FaqList({ items }: { items: FaqItem[] }) {
   const first = faqAnchor(items[0]?.question ?? "faq");
-  const [value, setValue] = useState<string[]>([first]);
-  useEffect(() => {
-    const id = window.location.hash.replace(/^#/, "");
-    if (!id) return;
-    setValue((current) => (current.includes(id) ? current : [...current, id]));
-  }, []);
+  const hash = useSyncExternalStore(subscribeHash, readHash, () => "");
+  const [chosen, setChosen] = useState<string[] | null>(null);
+  const value = chosen ?? (hash ? Array.from(new Set([first, hash])) : [first]);
   return (
     <Accordion
       multiple
@@ -25,7 +31,7 @@ export function FaqList({ items }: { items: FaqItem[] }) {
       keepMounted
       hiddenUntilFound
       value={value}
-      onValueChange={setValue}
+      onValueChange={setChosen}
       className="max-w-[68ch] divide-y divide-neutral-200 dark:divide-neutral-800"
     >
       {items.map((item, index) => {

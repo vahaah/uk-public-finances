@@ -39,7 +39,7 @@ export function ChartTools({ chartId, url }: { chartId: string; url: string }) {
         <button
           type="button"
           className={textButton}
-          aria-label="Download this chart as a PNG"
+          aria-label="Download PNG of this chart"
           onClick={() => {
             const svg = largestSvg(document.getElementById(chartId));
             if (!svg) {

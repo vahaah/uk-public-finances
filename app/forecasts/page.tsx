@@ -86,9 +86,9 @@ export default async function ForecastsPage() {
             </p>
             <p className="mt-2">
               Borrowing is not spread evenly across the months, so the fairest comparison is with the same point last year. For{" "}
-              <a className="underline decoration-neutral-500 underline-offset-4" href="/budgets">
+              <Link className="underline decoration-neutral-500 underline-offset-4" href="/budgets">
                 how past forecasts turned out
-              </a>
+              </Link>
               , see each Budget. Monthly figures are on{" "}
               <a className="underline decoration-neutral-500 underline-offset-4" href="/borrowing">
                 UK government borrowing
