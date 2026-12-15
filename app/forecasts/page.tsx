@@ -6,7 +6,8 @@ import { Disclosure } from "@/components/disclosure";
 import { ForecastTrackChart, SmallSeriesChart } from "@/components/lazy-charts";
 import { RelatedPages } from "@/components/related-pages";
 import { WhenVisible } from "@/components/when-visible";
-import { Breadcrumb, ChartFrame, DataTable, EmptySource, JsonLd, PageIntro, SourceNote, breadcrumbJsonLd, datasetJsonLd } from "@/components/blocks";
+import { Breadcrumb, ChartFrame, DataTable, EmptySource, JsonLd, PageIntro, Reviewed, SourceNote, breadcrumbJsonLd, datasetJsonLd } from "@/components/blocks";
+import { budgetForecastSentence } from "@/lib/headlines";
 import { formatBillions, formatMonth, formatMonthYear, formatPercent, roundBn } from "@/lib/format";
 import { cumulativeYear, forecastFor, outturnFor, recentWindow, shareOf, vintageLabel } from "@/lib/forecasts-view";
 import { pageMeta } from "@/lib/meta";
@@ -27,9 +28,14 @@ function previousFy(fy: string): string {
 }
 
 export default async function ForecastsPage() {
-  const [onsLoaded, obrLoaded] = await Promise.all([readSnapshot("ons-psf"), readSnapshot("obr-databank")]);
+  const [onsLoaded, obrLoaded, efoLoaded] = await Promise.all([readSnapshot("ons-psf"), readSnapshot("obr-databank"), readSnapshot("budgets-obr")]);
   const ons = takeSnapshot("ons-psf", onsLoaded.snapshot);
   const obr = takeSnapshot("obr-databank", obrLoaded.snapshot);
+  const efo = takeSnapshot("budgets-obr", efoLoaded.snapshot);
+  const central = efo?.data.efo?.data?.central ?? null;
+  const budgetForecast = central ? budgetForecastSentence(central) : null;
+  const inflation = central?.cpi[0] ?? null;
+  const bankRate = central ? central.bankRate.find((point) => point.period === `${central.gdp[0]?.period ?? ""}Q4` && point.current != null) : null;
   const meta = SOURCES["obr-databank"];
   const onsMeta = SOURCES["ons-psf"];
   const fyData = ons?.data.financialYear ?? null;
@@ -87,11 +93,55 @@ export default async function ForecastsPage() {
               <a className="underline decoration-neutral-500 underline-offset-4" href="/borrowing">
                 UK government borrowing
               </a>
+              . GDP, inflation and Bank Rate are on the{" "}
+              <Link className="underline decoration-neutral-500 underline-offset-4" href="/forecasts/economy">
+                OBR economy forecast
+              </Link>
               .
             </p>
+            <Reviewed updated={laterStamp(efo?.releaseDate, obr?.releaseDate, ons?.releaseDate)} reviewed={laterStamp(efo?.retrievedAt, obr?.retrievedAt)} />
           </>
         }
       />
+      {budgetForecast || inflation || bankRate ? (
+        <section className="mb-8 max-w-[68ch] space-y-6 text-sm leading-6">
+          {budgetForecast ? (
+            <div>
+              <h2 className="text-xl font-semibold tracking-tight">OBR budget forecast</h2>
+              <p className="mt-2">{budgetForecast} The figure is public sector net borrowing for the financial year, from the OBR aggregates table.</p>
+            </div>
+          ) : null}
+          {bankRate?.current != null && central ? (
+            <div>
+              <h2 className="text-xl font-semibold tracking-tight">OBR interest rate forecast</h2>
+              <p className="mt-2">
+                The OBR&apos;s {central.currentLabel} forecast puts Bank Rate at {formatPercent(bankRate.current)} in the fourth quarter of {bankRate.period.slice(0, 4)}
+                {bankRate.previous != null && central.previousLabel ? `, against ${formatPercent(bankRate.previous)} in its ${central.previousLabel} forecast` : ""}. The quarterly path is on the{" "}
+                <Link className="underline decoration-neutral-500 underline-offset-4" href="/forecasts/economy#economy-bank-rate">
+                  economy forecast
+                </Link>
+                . The Bank of England&apos;s latest Bank Rate, which is an outturn rather than a forecast, is on{" "}
+                <Link className="underline decoration-neutral-500 underline-offset-4" href="/debt#yields">
+                  debt and gilts
+                </Link>
+                .
+              </p>
+            </div>
+          ) : null}
+          {inflation && central ? (
+            <div>
+              <h2 className="text-xl font-semibold tracking-tight">OBR inflation forecast</h2>
+              <p className="mt-2">
+                The OBR&apos;s {central.currentLabel} forecast is for CPI inflation of {formatPercent(inflation.value)} in {inflation.period}. The path for later years is on the{" "}
+                <Link className="underline decoration-neutral-500 underline-offset-4" href="/forecasts/economy#economy-cpi">
+                  economy forecast
+                </Link>
+                .
+              </p>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
       <StoryStepper current="/forecasts" />
       {fyData && fy ? (
         <ChartFrame
@@ -194,6 +244,7 @@ export default async function ForecastsPage() {
         links={[
           { href: "/borrowing", label: "UK government borrowing" },
           { href: "/budgets", label: "How each UK Budget turned out" },
+          { href: "/forecasts/economy", label: "OBR GDP, inflation and Bank Rate" },
           { href: "/forecasts/history", label: "OBR databank since 1946" },
         ]}
       />

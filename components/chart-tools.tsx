@@ -4,6 +4,7 @@ import { announce } from "@ui-sdk/core";
 import { useEffect, useState } from "react";
 
 import { textButton } from "@/components/ui/popup-classes";
+import { trackEvent } from "@/lib/plausible-events";
 
 /** Copy a chart anchor, and save an SVG chart as a PNG. HTML-only figures keep the link and skip the PNG. */
 export function ChartTools({ chartId, url }: { chartId: string; url: string }) {
@@ -45,6 +46,7 @@ export function ChartTools({ chartId, url }: { chartId: string; url: string }) {
               note("Chart not ready");
               return;
             }
+            trackEvent("PNG download");
             void saveSvgPng(svg, chartId)
               .then(() => note("PNG saved"))
               .catch(() => note("Could not save the PNG"));

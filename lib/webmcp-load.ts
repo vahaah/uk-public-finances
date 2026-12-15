@@ -91,6 +91,18 @@ async function chartById(ref: ChartRef): Promise<ChartPayload | null> {
     const points = (functions?.items ?? []).map((item) => ({ period: item.name, value: Number(item.value.toFixed(1)) }));
     return seriesChart(id, functions ? `Spending on services by function, ${functions.year}` : "Spending by function", "£ billion", "HM Treasury", "PESA table 4.2", [{ name: "Spending on services", points }]);
   }
+  if (id === "economy-gdp" || id === "economy-cpi" || id === "economy-unemployment" || id === "economy-bank-rate") {
+    const obr = takeSnapshot("budgets-obr", (await readSnapshot("budgets-obr")).snapshot);
+    const central = obr?.data.efo?.data?.central;
+    if (!central) return seriesChart(id, "OBR economy forecast", "Percent", "Office for Budget Responsibility", "Economic and fiscal outlook", []);
+    if (id === "economy-gdp") return seriesChart(id, "OBR real GDP growth forecast", "Percent", "Office for Budget Responsibility", "EFO table 2.3", [{ name: "GDP growth", points: central.gdp }]);
+    if (id === "economy-cpi") return seriesChart(id, "OBR CPI inflation forecast", "Percent", "Office for Budget Responsibility", "EFO table 2.3", [{ name: "CPI inflation", points: central.cpi }]);
+    if (id === "economy-unemployment") return seriesChart(id, "OBR unemployment rate forecast", "Percent", "Office for Budget Responsibility", "EFO table 2.3", [{ name: "Unemployment rate", points: central.unemployment }]);
+    const from = central.gdp[0] ? `${Number(central.gdp[0].period) - 1}Q1` : "2025Q1";
+    return seriesChart(id, "OBR Bank Rate forecast", "Percent", "Office for Budget Responsibility", "EFO interest-rate chart", [
+      { name: central.currentLabel, points: central.bankRate.filter((point) => point.period >= from && point.current != null).map((point) => ({ period: point.period, value: point.current ?? 0 })) },
+    ]);
+  }
   if (id === "yields" && path === "/debt") {
     const boe = takeSnapshot("boe-yields", (await readSnapshot("boe-yields")).snapshot);
     const bank = tail(boe?.data.series.IUDBEDR.points ?? [], 12).map((point) => ({ period: point.date, value: Number(point.value.toFixed(2)) }));

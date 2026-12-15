@@ -33,13 +33,13 @@ export function indexNowUrls(sourceId: SourceId, events: { slug: string }[], exp
       paths = ["/taxpayers"];
       break;
     case "obr-databank":
-      paths = ["/forecasts", "/forecasts/history", "/faq"];
+      paths = ["/forecasts", "/forecasts/economy", "/forecasts/history", "/faq"];
       break;
     case "budgets-events":
       paths = ["/budgets", ...budgets];
       break;
     case "budgets-obr":
-      paths = ["/budgets", "/budgets/rules", "/forecasts", "/taxpayers", ...budgets, ...explained];
+      paths = ["/budgets", "/budgets/rules", "/forecasts", "/forecasts/economy", "/taxpayers", ...budgets, ...explained];
       break;
     case "ofgem-cap":
       paths = explained;

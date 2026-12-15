@@ -1,23 +1,31 @@
 import Link from "next/link";
 
 import { CiteShare } from "@/components/cite-share";
+import { FaqList } from "@/components/faq-list";
 import { JumpTo } from "@/components/jump-to";
 import { PersonalTaxNote } from "@/components/personal-tax-note";
 import { RelatedPages } from "@/components/related-pages";
-import { Breadcrumb, ChartFrame, DataTable, EmptySource, JsonLd, PageIntro, SourceNote, Stat, breadcrumbJsonLd, datasetJsonLd } from "@/components/blocks";
+import { Breadcrumb, ChartFrame, DataTable, EmptySource, JsonLd, PageIntro, Reviewed, SourceNote, Stat, breadcrumbJsonLd, datasetJsonLd, faqPageJsonLd } from "@/components/blocks";
+import { GOVUK_TAX_CALCULATOR } from "@/lib/faq";
 import { formatBillions, formatPercent } from "@/lib/format";
+import { taxpayersSentence } from "@/lib/headlines";
 import { pageMeta } from "@/lib/meta";
 import { PAGE_COPY } from "@/lib/page-copy";
 import { laterStamp } from "@/lib/sitemap-entries";
+import { shareCard } from "@/lib/share-card";
 import { readSnapshot, takeSnapshot } from "@/lib/store";
 import { SITE_URL, SOURCES } from "@/lib/site";
 import { DistributionalImpactFigure, DistributionalLevelsFigure } from "@/components/distributional-figures";
 
-export const metadata = pageMeta({
-  title: PAGE_COPY.taxpayers.title,
-  description: PAGE_COPY.taxpayers.description,
-  path: "/taxpayers",
-});
+export async function generateMetadata() {
+  const card = await shareCard("/taxpayers");
+  return pageMeta({
+    title: PAGE_COPY.taxpayers.title,
+    description: card?.description ?? PAGE_COPY.taxpayers.description,
+    path: "/taxpayers",
+    og: card ? { kicker: card.kicker, title: card.sentence, alt: card.sentence, version: card.version } : undefined,
+  });
+}
 
 export default async function TaxpayersPage() {
   const [loaded, obrLoaded] = await Promise.all([readSnapshot("hmrc-income-tax"), readSnapshot("budgets-obr")]);
@@ -29,13 +37,12 @@ export default async function TaxpayersPage() {
   const { payers, shares } = snapshot.data;
   const year = payers.yearLabel.replace(" to ", "-").replace(/(\d{4})-(\d{4})/, (_, start: string, end: string) => `${start}-${end.slice(2)}`);
   const totalPeople = payers.total == null ? null : payers.total / 1000;
-  const answer =
-    totalPeople == null
-      ? `The number of income taxpayers for tax year ${year} is not available.`
-      : `HMRC projects about ${totalPeople.toLocaleString("en-GB", { maximumFractionDigits: 1 })} million income taxpayers in tax year ${year}.`;
+  const answer = totalPeople == null ? `The number of income taxpayers for tax year ${year} is not available.` : taxpayersSentence(totalPeople, year, shares.top1Percent);
+  const faqs = taxpayerFaq(answer, year, payers, shares);
   return (
     <>
       <JsonLd data={breadcrumbJsonLd("UK income taxpayers and tax bands", "/taxpayers")} />
+      <JsonLd data={faqPageJsonLd("/taxpayers", faqs)} />
       <JsonLd
         data={datasetJsonLd({
           path: "/taxpayers",
@@ -55,6 +62,7 @@ export default async function TaxpayersPage() {
           { href: "#answer", label: "How many pay" },
           { href: "#shares", label: "Who pays" },
           { href: "#by-rate", label: "By tax rate" },
+          { href: "#questions", label: "Questions" },
           { href: "#where-it-goes", label: "Your own tax" },
           ...(distributional ? [{ href: "#households-by-income", label: "Households" }] : []),
         ]}
@@ -67,9 +75,10 @@ export default async function TaxpayersPage() {
             <p id="answer">
               {answer}
               {payers.projected
-                ? " Figures for 2026-27 are projections based on the 2023-24 Survey of Personal Incomes and the OBR's March 2026 Economic and fiscal outlook. The top 1% projection is indicative."
+                ? " Figures for this tax year are HMRC projections based on the Survey of Personal Incomes and the OBR's Economic and fiscal outlook. The top 1% projection is indicative."
                 : ""}
             </p>
+            <Reviewed updated={snapshot.releaseDate} reviewed={snapshot.retrievedAt} />
             <p className="mt-2">
               Cash income tax received is on{" "}
               <Link className="underline decoration-neutral-500 underline-offset-4" href="/receipts">
@@ -138,6 +147,10 @@ export default async function TaxpayersPage() {
           ])}
         />
       </ChartFrame>
+      <section id="questions" className="mt-8 scroll-mt-28">
+        <h2 className="mb-2 text-sm font-medium">Questions</h2>
+        <FaqList items={faqs} />
+      </section>
       {distributional ? (
         <section id="households-by-income" className="mt-8 scroll-mt-40 md:scroll-mt-28">
           <h2 className="mb-1 text-sm font-medium">Tax and spending by household income</h2>
@@ -157,6 +170,36 @@ export default async function TaxpayersPage() {
       <RelatedPages links={[{ href: "/receipts", label: "UK tax receipts" }]} />
     </>
   );
+}
+
+function taxpayerFaq(
+  answer: string,
+  year: string,
+  payers: { bands: { name: string; value: number }[]; projected: boolean },
+  shares: { top1Percent: number | null; top10Percent: number | null },
+) {
+  const bands = payers.bands.map((band) => `${bandLabel(band.name)} ${band.value.toLocaleString("en-GB")} thousand`).join(", ");
+  return [
+    { question: "How many people pay income tax in the UK?", answer },
+    {
+      question: "How many people pay the basic, higher and additional rates?",
+      answer: `In ${year}, HMRC's breakdown by highest rate paid is ${bands}. Counts are in thousands of people.`,
+    },
+    {
+      question: "What share of income tax does the top 1% pay?",
+      answer:
+        shares.top1Percent == null
+          ? "The top 1% share is not in the loaded HMRC table."
+          : `HMRC projects that the top 1% of income taxpayers pay ${formatPercent(shares.top1Percent)} of income tax in ${year}${shares.top10Percent == null ? "" : `, and the top 10% pay ${formatPercent(shares.top10Percent)}`}. The top 1% projection is indicative.`,
+    },
+    {
+      question: "Are these income taxpayer figures a projection?",
+      answer: payers.projected
+        ? `Yes. The ${year} counts are an HMRC projection, not a count of tax records for that year. For the tax on a salary, use the GOV.UK income tax calculator.`
+        : `The ${year} counts are HMRC's published taxpayer numbers. For the tax on a salary, use the GOV.UK income tax calculator.`,
+      links: [{ href: GOVUK_TAX_CALCULATOR, label: "GOV.UK income tax calculator" }],
+    },
+  ];
 }
 
 function bandLabel(name: string): string {

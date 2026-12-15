@@ -184,7 +184,15 @@ export default async function HomePage() {
           <Link className="underline decoration-neutral-500 underline-offset-4" href="/debt">
             national debt
           </Link>
-          .
+          . This budget summary is the latest month. The{" "}
+          <Link className="underline decoration-neutral-500 underline-offset-4" href="/forecasts">
+            OBR budget forecast
+          </Link>{" "}
+          and the{" "}
+          <Link className="underline decoration-neutral-500 underline-offset-4" href="/forecasts/economy">
+            GDP, inflation and interest-rate forecast
+          </Link>{" "}
+          are separate.
         </p>
       </section>
       <HomeStory />

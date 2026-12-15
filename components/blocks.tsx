@@ -6,7 +6,7 @@ import { formatRelease } from "@/lib/format";
 import type { SourceId } from "@/lib/schema";
 import { SITE_URL } from "@/lib/site";
 
-export { articleJsonLd, AUTHOR_JSON_LD, breadcrumbJsonLd, datasetJsonLd, websiteJsonLd, type DatasetSource } from "@/lib/jsonld";
+export { articleJsonLd, AUTHOR_JSON_LD, breadcrumbJsonLd, datasetJsonLd, faqPageJsonLd, websiteJsonLd, type DatasetSource } from "@/lib/jsonld";
 
 export function PageIntro({
   kicker,
@@ -259,6 +259,24 @@ export function DataTable({ columns, rows }: { columns: string[]; rows: (string 
         </tbody>
       </table>
     </div>
+  );
+}
+
+export function Reviewed({ updated, reviewed }: { updated: string | null; reviewed: string | null }) {
+  if (!updated && !reviewed) return null;
+  return (
+    <p className="mt-2 text-xs text-neutral-700 dark:text-neutral-300">
+      {updated ? (
+        <>
+          Last updated <time dateTime={updated.slice(0, 10)}>{formatRelease(updated)}</time>.{" "}
+        </>
+      ) : null}
+      {reviewed ? (
+        <>
+          Last reviewed <time dateTime={reviewed.slice(0, 10)}>{formatRelease(reviewed)}</time>.
+        </>
+      ) : null}
+    </p>
   );
 }
 

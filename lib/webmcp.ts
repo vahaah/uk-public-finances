@@ -121,6 +121,10 @@ export const CHARTS: ChartRef[] = [
   { id: "by-year", path: "/receipts" },
   { id: "by-function", path: "/spending" },
   { id: "yields", path: "/debt" },
+  { id: "economy-gdp", path: "/forecasts/economy" },
+  { id: "economy-cpi", path: "/forecasts/economy" },
+  { id: "economy-unemployment", path: "/forecasts/economy" },
+  { id: "economy-bank-rate", path: "/forecasts/economy" },
 ];
 
 const MONTHLY: Record<string, string> = {

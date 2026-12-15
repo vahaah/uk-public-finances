@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { parseBoeCsv } from "@/lib/parsers/boe";
@@ -9,7 +9,10 @@ import { parsePriceDirectory } from "@/lib/parsers/prices";
 import { parsePesa } from "@/lib/parsers/pesa";
 import { parseAnnex9 } from "@/lib/parsers/ofgem";
 import { parseDfePerPupil, parseHmtDeflators, parseIndependentForecasts } from "@/lib/parsers/extras";
+import { parseEfoCharts } from "@/lib/budgets/efo";
+import { parseHeadroomWorkbook } from "@/lib/budgets/forecasts";
 import { loadSeedEvents } from "@/lib/budgets/seed";
+import { readXlsx } from "@/lib/sheets";
 import { parseIncomeTax } from "@/lib/parsers/taxpayers";
 import { snapshotSchemas, type SourceId } from "@/lib/schema";
 import { buildEnvelope } from "@/lib/snapshot";
@@ -138,26 +141,38 @@ async function main(): Promise<void> {
   const lastUpdated = typeof (sales.body as { LastUpdated?: string }).LastUpdated === "string"
     ? (sales.body as { LastUpdated: string }).LastUpdated
     : sales.capturedAt;
+  const events = loadSeedEvents();
   write("budgets-events", buildEnvelope({
     sourceId: "budgets-events",
     retrievedAt: FIXTURE_RETRIEVED_AT,
     releaseDate: null,
     nextRelease: null,
     sourceUrl: "https://www.gov.uk/api/search.json",
-    data: { events: loadSeedEvents(), checkedAt: null },
+    data: { events, checkedAt: null },
   }));
+  const efoDir = path.join(root, "fixtures/raw/obr/efo");
+  const efoPaths = readdirSync(efoDir).filter((name) => name.endsWith(".xlsx")).sort();
+  const efoBooks = await Promise.all(efoPaths.map((name) => readXlsx(readFileSync(path.join(efoDir, name)), 60)));
+  const efoParsed = efoBooks.length > 0 ? parseEfoCharts(efoBooks) : null;
+  const efoEvent = efoParsed?.currentLabel ? eventDateForLabel(efoParsed.currentLabel, events) : null;
+  const efo = efoParsed ? { ...efoParsed, eventDate: efoEvent } : null;
+  const chapter7 = efoPaths.find((name) => name.includes("chapter-7"));
+  const headroom = chapter7
+    ? await parseHeadroomWorkbook(readFileSync(path.join(efoDir, chapter7)), events.map((event) => ({ name: event.name, date: event.date })))
+    : { asOf: null, rows: [] };
   write("budgets-obr", buildEnvelope({
     sourceId: "budgets-obr",
     retrievedAt: FIXTURE_RETRIEVED_AT,
-    releaseDate: null,
+    releaseDate: efo?.eventDate ?? headroom.asOf,
     nextRelease: null,
-    sourceUrl: "https://obr.uk/data/",
-    sourceTitle: "OBR files uploaded to Blob",
+    sourceUrl: "https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/",
+    sourceTitle: "OBR Economic and fiscal outlook, October 2026",
     data: {
+      efo: { loaded: Boolean(efo), files: efoPaths.map((name) => `fixtures/raw/obr/efo/${name}`), data: efo },
       historical: { loaded: false, asOf: null, vintages: [] },
       measures: { loaded: false, asOf: null, rows: [] },
       evaluation: { loaded: false, asOf: null, rows: [] },
-      headroom: { loaded: false, asOf: null, rows: [] },
+      headroom: headroom.rows.length > 0 ? { loaded: true, ...headroom } : { loaded: false, asOf: null, rows: [] },
       distributional: {
         file: "manual/hmt/distributional/budget-2026.json",
         data: JSON.parse(readFileSync(path.join(root, "fixtures/raw/hmt/distributional/budget-2026.json"), "utf8")) as unknown,
@@ -184,6 +199,15 @@ async function main(): Promise<void> {
     sourceUrl: sales.url,
     data: parseDmoSales(sales.body),
   }));
+}
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+function eventDateForLabel(label: string, events: { date: string; obrForecast: string }[]): string | null {
+  const [month, year] = label.split(" ");
+  const prefix = `${year}-${String(MONTHS.indexOf(month ?? "") + 1).padStart(2, "0")}`;
+  const matches = events.filter((event) => event.date.startsWith(prefix) && event.obrForecast !== "no");
+  return matches.length === 1 ? (matches[0]?.date ?? null) : null;
 }
 
 function write(sourceId: SourceId, snapshot: unknown): void {

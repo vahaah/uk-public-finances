@@ -78,6 +78,15 @@ export default async function BudgetsPage() {
           <Link className="underline decoration-neutral-400 underline-offset-4" href="/budgets/rules">
             Fiscal rules
           </Link>
+          . The latest{" "}
+          <Link className="underline decoration-neutral-400 underline-offset-4" href="/forecasts">
+            borrowing forecast
+          </Link>{" "}
+          and{" "}
+          <Link className="underline decoration-neutral-400 underline-offset-4" href="/forecasts/economy">
+            economy forecast
+          </Link>{" "}
+          are published with each Budget.
         </p>
       </section>
       <section id="borrowing-forecasts" className="mb-8 scroll-mt-28">

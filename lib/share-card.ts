@@ -5,12 +5,14 @@ import {
   borrowingCard,
   cardVersion,
   debtCard,
+  economyCard,
   eventCard,
   explainedCard,
   explainedSentence,
   homeCard,
   receiptsCard,
   spendingCard,
+  taxpayersCard,
   type ShareCopy,
 } from "@/lib/headlines";
 import { PAGE_COPY } from "@/lib/page-copy";
@@ -26,6 +28,8 @@ export async function shareCard(path: string): Promise<ShareCopy | null> {
   if (path === "/debt") return debtShare();
   if (path === "/receipts") return receiptsShare();
   if (path === "/spending") return spendingShare();
+  if (path === "/taxpayers") return taxpayersShare();
+  if (path === "/forecasts/economy") return economyShare();
   const explained = /^\/budgets\/([^/]+)\/explained$/.exec(path);
   if (explained) return explainedShare(explained[1] ?? "");
   const event = /^\/budgets\/([^/]+)$/.exec(path);
@@ -85,6 +89,20 @@ async function spendingShare(): Promise<ShareCopy | null> {
     pesa.data.functions.totalManagedExpenditure,
     cardVersion(pesa.releaseDate, pesa.retrievedAt),
   );
+}
+
+async function taxpayersShare(): Promise<ShareCopy | null> {
+  const tax = takeSnapshot("hmrc-income-tax", (await readSnapshot("hmrc-income-tax")).snapshot);
+  if (!tax?.data.payers.total) return null;
+  const year = tax.data.payers.yearLabel.replace(" to ", "-").replace(/(\d{4})-(\d{4})/, (_, start: string, end: string) => `${start}-${end.slice(2)}`);
+  return taxpayersCard(tax.data.payers.total / 1000, year, tax.data.shares.top1Percent, cardVersion(tax.releaseDate, tax.retrievedAt));
+}
+
+async function economyShare(): Promise<ShareCopy | null> {
+  const obr = takeSnapshot("budgets-obr", (await readSnapshot("budgets-obr")).snapshot);
+  const central = obr?.data.efo?.data?.central;
+  if (!central) return null;
+  return economyCard(central, cardVersion(obr?.releaseDate, obr?.retrievedAt));
 }
 
 async function eventShare(slug: string): Promise<ShareCopy | null> {
