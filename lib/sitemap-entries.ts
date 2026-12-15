@@ -1,4 +1,5 @@
 import { yearAheadFy } from "@/lib/budgets/events";
+import { TAX_PAGES } from "@/lib/tax-story";
 
 export const NOINDEX_PATHS = ["/api", "/data-health"] as const;
 
@@ -73,6 +74,8 @@ export function buildSitemapEntries(input: SitemapDates): SitemapEntry[] {
   const pages: SitemapEntry[] = [
     { path: "/", lastModified: ons },
     { path: "/receipts", lastModified: hmrc },
+    ...TAX_PAGES.map((page) => ({ path: `/taxes/${page.slug}`, lastModified: hmrc })),
+    { path: "/review/2025-26", lastModified: latest(hmrc, pesa, ons) },
     { path: "/spending", lastModified: pesa },
     { path: "/borrowing", lastModified: ons },
     { path: "/debt", lastModified: latest(ons, boe, dmo) },

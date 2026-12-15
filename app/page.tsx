@@ -200,7 +200,11 @@ export default async function HomePage() {
           <Link className="underline decoration-neutral-500 underline-offset-4" href="/budgets/2026-10-budget">
             Budget 2026
           </Link>
-          .
+          . The{" "}
+          <Link className="underline decoration-neutral-500 underline-offset-4" href="/review/2025-26">
+            2025-26 year
+          </Link>{" "}
+          is set out on its own page.
         </p>
       </section>
       <HomeStory />

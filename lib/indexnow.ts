@@ -1,5 +1,6 @@
 import { SITE_URL } from "@/lib/site";
 import type { SourceId } from "@/lib/schema";
+import { TAX_PAGES } from "@/lib/tax-story";
 
 function absolute(path: string): string {
   return path === "/" ? `${SITE_URL}/` : `${SITE_URL}${path}`;
@@ -12,13 +13,13 @@ export function indexNowUrls(sourceId: SourceId, events: { slug: string }[], exp
   let paths: string[];
   switch (sourceId) {
     case "ons-psf":
-      paths = ["/", "/borrowing", "/debt", "/debt/interest", "/public-sector-finances", "/forecasts", "/calendar", "/records", "/budgets", "/faq", ...budgets];
+      paths = ["/", "/borrowing", "/debt", "/debt/interest", "/public-sector-finances", "/review/2025-26", "/forecasts", "/calendar", "/records", "/budgets", "/faq", ...budgets];
       break;
     case "ons-prices":
       paths = ["/", "/old-money", "/receipts", "/spending", "/borrowing", ...explained];
       break;
     case "hmrc-receipts":
-      paths = ["/receipts", "/records", "/faq"];
+      paths = ["/receipts", "/review/2025-26", "/records", "/faq", ...TAX_PAGES.map((page) => `/taxes/${page.slug}`)];
       break;
     case "pesa":
       paths = ["/spending", ...explained];

@@ -9,6 +9,7 @@ import { JumpTo } from "@/components/jump-to";
 import { RelatedPages } from "@/components/related-pages";
 import { WhenVisible } from "@/components/when-visible";
 import { DownloadLink } from "@/components/download-link";
+import { TAX_PAGES } from "@/lib/tax-story";
 import { Breadcrumb, ChartFrame, DataTable, EmptySource, JsonLd, PageIntro, SourceNote, breadcrumbJsonLd, datasetJsonLd } from "@/components/blocks";
 import { fiscalMarkers } from "@/lib/budgets/markers";
 import { formatGbpFromMillions, formatMonth, formatPercent, formatReceiptBn, formatReceiptShare } from "@/lib/format";
@@ -91,6 +92,15 @@ export default async function ReceiptsPage() {
           Download HMRC receipts (CSV)
         </DownloadLink>
       </p>
+      <ul className="mb-6 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+        {TAX_PAGES.map((page) => (
+          <li key={page.slug}>
+            <Link className="inline-flex min-h-11 items-center underline decoration-neutral-400 underline-offset-4" href={`/taxes/${page.slug}`}>
+              {page.sourceName}
+            </Link>
+          </li>
+        ))}
+      </ul>
       <StoryStepper current="/receipts" />
       <CiteShare
         sentence={receiptCite(annual, rows)}

@@ -104,6 +104,8 @@ export async function renderLlms(full: boolean): Promise<string> {
   const pages = [
     `- [Overview](${SITE_URL}/): headline borrowing, receipts, spending, debt and central government net interest from the latest ONS release.`,
     `- [Tax and receipts](${SITE_URL}/receipts): HMRC receipts by tax.`,
+    `- [Income tax](${SITE_URL}/taxes/income-tax), [National Insurance](${SITE_URL}/taxes/national-insurance), [VAT](${SITE_URL}/taxes/vat), [corporation tax](${SITE_URL}/taxes/corporation-tax), [fuel duty](${SITE_URL}/taxes/fuel-duty), [inheritance tax](${SITE_URL}/taxes/inheritance-tax): one HMRC cash series each.`,
+    `- [2025-26](${SITE_URL}/review/2025-26): HMRC receipts, PESA spending on services and ONS borrowing for that financial year.`,
     `- [Spending](${SITE_URL}/spending): PESA spending by function and departmental expenditure limits.`,
     `- [Borrowing](${SITE_URL}/borrowing): monthly public sector net borrowing and the financial year to date.`,
     `- [Debt and gilts](${SITE_URL}/debt): public sector net debt, the debt ratio, central government net interest, Bank Rate, gilt yields and the DMO portfolio.`,
