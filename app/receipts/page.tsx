@@ -8,6 +8,7 @@ import { HistoryChart, ReceiptsChart, ReceiptMixChart } from "@/components/lazy-
 import { JumpTo } from "@/components/jump-to";
 import { RelatedPages } from "@/components/related-pages";
 import { WhenVisible } from "@/components/when-visible";
+import { DownloadLink } from "@/components/download-link";
 import { Breadcrumb, ChartFrame, DataTable, EmptySource, JsonLd, PageIntro, SourceNote, breadcrumbJsonLd, datasetJsonLd } from "@/components/blocks";
 import { fiscalMarkers } from "@/lib/budgets/markers";
 import { formatGbpFromMillions, formatMonth, formatPercent, formatReceiptBn, formatReceiptShare } from "@/lib/format";
@@ -85,6 +86,11 @@ export default async function ReceiptsPage() {
           </>
         }
       />
+      <p className="mb-4 text-sm">
+        <DownloadLink href="/receipts/csv" event="CSV download">
+          Download HMRC receipts (CSV)
+        </DownloadLink>
+      </p>
       <StoryStepper current="/receipts" />
       <CiteShare
         sentence={receiptCite(annual, rows)}

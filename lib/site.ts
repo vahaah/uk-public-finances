@@ -32,6 +32,8 @@ export const FOOTER = [
   { href: "/records", label: "Records" },
   { href: "/forecasts/economy", label: "Economy forecast" },
   { href: "/calendar", label: "Fiscal calendar" },
+  { href: "/debt/interest", label: "Debt interest" },
+  { href: "/public-sector-finances", label: "Public sector finances" },
   { href: "/budgets/rules", label: "Fiscal rules" },
   { href: "/api", label: "API" },
 ] as const;
@@ -42,6 +44,8 @@ export const REVALIDATE_PATHS = [
   "/spending",
   "/borrowing",
   "/debt",
+  "/debt/interest",
+  "/public-sector-finances",
   "/taxpayers",
   "/forecasts",
   "/forecasts/economy",

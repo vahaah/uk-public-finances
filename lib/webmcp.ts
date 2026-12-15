@@ -117,6 +117,7 @@ export const CHARTS: ChartRef[] = [
   { id: "receipts-by-month", path: "/receipts" },
   { id: "so-far", path: "/borrowing" },
   { id: "ratio", path: "/debt" },
+  { id: "debt-interest", path: "/debt/interest" },
   { id: "by-tax", path: "/receipts" },
   { id: "by-year", path: "/receipts" },
   { id: "by-function", path: "/spending" },

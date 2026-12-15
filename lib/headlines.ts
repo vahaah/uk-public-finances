@@ -1,6 +1,6 @@
 import type { CentralForecast } from "@/lib/budgets/economy-forecast";
 import { TITLE_SUFFIX, TITLE_TAG_MAX, clampDescription } from "@/lib/page-copy";
-import { formatBillions, formatDateLong, formatGbpFromMillions, formatMonthLong, formatPercent } from "@/lib/format";
+import { formatBillions, formatDateLong, formatGbpFromMillions, formatMillions, formatMonthLong, formatPercent } from "@/lib/format";
 
 /** Page title, description, and the one sentence used on the share card and as its alt text. */
 export type ShareCopy = {
@@ -186,6 +186,23 @@ export function budgetForecastSentence(central: CentralForecast): string | null 
   const year = central.borrowing[0];
   if (!year) return null;
   return `The OBR's ${central.currentLabel} budget forecast is for public sector net borrowing of ${formatBillions(year.value)} in ${year.period}.`;
+}
+
+export function debtInterestSentence(month: string, interestMillions: number, perDayMillions: number | null, share: number | null): string {
+  const daily = perDayMillions == null ? "" : `, ${formatMillions(perDayMillions)} a day`;
+  const ofReceipts = share == null ? "" : `, ${formatPercent(share)} of receipts that month`;
+  return `Central government debt interest was ${formatGbpFromMillions(interestMillions)} in ${formatMonthLong(month)}${daily}${ofReceipts}.`;
+}
+
+export function debtInterestCard(month: string, interestMillions: number, perDayMillionsValue: number | null, share: number | null, version: string): ShareCopy {
+  const sentence = debtInterestSentence(month, interestMillions, perDayMillionsValue, share);
+  return {
+    kicker: "Debt interest",
+    title: fitTitle(`Debt interest: ${formatGbpFromMillions(interestMillions)} in ${formatMonthLong(month)}`, "How much is UK debt interest?"),
+    description: clampDescription(sentence),
+    sentence,
+    version,
+  };
 }
 
 export function economyCard(central: CentralForecast, version: string): ShareCopy | null {

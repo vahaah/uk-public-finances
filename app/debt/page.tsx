@@ -130,6 +130,7 @@ export default async function DebtPage() {
         </section>
       ) : null}
       {ons && month ? (
+        <>
         <div className="grid gap-3 sm:grid-cols-3">
           <Stat
             label={`Net debt at end of ${formatMonthLong(month)}`}
@@ -155,6 +156,12 @@ export default async function DebtPage() {
             }
           />
         </div>
+        <p className="mt-3 text-sm">
+          <Link className="underline decoration-neutral-400 underline-offset-4" href="/debt/interest">
+            Debt interest in pounds a day
+          </Link>
+        </p>
+        </>
       ) : (
         <EmptySource name="ONS debt figures" />
       )}

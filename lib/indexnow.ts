@@ -12,7 +12,7 @@ export function indexNowUrls(sourceId: SourceId, events: { slug: string }[], exp
   let paths: string[];
   switch (sourceId) {
     case "ons-psf":
-      paths = ["/", "/borrowing", "/debt", "/forecasts", "/calendar", "/records", "/budgets", "/faq", ...budgets];
+      paths = ["/", "/borrowing", "/debt", "/debt/interest", "/public-sector-finances", "/forecasts", "/calendar", "/records", "/budgets", "/faq", ...budgets];
       break;
     case "ons-prices":
       paths = ["/", "/old-money", "/receipts", "/spending", "/borrowing", ...explained];
