@@ -5,14 +5,16 @@ import Link from "next/link";
 
 import { SpendingFunctions } from "@/components/spending-functions";
 import { CiteShare } from "@/components/cite-share";
-import { DepartmentChart, HistoryChart, FunctionMixChart } from "@/components/lazy-charts";
+import { DownloadLink } from "@/components/download-link";
+import { DepartmentChart, HistoryChart, FunctionMixChart, SpendingPie } from "@/components/lazy-charts";
 import { JumpTo } from "@/components/jump-to";
 import { RelatedPages } from "@/components/related-pages";
 import { WhenVisible } from "@/components/when-visible";
-import { Breadcrumb, ChartFrame, DataTable, EmptySource, JsonLd, PageIntro, SourceNote, breadcrumbJsonLd, datasetJsonLd } from "@/components/blocks";
+import { Breadcrumb, ChartFrame, DataTable, EmptySource, JsonLd, PageIntro, Reviewed, SourceNote, breadcrumbJsonLd, datasetJsonLd } from "@/components/blocks";
 import { fiscalMarkers } from "@/lib/budgets/markers";
 import { formatBillions, formatGbpFromMillions, formatPercent } from "@/lib/format";
 import { functionMix, realFunctionGrowth } from "@/lib/mix";
+import { hundredPounds, spendingShares } from "@/lib/spending-shares";
 import { SITE_URL } from "@/lib/site";
 import { PersonalTaxNote } from "@/components/personal-tax-note";
 import { pageMeta } from "@/lib/meta";
@@ -82,9 +84,11 @@ export default async function SpendingPage() {
               </Link>
               .
             </p>
+            <Reviewed updated={snapshot.releaseDate} reviewed={snapshot.retrievedAt} />
           </>
         }
       />
+      <SpendingSplit year={functions.year} items={functions.items} sourceUrl={snapshot.sourceUrl} releaseDate={snapshot.releaseDate} />
       <StoryStepper current="/spending" />
       <CiteShare
         sentence={spendingCite(functions, growth)}
@@ -234,6 +238,63 @@ export default async function SpendingPage() {
       />
       <TopicStory path="/spending" figures={[]} title="" />
     </>
+  );
+}
+
+function SpendingSplit({
+  year,
+  items,
+  sourceUrl,
+  releaseDate,
+}: {
+  year: string;
+  items: { name: string; value: number }[];
+  sourceUrl: string;
+  releaseDate: string | null;
+}) {
+  const shares = spendingShares(items, null);
+  const pounds = hundredPounds(shares);
+  if (pounds.length === 0) return null;
+  return (
+    <div className="mb-6 grid gap-4 lg:grid-cols-2">
+      <ChartFrame
+        id="spending-pie"
+        path="/spending"
+        title={`Where each £100 of spending on services went in ${year}`}
+        subtitle="Whole pounds. They add to £100."
+        source={
+          <SourceNote
+            publisher="HM Treasury"
+            title="PESA table 4.2, shares of spending on services"
+            url={sourceUrl}
+            releaseDate={releaseDate}
+            licenceUrl="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+            sourceId="pesa"
+            extra="Not a share of total managed expenditure."
+          />
+        }
+      >
+        <WhenVisible>
+          <SpendingPie slices={pounds} />
+        </WhenVisible>
+        <p className="mt-2 text-sm">
+          <DownloadLink href="/spending/csv" event="CSV download">
+            Download the breakdown (CSV)
+          </DownloadLink>
+        </p>
+      </ChartFrame>
+      <div className="border border-neutral-200 p-4 dark:border-neutral-800">
+        <h2 className="text-sm font-medium">Each £100 of spending on services</h2>
+        <ul className="mt-3 divide-y divide-neutral-200 text-sm dark:divide-neutral-800">
+          {pounds.map((row) => (
+            <li key={row.name} className="flex min-h-11 items-center justify-between gap-3">
+              <span>{row.name}</span>
+              <span className="tabular-nums">£{row.pounds}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   );
 }
 

@@ -37,6 +37,10 @@ export const PAGE_COPY = {
     title: "OBR GDP, inflation and Bank Rate",
     description: "The OBR forecast for UK GDP growth, CPI inflation, unemployment and Bank Rate, from the latest Economic and fiscal outlook.",
   },
+  calendar: {
+    title: "When is the next UK Budget?",
+    description: "Dates of UK Budgets, Spring Statements, OBR forecasts and ONS public sector finances releases, with a calendar feed.",
+  },
   budgets: {
     title: "How each UK Budget turned out",
     description: "How each UK Budget's borrowing forecast turned out, from the OBR and the ONS, with the fiscal rules in force at the time.",

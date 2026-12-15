@@ -31,6 +31,7 @@ export const FOOTER = [
   { href: "/old-money", label: "Old money" },
   { href: "/records", label: "Records" },
   { href: "/forecasts/economy", label: "Economy forecast" },
+  { href: "/calendar", label: "Fiscal calendar" },
   { href: "/budgets/rules", label: "Fiscal rules" },
   { href: "/api", label: "API" },
 ] as const;
@@ -48,6 +49,7 @@ export const REVALIDATE_PATHS = [
   "/budgets",
   "/budgets/rules",
   "/old-money",
+  "/calendar",
   "/data-health",
   "/llms.txt",
   "/llms-full.txt",

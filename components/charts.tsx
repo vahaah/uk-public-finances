@@ -10,6 +10,8 @@ import {
   Legend,
   Line,
   LineChart,
+  Pie,
+  PieChart,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -847,6 +849,40 @@ function rangeStart(range: (typeof ranges)[number]): string {
   if (range === "all") return "0000-00-00";
   const now = new Date();
   return `${now.getUTCFullYear() - Number(range)}-01-01`;
+}
+
+const PIE_LIGHT = ["#1e3a8a", "#1d4ed8", "#2563eb", "#3b82f6", "#60a5fa", "#93c5fd", "#0f172a", "#334155", "#64748b", "#94a3b8"];
+const PIE_DARK = ["#dbeafe", "#93c5fd", "#60a5fa", "#3b82f6", "#1d4ed8", "#bfdbfe", "#fafafa", "#e5e5e5", "#a3a3a3", "#737373"];
+
+/** Shares of spending on services. The legend and the table carry the names; the slices are the amounts. */
+export function SpendingPie({ slices }: { slices: { name: string; pounds: number }[] }) {
+  const theme = useChartTheme();
+  const dark = theme.stroke === "#fafafa";
+  const fills = dark ? PIE_DARK : PIE_LIGHT;
+  const data = slices.map((slice) => ({ name: slice.name, value: slice.pounds }));
+  return (
+    <div className="h-72">
+      <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 720, height: 288 }}>
+        <PieChart>
+          <Pie data={data} dataKey="value" nameKey="name" innerRadius={56} outerRadius={96} paddingAngle={1} isAnimationActive={false} stroke={dark ? "#0a0a0a" : "#ffffff"}>
+            {data.map((slice, index) => (
+              <Cell key={slice.name} fill={fills[index % fills.length]} />
+            ))}
+          </Pie>
+          <Tooltip
+            content={({ active, payload }) => (
+              <ChartTooltip
+                active={active}
+                label={typeof payload?.[0]?.name === "string" ? payload[0].name : undefined}
+                rows={(payload ?? []).flatMap((item) => (item.value == null ? [] : [{ name: "Of each £100", value: `£${item.value}` }]))}
+              />
+            )}
+          />
+          <Legend wrapperStyle={{ fontSize: 12 }} />
+        </PieChart>
+      </ResponsiveContainer>
+    </div>
+  );
 }
 
 const TAX_LABELS: Record<string, string> = {

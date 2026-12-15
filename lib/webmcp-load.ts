@@ -4,6 +4,7 @@ import { loadYearAhead } from "@/lib/budgets/year-ahead";
 import { latestBudgetEvent } from "@/lib/nav-event";
 import { storyEvents } from "@/lib/story";
 import { readSnapshot, takeSnapshot } from "@/lib/store";
+import { hundredPounds, spendingShares } from "@/lib/spending-shares";
 import { billions, budgetEvent, latestFigures, resolveChart, searchSite, tail, type ChartPayload, type ChartPoint, type ChartRef } from "@/lib/webmcp";
 
 export async function loadLatestFigures() {
@@ -84,6 +85,13 @@ async function chartById(ref: ChartRef): Promise<ChartPayload | null> {
     const hmrc = takeSnapshot("hmrc-receipts", (await readSnapshot("hmrc-receipts")).snapshot);
     const points = tail(hmrc?.data.annualHistory ?? []).map((row) => ({ period: row.year, value: billions(row.total) }));
     return seriesChart(id, "HMRC receipts by year", "£ billion", "HM Revenue & Customs", "HMRC tax receipts", [{ name: "Total receipts", points }]);
+  }
+  if (id === "spending-pie" && path === "/spending") {
+    const pesa = takeSnapshot("pesa", (await readSnapshot("pesa")).snapshot);
+    const pounds = hundredPounds(spendingShares(pesa?.data.functions.items ?? [], null));
+    return seriesChart(id, `Where each £100 of spending on services went in ${pesa?.data.functions.year ?? ""}`.trim(), "£ per £100", "HM Treasury", "PESA table 4.2", [
+      { name: "Spending on services", points: pounds.map((row) => ({ period: row.name, value: row.pounds })) },
+    ]);
   }
   if (id === "by-function" && path === "/spending") {
     const pesa = takeSnapshot("pesa", (await readSnapshot("pesa")).snapshot);

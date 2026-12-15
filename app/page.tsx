@@ -192,7 +192,15 @@ export default async function HomePage() {
           <Link className="underline decoration-neutral-500 underline-offset-4" href="/forecasts/economy">
             GDP, inflation and interest-rate forecast
           </Link>{" "}
-          are separate.
+          are separate. Summaries in numbers:{" "}
+          <Link className="underline decoration-neutral-500 underline-offset-4" href="/budgets/2025-11-budget">
+            Budget 2025
+          </Link>{" "}
+          and{" "}
+          <Link className="underline decoration-neutral-500 underline-offset-4" href="/budgets/2026-10-budget">
+            Budget 2026
+          </Link>
+          .
         </p>
       </section>
       <HomeStory />

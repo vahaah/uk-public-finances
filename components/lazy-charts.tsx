@@ -28,5 +28,6 @@ export const SmallSeriesChart = dynamic(() => import("@/components/forecast-trac
 
 export const ReceiptMixChart = dynamic(() => import("@/components/mix-chart").then((mod) => mod.ReceiptMixChart), { ssr: false, loading: ChartSlot });
 export const FunctionMixChart = dynamic(() => import("@/components/mix-chart").then((mod) => mod.FunctionMixChart), { ssr: false, loading: ChartSlot });
+export const SpendingPie = dynamic(() => import("@/components/charts").then((mod) => mod.SpendingPie), { ssr: false, loading: ChartSlot });
 
 export const PorcupineChart = dynamic(() => import("@/components/porcupine-chart").then((mod) => mod.PorcupineChart), { ssr: false, loading: ChartSlot });

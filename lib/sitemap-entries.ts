@@ -94,6 +94,7 @@ export function buildSitemapEntries(input: SitemapDates): SitemapEntry[] {
   }
   pages.push(
     { path: "/old-money", lastModified: prices },
+    { path: "/calendar", lastModified: latest(ons, input.staticDate) },
     { path: "/records", lastModified: latest(ons, hmrc) },
     { path: "/methodology", lastModified: input.staticDate },
     { path: "/data-sources", lastModified: input.staticDate },

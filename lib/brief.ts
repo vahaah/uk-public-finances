@@ -116,6 +116,7 @@ export async function renderLlms(full: boolean): Promise<string> {
         ]
       : []),
     `- [Old money vs new](${SITE_URL}/old-money): revalue an amount with MNF2, L8GG, CPI, CPIH or RPI.`,
+    `- [Fiscal calendar](${SITE_URL}/calendar): Budget, Spring Statement, OBR and ONS public sector finances dates, with an .ics feed.`,
     `- [Glossary](${SITE_URL}/glossary)`,
     `- [FAQ](${SITE_URL}/faq)`,
     `- [Methodology](${SITE_URL}/methodology): how files are checked, and how ONS borrowing is presented.`,
