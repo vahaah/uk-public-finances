@@ -107,6 +107,19 @@ export function articleJsonLd(input: { path: string; headline: string; descripti
   };
 }
 
+export function faqPageJsonLd(path: string, items: { question: string; answer: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    url: `${SITE_URL}${path}`,
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
+  };
+}
+
 export function breadcrumbJsonLd(current: string, path: string, parents: { href: string; label: string }[] = []) {
   const crumbs = [
     { name: "UK public finances", item: `${SITE_URL}/` },

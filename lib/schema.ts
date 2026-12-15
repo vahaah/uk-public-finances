@@ -383,6 +383,19 @@ export const efoDataSchema = z.object({
     .array(z.object({ period: efoPeriod, total: finite.nullable(), debtInterest: finite.nullable(), welfare: finite.nullable(), otherSpending: finite.nullable(), receipts: finite.nullable(), policy: finite.nullable() }))
     .default([]),
   found: z.array(z.string()),
+  /** Optional so snapshots built before the central-forecast tables were read still validate. */
+  central: z
+    .object({
+      currentLabel: z.string(),
+      previousLabel: z.string().nullable(),
+      gdp: z.array(z.object({ period: z.string().regex(/^(19|20)\d{2}$/), value: finite })),
+      cpi: z.array(z.object({ period: z.string().regex(/^(19|20)\d{2}$/), value: finite })),
+      unemployment: z.array(z.object({ period: z.string().regex(/^(19|20)\d{2}$/), value: finite })),
+      borrowing: z.array(z.object({ period: efoPeriod, value: finite })),
+      bankRate: z.array(z.object({ period: z.string().regex(/^(19|20)\d{2}Q[1-4]$/), current: finite.nullable(), previous: finite.nullable() })),
+    })
+    .nullable()
+    .optional(),
 });
 
 export const ofgemCapDataSchema = z.object({

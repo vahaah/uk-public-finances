@@ -33,6 +33,10 @@ export const PAGE_COPY = {
     title: "OBR forecast for UK borrowing",
     description: "The OBR forecast for UK government borrowing this year, set against how much the ONS has recorded so far.",
   },
+  economy: {
+    title: "OBR GDP, inflation and Bank Rate",
+    description: "The OBR forecast for UK GDP growth, CPI inflation, unemployment and Bank Rate, from the latest Economic and fiscal outlook.",
+  },
   budgets: {
     title: "How each UK Budget turned out",
     description: "How each UK Budget's borrowing forecast turned out, from the OBR and the ONS, with the fiscal rules in force at the time.",

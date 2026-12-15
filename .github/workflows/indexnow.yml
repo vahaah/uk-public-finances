@@ -9,9 +9,23 @@ on:
         default: false
   deployment_status:
 
+permissions:
+  contents: read
+  actions: read
+
 jobs:
   submit:
-    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && (github.event.deployment.environment == 'Production' || github.event.deployment.environment == 'production'))
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (
+        github.event.deployment_status.state == 'success' &&
+        (
+          github.event.deployment_status.environment == 'Production' ||
+          github.event.deployment_status.environment == 'production' ||
+          github.event.deployment.environment == 'Production' ||
+          github.event.deployment.environment == 'production'
+        )
+      )
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,11 +34,19 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - uses: actions/download-artifact@v4
-        continue-on-error: true
-        with:
-          name: indexnow-marker
-          path: artifacts
+      - name: Restore the IndexNow marker from the previous successful run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p artifacts
+          id=$(gh run list --workflow indexnow.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [ -n "$id" ]; then
+            gh run download "$id" --name indexnow-marker --dir artifacts || true
+            found=$(find artifacts -name indexnow-marker.json -print -quit)
+            if [ -n "$found" ] && [ "$found" != "artifacts/indexnow-marker.json" ]; then
+              cp "$found" artifacts/indexnow-marker.json
+            fi
+          fi
       - run: npm run indexnow -- ${{ inputs.all && '--all' || '' }}
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}

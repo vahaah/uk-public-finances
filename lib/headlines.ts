@@ -1,3 +1,4 @@
+import type { CentralForecast } from "@/lib/budgets/economy-forecast";
 import { TITLE_SUFFIX, TITLE_TAG_MAX, clampDescription } from "@/lib/page-copy";
 import { formatBillions, formatDateLong, formatGbpFromMillions, formatMonthLong, formatPercent } from "@/lib/format";
 
@@ -150,6 +151,54 @@ export function explainedSentence(input: {
     return `The OBR's ${currentLabel} forecast puts UK public sector net borrowing at ${formatBillions(input.current)} in ${input.fy}${compared}.`;
   }
   return `${formatDateLong(input.date)}. What the OBR's ${currentLabel} forecast says about the economy and the public finances, compared with its ${previousLabel} forecast.`;
+}
+
+export function taxpayersSentence(millions: number, year: string, top1: number | null): string {
+  const people = millions.toLocaleString("en-GB", { maximumFractionDigits: 1 });
+  const share = top1 == null ? "" : ` The top 1% pay ${formatPercent(top1)} of income tax.`;
+  return `HMRC projects ${people} million income taxpayers in ${year}.${share}`;
+}
+
+export function taxpayersCard(millions: number, year: string, top1: number | null, version: string): ShareCopy {
+  const sentence = taxpayersSentence(millions, year, top1);
+  const people = millions.toLocaleString("en-GB", { maximumFractionDigits: 1 });
+  return {
+    kicker: "Income tax",
+    title: fitTitle(`${people} million UK income taxpayers`, "How many people pay UK income tax?"),
+    description: clampDescription(sentence),
+    sentence,
+    version,
+  };
+}
+
+export function economySentence(central: CentralForecast): string | null {
+  const gdp = central.gdp[0];
+  if (!gdp) return null;
+  const cpi = central.cpi.find((point) => point.period === gdp.period);
+  const unemployment = central.unemployment.find((point) => point.period === gdp.period);
+  if (!cpi || !unemployment) return null;
+  const rate = central.bankRate.find((point) => point.period === `${gdp.period}Q4` && point.current != null);
+  const rateBit = rate?.current != null ? ` Bank Rate in that forecast is ${formatPercent(rate.current)} in the fourth quarter of ${gdp.period}.` : "";
+  return `The OBR's ${central.currentLabel} forecast is for real GDP growth of ${formatPercent(gdp.value)} in ${gdp.period}, CPI inflation of ${formatPercent(cpi.value)} and an unemployment rate of ${formatPercent(unemployment.value)}.${rateBit}`;
+}
+
+export function budgetForecastSentence(central: CentralForecast): string | null {
+  const year = central.borrowing[0];
+  if (!year) return null;
+  return `The OBR's ${central.currentLabel} budget forecast is for public sector net borrowing of ${formatBillions(year.value)} in ${year.period}.`;
+}
+
+export function economyCard(central: CentralForecast, version: string): ShareCopy | null {
+  const sentence = economySentence(central);
+  const gdp = central.gdp[0];
+  if (!sentence || !gdp) return null;
+  return {
+    kicker: "OBR forecast",
+    title: fitTitle(`OBR: GDP ${formatPercent(gdp.value)} in ${gdp.period}`, "OBR GDP, inflation and Bank Rate"),
+    description: clampDescription(sentence),
+    sentence,
+    version,
+  };
 }
 
 export function explainedCard(

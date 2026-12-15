@@ -5,6 +5,7 @@ import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@ui-sdk/r
 import { useState } from "react";
 
 import { popupPanel, textButton } from "@/components/ui/popup-classes";
+import { trackEvent } from "@/lib/plausible-events";
 
 export function CiteShare({
   sentence,
@@ -29,7 +30,14 @@ export function CiteShare({
         <PopoverContent side="bottom" align="start" sideOffset={8} collisionPadding={12} className={popupPanel}>
           <PopoverTitle className="text-sm font-medium">Cite this figure</PopoverTitle>
           <p className="mt-2 leading-6">{citation}</p>
-          <button type="button" className={`${textButton} mt-2`} onClick={() => copy(citation, () => note("Citation copied"))}>
+          <button
+            type="button"
+            className={`${textButton} mt-2`}
+            onClick={() => {
+              trackEvent("Cite");
+              copy(citation, () => note("Citation copied"));
+            }}
+          >
             Copy
           </button>
         </PopoverContent>
@@ -43,13 +51,21 @@ export function CiteShare({
           <p className="mt-2 leading-6">{sentence}</p>
           <p className="mt-2 break-all text-xs text-neutral-700 dark:text-neutral-300">{url}</p>
           <div className="mt-2 flex flex-wrap gap-2">
-            <button type="button" className={textButton} onClick={() => copy(url, () => note("Link copied"))}>
+            <button
+              type="button"
+              className={textButton}
+              onClick={() => {
+                trackEvent("Share");
+                copy(url, () => note("Link copied"));
+              }}
+            >
               Copy link
             </button>
             <button
               type="button"
               className={textButton}
               onClick={() => {
+                trackEvent("Share");
                 const text = `${sentence} ${url}`;
                 if (typeof navigator.share === "function") {
                   void navigator.share({ text, url }).catch(() => copy(url, () => note("Link copied")));

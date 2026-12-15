@@ -1,3 +1,4 @@
+import { parseCentralForecast, type CentralForecast } from "@/lib/budgets/economy-forecast";
 import type { Cell, Grid } from "@/lib/sheets";
 
 /**
@@ -31,6 +32,8 @@ export type EfoData = {
   /** What moved the borrowing forecast since the previous one, from the OBR table "PSNB ... changes since". £ billion; positive adds to borrowing. */
   borrowingChanges: BorrowingChange[];
   found: string[];
+  /** Table 2.3, the interest-rate chart and the net borrowing aggregate. Null when those sheets are absent. */
+  central: CentralForecast | null;
 };
 
 export type BorrowingChange = {
@@ -317,6 +320,7 @@ export function parseEfoCharts(workbooks: Record<string, Grid>[]): EfoData {
     debtVsOutturn,
     borrowingChanges,
     found,
+    central: parseCentralForecast(sheets),
   };
 }
 

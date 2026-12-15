@@ -2,15 +2,837 @@
   "sourceId": "budgets-obr",
   "schemaVersion": 1,
   "retrievedAt": "2026-10-28T06:45:00.000Z",
-  "releaseDate": null,
+  "releaseDate": "2026-10-28",
   "nextRelease": null,
-  "sourceUrl": "https://obr.uk/data/",
-  "sourceTitle": "OBR files uploaded to Blob",
+  "sourceUrl": "https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/",
+  "sourceTitle": "OBR Economic and fiscal outlook, October 2026",
   "publisher": "Office for Budget Responsibility",
   "licence": "Open Government Licence v3.0",
   "licenceUrl": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
-  "contentHash": "c3dad16d8e14c242272f67f5b7f602ea5386775c2cc8f4aa542293ce85422ada",
+  "contentHash": "604920ca18749e587457de6e3d691dfd289dc4e87bd6bf3bd6040695ec8ca0aa",
   "data": {
+    "efo": {
+      "loaded": true,
+      "files": [
+        "fixtures/raw/obr/efo/october-2026-aggregates.xlsx",
+        "fixtures/raw/obr/efo/october-2026-chapter-2.xlsx",
+        "fixtures/raw/obr/efo/october-2026-chapter-7.xlsx"
+      ],
+      "data": {
+        "eventDate": "2026-10-28",
+        "currentLabel": "October 2026",
+        "previousLabel": "March 2026",
+        "gdp": null,
+        "cpi": {
+          "currentLabel": "October 2026",
+          "previousLabel": "March 2026",
+          "points": [
+            {
+              "period": "2015",
+              "current": 0.04,
+              "previous": 0.04
+            },
+            {
+              "period": "2016",
+              "current": 0.66,
+              "previous": 0.66
+            },
+            {
+              "period": "2017",
+              "current": 2.683,
+              "previous": 2.683
+            },
+            {
+              "period": "2018",
+              "current": 2.478,
+              "previous": 2.478
+            },
+            {
+              "period": "2019",
+              "current": 1.791,
+              "previous": 1.791
+            },
+            {
+              "period": "2020",
+              "current": 0.851,
+              "previous": 0.851
+            },
+            {
+              "period": "2021",
+              "current": 2.588,
+              "previous": 2.588
+            },
+            {
+              "period": "2022",
+              "current": 9.067,
+              "previous": 9.067
+            },
+            {
+              "period": "2023",
+              "current": 7.303,
+              "previous": 7.303
+            },
+            {
+              "period": "2024",
+              "current": 2.53,
+              "previous": 2.53
+            },
+            {
+              "period": "2025",
+              "current": 3.373,
+              "previous": 3.373
+            },
+            {
+              "period": "2026",
+              "current": 3.113,
+              "previous": 2.301
+            },
+            {
+              "period": "2027",
+              "current": 3.421,
+              "previous": 1.969
+            },
+            {
+              "period": "2028",
+              "current": 2.099,
+              "previous": 1.976
+            },
+            {
+              "period": "2029",
+              "current": 2.105,
+              "previous": 2.02
+            },
+            {
+              "period": "2030",
+              "current": 2.01,
+              "previous": 2
+            },
+            {
+              "period": "2031",
+              "current": 2,
+              "previous": null
+            }
+          ]
+        },
+        "rhdiGrowth": {
+          "currentLabel": "October 2026",
+          "previousLabel": "March 2026",
+          "points": [
+            {
+              "period": "2019-20",
+              "current": 1.911,
+              "previous": 1.911
+            },
+            {
+              "period": "2020-21",
+              "current": -0.38,
+              "previous": -0.38
+            },
+            {
+              "period": "2021-22",
+              "current": 0.109,
+              "previous": 0.133
+            },
+            {
+              "period": "2022-23",
+              "current": -3.201,
+              "previous": -3.152
+            },
+            {
+              "period": "2023-24",
+              "current": 0.841,
+              "previous": 0.815
+            },
+            {
+              "period": "2024-25",
+              "current": 3.088,
+              "previous": 3.081
+            },
+            {
+              "period": "2025-26",
+              "current": -0.344,
+              "previous": 0.112
+            },
+            {
+              "period": "2026-27",
+              "current": -0.602,
+              "previous": 0.455
+            },
+            {
+              "period": "2027-28",
+              "current": 0.307,
+              "previous": 0.402
+            },
+            {
+              "period": "2028-29",
+              "current": 0.751,
+              "previous": 0.421
+            },
+            {
+              "period": "2029-30",
+              "current": 0.491,
+              "previous": 0.391
+            },
+            {
+              "period": "2030-31",
+              "current": 0.943,
+              "previous": 0.573
+            },
+            {
+              "period": "2031-32",
+              "current": 0.638,
+              "previous": null
+            }
+          ]
+        },
+        "rhdiRolling": [
+          {
+            "period": "1965-66",
+            "value": 2.736
+          },
+          {
+            "period": "1966-67",
+            "value": 2.52
+          },
+          {
+            "period": "1967-68",
+            "value": 2.68
+          },
+          {
+            "period": "1968-69",
+            "value": 2.531
+          },
+          {
+            "period": "1969-70",
+            "value": 2.047
+          },
+          {
+            "period": "1970-71",
+            "value": 1.857
+          },
+          {
+            "period": "1971-72",
+            "value": 1.885
+          },
+          {
+            "period": "1972-73",
+            "value": 2.662
+          },
+          {
+            "period": "1973-74",
+            "value": 2.65
+          },
+          {
+            "period": "1974-75",
+            "value": 2.387
+          },
+          {
+            "period": "1975-76",
+            "value": 2.048
+          },
+          {
+            "period": "1976-77",
+            "value": 2.131
+          },
+          {
+            "period": "1977-78",
+            "value": 1.84
+          },
+          {
+            "period": "1978-79",
+            "value": 2.603
+          },
+          {
+            "period": "1979-80",
+            "value": 3.008
+          },
+          {
+            "period": "1980-81",
+            "value": 2.779
+          },
+          {
+            "period": "1981-82",
+            "value": 2.434
+          },
+          {
+            "period": "1982-83",
+            "value": 1.697
+          },
+          {
+            "period": "1983-84",
+            "value": 1.62
+          },
+          {
+            "period": "1984-85",
+            "value": 1.949
+          },
+          {
+            "period": "1985-86",
+            "value": 2.373
+          },
+          {
+            "period": "1986-87",
+            "value": 2.737
+          },
+          {
+            "period": "1987-88",
+            "value": 2.943
+          },
+          {
+            "period": "1988-89",
+            "value": 2.679
+          },
+          {
+            "period": "1989-90",
+            "value": 2.701
+          },
+          {
+            "period": "1990-91",
+            "value": 2.846
+          },
+          {
+            "period": "1991-92",
+            "value": 3.107
+          },
+          {
+            "period": "1992-93",
+            "value": 3.233
+          },
+          {
+            "period": "1993-94",
+            "value": 3.215
+          },
+          {
+            "period": "1994-95",
+            "value": 3.016
+          },
+          {
+            "period": "1995-96",
+            "value": 2.959
+          },
+          {
+            "period": "1996-97",
+            "value": 2.796
+          },
+          {
+            "period": "1997-98",
+            "value": 2.777
+          },
+          {
+            "period": "1998-99",
+            "value": 2.281
+          },
+          {
+            "period": "1999-00",
+            "value": 2.348
+          },
+          {
+            "period": "2000-01",
+            "value": 2.558
+          },
+          {
+            "period": "2001-02",
+            "value": 2.636
+          },
+          {
+            "period": "2002-03",
+            "value": 2.574
+          },
+          {
+            "period": "2003-04",
+            "value": 2.471
+          },
+          {
+            "period": "2004-05",
+            "value": 2.537
+          },
+          {
+            "period": "2005-06",
+            "value": 2.438
+          },
+          {
+            "period": "2006-07",
+            "value": 2.418
+          },
+          {
+            "period": "2007-08",
+            "value": 2.397
+          },
+          {
+            "period": "2008-09",
+            "value": 2.29
+          },
+          {
+            "period": "2009-10",
+            "value": 1.863
+          },
+          {
+            "period": "2010-11",
+            "value": 1.25
+          },
+          {
+            "period": "2011-12",
+            "value": 0.848
+          },
+          {
+            "period": "2012-13",
+            "value": 0.775
+          },
+          {
+            "period": "2013-14",
+            "value": 0.798
+          },
+          {
+            "period": "2014-15",
+            "value": 0.735
+          },
+          {
+            "period": "2015-16",
+            "value": 1.067
+          },
+          {
+            "period": "2016-17",
+            "value": 0.787
+          },
+          {
+            "period": "2017-18",
+            "value": 0.772
+          },
+          {
+            "period": "2018-19",
+            "value": 0.953
+          },
+          {
+            "period": "2019-20",
+            "value": 0.986
+          },
+          {
+            "period": "2020-21",
+            "value": 1.095
+          },
+          {
+            "period": "2021-22",
+            "value": 1.268
+          },
+          {
+            "period": "2022-23",
+            "value": 0.839
+          },
+          {
+            "period": "2023-24",
+            "value": 0.697
+          },
+          {
+            "period": "2024-25",
+            "value": 0.86
+          },
+          {
+            "period": "2025-26",
+            "value": 0.313
+          },
+          {
+            "period": "2026-27",
+            "value": 0.378
+          },
+          {
+            "period": "2027-28",
+            "value": 0.234
+          },
+          {
+            "period": "2028-29",
+            "value": 0.236
+          },
+          {
+            "period": "2029-30",
+            "value": 0.095
+          },
+          {
+            "period": "2030-31",
+            "value": 0.227
+          },
+          {
+            "period": "2031-32",
+            "value": 0.28
+          }
+        ],
+        "psnb": null,
+        "psnfl": null,
+        "taxBurden": null,
+        "debtInterest": null,
+        "policy": [],
+        "packages": [],
+        "debtVsOutturn": null,
+        "borrowingChanges": [],
+        "found": [
+          "cpi",
+          "rhdi",
+          "rhdiRolling"
+        ],
+        "central": {
+          "currentLabel": "October 2026",
+          "previousLabel": "March 2026",
+          "gdp": [
+            {
+              "period": "2026",
+              "value": 1.243
+            },
+            {
+              "period": "2027",
+              "value": 1.044
+            },
+            {
+              "period": "2028",
+              "value": 1.629
+            },
+            {
+              "period": "2029",
+              "value": 1.804
+            },
+            {
+              "period": "2030",
+              "value": 1.694
+            }
+          ],
+          "cpi": [
+            {
+              "period": "2026",
+              "value": 3.113
+            },
+            {
+              "period": "2027",
+              "value": 3.421
+            },
+            {
+              "period": "2028",
+              "value": 2.099
+            },
+            {
+              "period": "2029",
+              "value": 2.105
+            },
+            {
+              "period": "2030",
+              "value": 2.01
+            }
+          ],
+          "unemployment": [
+            {
+              "period": "2026",
+              "value": 4.989
+            },
+            {
+              "period": "2027",
+              "value": 5.1
+            },
+            {
+              "period": "2028",
+              "value": 4.85
+            },
+            {
+              "period": "2029",
+              "value": 4.52
+            },
+            {
+              "period": "2030",
+              "value": 4.265
+            }
+          ],
+          "borrowing": [
+            {
+              "period": "2026-27",
+              "value": 133.196
+            },
+            {
+              "period": "2027-28",
+              "value": 111.98
+            },
+            {
+              "period": "2028-29",
+              "value": 99.536
+            },
+            {
+              "period": "2029-30",
+              "value": 73.78
+            },
+            {
+              "period": "2030-31",
+              "value": 66.9
+            },
+            {
+              "period": "2031-32",
+              "value": 68.339
+            }
+          ],
+          "bankRate": [
+            {
+              "period": "2019Q1",
+              "current": 0.75,
+              "previous": 0.75
+            },
+            {
+              "period": "2019Q2",
+              "current": 0.75,
+              "previous": 0.75
+            },
+            {
+              "period": "2019Q3",
+              "current": 0.75,
+              "previous": 0.75
+            },
+            {
+              "period": "2019Q4",
+              "current": 0.75,
+              "previous": 0.75
+            },
+            {
+              "period": "2020Q1",
+              "current": 0.612,
+              "previous": 0.612
+            },
+            {
+              "period": "2020Q2",
+              "current": 0.1,
+              "previous": 0.1
+            },
+            {
+              "period": "2020Q3",
+              "current": 0.1,
+              "previous": 0.1
+            },
+            {
+              "period": "2020Q4",
+              "current": 0.1,
+              "previous": 0.1
+            },
+            {
+              "period": "2021Q1",
+              "current": 0.1,
+              "previous": 0.1
+            },
+            {
+              "period": "2021Q2",
+              "current": 0.1,
+              "previous": 0.1
+            },
+            {
+              "period": "2021Q3",
+              "current": 0.1,
+              "previous": 0.1
+            },
+            {
+              "period": "2021Q4",
+              "current": 0.123,
+              "previous": 0.123
+            },
+            {
+              "period": "2022Q1",
+              "current": 0.456,
+              "previous": 0.456
+            },
+            {
+              "period": "2022Q2",
+              "current": 0.958,
+              "previous": 0.958
+            },
+            {
+              "period": "2022Q3",
+              "current": 1.617,
+              "previous": 1.617
+            },
+            {
+              "period": "2022Q4",
+              "current": 2.806,
+              "previous": 2.806
+            },
+            {
+              "period": "2023Q1",
+              "current": 3.856,
+              "previous": 3.856
+            },
+            {
+              "period": "2023Q2",
+              "current": 4.458,
+              "previous": 4.458
+            },
+            {
+              "period": "2023Q3",
+              "current": 5.16,
+              "previous": 5.16
+            },
+            {
+              "period": "2023Q4",
+              "current": 5.25,
+              "previous": 5.25
+            },
+            {
+              "period": "2024Q1",
+              "current": 5.25,
+              "previous": 5.25
+            },
+            {
+              "period": "2024Q2",
+              "current": 5.25,
+              "previous": 5.25
+            },
+            {
+              "period": "2024Q3",
+              "current": 5.088,
+              "previous": 5.088
+            },
+            {
+              "period": "2024Q4",
+              "current": 4.856,
+              "previous": 4.856
+            },
+            {
+              "period": "2025Q1",
+              "current": 4.599,
+              "previous": 4.599
+            },
+            {
+              "period": "2025Q2",
+              "current": 4.348,
+              "previous": 4.348
+            },
+            {
+              "period": "2025Q3",
+              "current": 4.104,
+              "previous": 4.104
+            },
+            {
+              "period": "2025Q4",
+              "current": 3.969,
+              "previous": 3.969
+            },
+            {
+              "period": "2026Q1",
+              "current": 3.75,
+              "previous": 3.667
+            },
+            {
+              "period": "2026Q2",
+              "current": 3.75,
+              "previous": 3.471
+            },
+            {
+              "period": "2026Q3",
+              "current": 3.745,
+              "previous": 3.341
+            },
+            {
+              "period": "2026Q4",
+              "current": 3.865,
+              "previous": 3.309
+            },
+            {
+              "period": "2027Q1",
+              "current": 4.066,
+              "previous": 3.336
+            },
+            {
+              "period": "2027Q2",
+              "current": 4.212,
+              "previous": 3.382
+            },
+            {
+              "period": "2027Q3",
+              "current": 4.305,
+              "previous": 3.432
+            },
+            {
+              "period": "2027Q4",
+              "current": 4.354,
+              "previous": 3.482
+            },
+            {
+              "period": "2028Q1",
+              "current": 4.367,
+              "previous": 3.528
+            },
+            {
+              "period": "2028Q2",
+              "current": 4.357,
+              "previous": 3.571
+            },
+            {
+              "period": "2028Q3",
+              "current": 4.337,
+              "previous": 3.611
+            },
+            {
+              "period": "2028Q4",
+              "current": 4.318,
+              "previous": 3.649
+            },
+            {
+              "period": "2029Q1",
+              "current": 4.306,
+              "previous": 3.687
+            },
+            {
+              "period": "2029Q2",
+              "current": 4.3,
+              "previous": 3.723
+            },
+            {
+              "period": "2029Q3",
+              "current": 4.3,
+              "previous": 3.76
+            },
+            {
+              "period": "2029Q4",
+              "current": 4.309,
+              "previous": 3.797
+            },
+            {
+              "period": "2030Q1",
+              "current": 4.324,
+              "previous": 3.834
+            },
+            {
+              "period": "2030Q2",
+              "current": 4.345,
+              "previous": 3.873
+            },
+            {
+              "period": "2030Q3",
+              "current": 4.37,
+              "previous": 3.912
+            },
+            {
+              "period": "2030Q4",
+              "current": 4.399,
+              "previous": 3.952
+            },
+            {
+              "period": "2031Q1",
+              "current": 4.43,
+              "previous": 3.993
+            },
+            {
+              "period": "2031Q2",
+              "current": 4.463,
+              "previous": null
+            },
+            {
+              "period": "2031Q3",
+              "current": 4.499,
+              "previous": null
+            },
+            {
+              "period": "2031Q4",
+              "current": 4.537,
+              "previous": null
+            },
+            {
+              "period": "2032Q1",
+              "current": 4.576,
+              "previous": null
+            }
+          ]
+        }
+      }
+    },
     "distributional": {
       "file": "manual/hmt/distributional/budget-2026.json",
       "data": {
@@ -589,9 +1411,30 @@
       "rows": []
     },
     "headroom": {
-      "loaded": false,
-      "asOf": null,
-      "rows": []
+      "loaded": true,
+      "asOf": "2026-10-28",
+      "rows": [
+        {
+          "eventDate": "2025-11-26",
+          "rule": "Current budget",
+          "headroomBn": 21.7
+        },
+        {
+          "eventDate": "2026-10-28",
+          "rule": "Current budget",
+          "headroomBn": 14.5
+        },
+        {
+          "eventDate": "2025-11-26",
+          "rule": "Net financial debt",
+          "headroomBn": 24.4
+        },
+        {
+          "eventDate": "2026-10-28",
+          "rule": "Net financial debt",
+          "headroomBn": 24.4
+        }
+      ]
     }
   }
 }

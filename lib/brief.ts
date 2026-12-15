@@ -8,18 +8,20 @@ import {
   formatPercent,
   formatRelease,
 } from "@/lib/format";
+import { economySentence } from "@/lib/headlines";
 import { forecastFor, vintageLabel } from "@/lib/forecasts-view";
 import { readSnapshot, takeSnapshot } from "@/lib/store";
 import { DERIVED_LICENCE, SITE_URL } from "@/lib/site";
 
 export async function renderLlms(full: boolean): Promise<string> {
-  const [onsLoaded, hmrcLoaded, pesaLoaded, taxLoaded, boeLoaded, obrLoaded] = await Promise.all([
+  const [onsLoaded, hmrcLoaded, pesaLoaded, taxLoaded, boeLoaded, obrLoaded, efoLoaded] = await Promise.all([
     readSnapshot("ons-psf"),
     readSnapshot("hmrc-receipts"),
     readSnapshot("pesa"),
     readSnapshot("hmrc-income-tax"),
     readSnapshot("boe-yields"),
     readSnapshot("obr-databank"),
+    readSnapshot("budgets-obr"),
   ]);
   const ons = takeSnapshot("ons-psf", onsLoaded.snapshot);
   const hmrc = takeSnapshot("hmrc-receipts", hmrcLoaded.snapshot);
@@ -27,6 +29,8 @@ export async function renderLlms(full: boolean): Promise<string> {
   const tax = takeSnapshot("hmrc-income-tax", taxLoaded.snapshot);
   const boe = takeSnapshot("boe-yields", boeLoaded.snapshot);
   const obr = takeSnapshot("obr-databank", obrLoaded.snapshot);
+  const efoSnapshot = takeSnapshot("budgets-obr", efoLoaded.snapshot);
+  const central = efoSnapshot?.data.efo?.data?.central ?? null;
   const story = await latestStory();
   const vintage = vintageLabel(obr?.data.round ?? null);
   const psnb = obr?.data.series.find((item) => /net borrowing/i.test(item.name));
@@ -85,6 +89,8 @@ export async function renderLlms(full: boolean): Promise<string> {
       `- Income tax payers: ${millions.toLocaleString("en-GB", { maximumFractionDigits: 1 })} million in ${tax.data.payers.yearLabel}${tax.data.payers.projected ? " (HMRC projection)" : ""}${share == null ? "" : `; top 1% pay ${formatPercent(share)} of income tax`}.`,
     );
   }
+  const economyLine = central ? economySentence(central) : null;
+  if (economyLine) latest.push(`- ${economyLine} OBR, ${central?.currentLabel} Economic and fiscal outlook.`);
   if (boe) {
     const bank = boe.data.series.IUDBEDR.latest;
     const gilt = boe.data.series.IUDMNPY.latest;
@@ -103,6 +109,7 @@ export async function renderLlms(full: boolean): Promise<string> {
     `- [Debt and gilts](${SITE_URL}/debt): public sector net debt, the debt ratio, central government net interest, Bank Rate, gilt yields and the DMO portfolio.`,
     `- [Income taxpayers](${SITE_URL}/taxpayers): payers by band and the top 1% and top 10% shares.`,
     `- [Forecasts](${SITE_URL}/forecasts): ${forecastLine}`,
+    `- [OBR economy forecast](${SITE_URL}/forecasts/economy): GDP growth, CPI inflation, unemployment and Bank Rate from the latest Economic and fiscal outlook.`,
     ...(story
       ? [
           `- [${eventLabel(story.event)} explained](${SITE_URL}/budgets/${story.event.slug}/explained): the OBR's ${story.efo.currentLabel} forecast against ${story.efo.previousLabel} in charts: GDP growth, CPI inflation, household income, borrowing, debt interest, policy decisions by year, the tax burden, debt and past debt forecasts, and measures per event. Each chart has a CSV and a citation.`,
@@ -115,8 +122,11 @@ export async function renderLlms(full: boolean): Promise<string> {
     `- [Data sources and licences](${SITE_URL}/data-sources)`,
   ];
 
+  const updated = [ons?.releaseDate, hmrc?.releaseDate, pesa?.releaseDate, tax?.releaseDate, efoSnapshot?.releaseDate].filter((value): value is string => Boolean(value)).sort().at(-1) ?? null;
   const lines = [
     "# Budget: UK public finances",
+    "",
+    updated ? `Last updated: ${formatDateLong(updated)}.` : "Last updated: not available.",
     "",
     `> Budget (${SITE_URL}) shows UK public finances from official statistics: receipts, spending, borrowing, debt, gilts and income taxpayers. Figures come from the ONS, HMRC, HM Treasury, the UK Debt Management Office, the Bank of England and, when a file is loaded, the OBR. Every chart names its publisher and publication date. It is independent and not a government site. ONS, HMRC, HM Treasury and OBR statistics are under the Open Government Licence v3.0. Bank of England and Debt Management Office figures keep their own terms. Sums, shares and the borrowing presentation on this site are ${DERIVED_LICENCE}. ${SITE_URL}/data-sources`,
     "",
