@@ -107,6 +107,8 @@ export async function renderLlms(full: boolean): Promise<string> {
     `- [Spending](${SITE_URL}/spending): PESA spending by function and departmental expenditure limits.`,
     `- [Borrowing](${SITE_URL}/borrowing): monthly public sector net borrowing and the financial year to date.`,
     `- [Debt and gilts](${SITE_URL}/debt): public sector net debt, the debt ratio, central government net interest, Bank Rate, gilt yields and the DMO portfolio.`,
+    `- [Debt interest](${SITE_URL}/debt/interest): central government net interest in the latest month, per day, and as a share of receipts.`,
+    `- [Public sector finances](${SITE_URL}/public-sector-finances): the latest ONS release in one paragraph.`,
     `- [Income taxpayers](${SITE_URL}/taxpayers): payers by band and the top 1% and top 10% shares.`,
     `- [Forecasts](${SITE_URL}/forecasts): ${forecastLine}`,
     `- [OBR economy forecast](${SITE_URL}/forecasts/economy): GDP growth, CPI inflation, unemployment and Bank Rate from the latest Economic and fiscal outlook.`,

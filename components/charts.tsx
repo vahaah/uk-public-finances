@@ -337,7 +337,7 @@ function HistoryChartInner({
   const theme = useChartTheme();
   const view = usePriceView();
   const baseYear = chartBaseYear(view.base);
-  const mode = !gdp && view.mode === "gdp" ? "nominal" : view.mode;
+  const mode = (!prices && view.mode === "real") || (!gdp && view.mode === "gdp") ? "nominal" : view.mode;
   const adjusted = prices
     ? adjustSeries({ points, frequency, mode, baseYear, unit, prices })
     : { points, unit: "money" as const, note: null as string | null, omitted: 0 };
@@ -348,7 +348,7 @@ function HistoryChartInner({
   }));
   return (
     <div>
-      <PriceControls years={(prices?.deflatorYears ?? []).map((point) => point.period)} gdp={gdp} showRange={showRange && points.length > 1} />
+      <PriceControls years={(prices?.deflatorYears ?? []).map((point) => point.period)} gdp={gdp} real={Boolean(prices)} showRange={showRange && points.length > 1} />
       <div className="h-72">
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 720, height: 280 }}>
           <LineChart data={plotted} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>

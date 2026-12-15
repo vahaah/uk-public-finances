@@ -1,10 +1,12 @@
 import { eventLabel, financialYearOf } from "@/lib/budgets/events";
+import { perDayMillions, shareOfReceipts } from "@/lib/debt-interest";
 import { loadYearAhead } from "@/lib/budgets/year-ahead";
 import { storyEvents } from "@/lib/story";
 import {
   borrowingCard,
   cardVersion,
   debtCard,
+  debtInterestCard,
   economyCard,
   eventCard,
   explainedCard,
@@ -26,6 +28,7 @@ export async function shareCard(path: string): Promise<ShareCopy | null> {
   if (path === "/") return homeShare();
   if (path === "/borrowing") return borrowingShare();
   if (path === "/debt") return debtShare();
+  if (path === "/debt/interest") return debtInterestShare();
   if (path === "/receipts") return receiptsShare();
   if (path === "/spending") return spendingShare();
   if (path === "/taxpayers") return taxpayersShare();
@@ -72,6 +75,15 @@ async function debtShare(): Promise<ShareCopy | null> {
     cardVersion(ons.releaseDate, ons.retrievedAt),
     PAGE_COPY.debt.title,
   );
+}
+
+async function debtInterestShare(): Promise<ShareCopy | null> {
+  const ons = takeSnapshot("ons-psf", (await readSnapshot("ons-psf")).snapshot);
+  const interest = ons?.data.series.nmfx?.latest;
+  if (!ons || !interest) return null;
+  const receipts = ons.data.series.jw2o?.latest;
+  const same = receipts?.period === interest.period ? receipts.value : null;
+  return debtInterestCard(interest.period, interest.value, perDayMillions(interest.value, interest.period), shareOfReceipts(interest.value, same), cardVersion(ons.releaseDate, ons.retrievedAt));
 }
 
 async function receiptsShare(): Promise<ShareCopy | null> {

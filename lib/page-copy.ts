@@ -37,6 +37,10 @@ export const PAGE_COPY = {
     title: "OBR GDP, inflation and Bank Rate",
     description: "The OBR forecast for UK GDP growth, CPI inflation, unemployment and Bank Rate, from the latest Economic and fiscal outlook.",
   },
+  debtInterest: {
+    title: "How much is UK debt interest?",
+    description: "Central government debt interest in pounds, per day, and as a share of receipts. From the ONS.",
+  },
   calendar: {
     title: "When is the next UK Budget?",
     description: "Dates of UK Budgets, Spring Statements, OBR forecasts and ONS public sector finances releases, with a calendar feed.",

@@ -61,6 +61,11 @@ async function chartById(ref: ChartRef): Promise<ChartPayload | null> {
       { name: "A year earlier", points: months.flatMap((point) => (point.previousCumulative == null ? [] : [{ period: point.period, value: billions(point.previousCumulative, true) }])) },
     ]);
   }
+  if (id === "debt-interest" && path === "/debt/interest") {
+    const ons = takeSnapshot("ons-psf", (await readSnapshot("ons-psf")).snapshot);
+    const points = tail(ons?.data.series.nmfx?.months ?? []).map((point) => ({ period: point.period, value: billions(point.value) }));
+    return seriesChart(id, "Central government net interest payable", "£ billion", "Office for National Statistics", "NMFX", [{ name: "Net interest", points }]);
+  }
   if (id === "ratio" && path === "/debt") {
     const ons = takeSnapshot("ons-psf", (await readSnapshot("ons-psf")).snapshot);
     const points = tail(ons?.data.series.hf6x?.months ?? []).map((point) => ({ period: point.period, value: Number(point.value.toFixed(1)) }));

@@ -27,6 +27,7 @@ export default async function RulesPage() {
     uploaded?.loaded && uploaded.rows.length > 0
       ? uploaded.rows.map((row) => ({ ...row, source: null as string | null }))
       : reviewedHeadroom(regimes);
+  const headroomMax = Math.max(...headroomRows.map((row) => Math.abs(row.headroomBn ?? 0)), 0);
   return (
     <>
       <JsonLd data={breadcrumbJsonLd("Fiscal rules", "/budgets/rules", [{ href: "/budgets", label: "Budgets" }])} />
@@ -69,22 +70,28 @@ export default async function RulesPage() {
           </p>
         )}
         <ul className="divide-y divide-neutral-200 border border-neutral-200 text-sm dark:divide-neutral-800 dark:border-neutral-800">
-          {headroomRows.map((row) => (
-            <li key={`${row.eventDate}-${row.rule}`} className="flex justify-between gap-3 px-3 py-2">
-              <span>
-                {row.eventDate} {row.rule}
-                {row.source ? (
-                  <>
-                    {" "}
-                    <a className="underline decoration-neutral-400 underline-offset-4" href={row.source}>
-                      Source
-                    </a>
-                  </>
-                ) : null}
-              </span>
-              <span className="tabular-nums">{row.headroomBn == null ? "Not published" : formatBillions(row.headroomBn)}</span>
-            </li>
-          ))}
+          {headroomRows.map((row) => {
+            const width = row.headroomBn == null || headroomMax === 0 ? 0 : (Math.abs(row.headroomBn) / headroomMax) * 100;
+            return (
+              <li key={`${row.eventDate}-${row.rule}`} className="px-3 py-2">
+                <div className="flex min-h-11 items-center justify-between gap-3">
+                  <span>
+                    {row.eventDate} {row.rule}
+                    {row.source ? (
+                      <>
+                        {" "}
+                        <a className="underline decoration-neutral-400 underline-offset-4" href={row.source}>
+                          Source
+                        </a>
+                      </>
+                    ) : null}
+                  </span>
+                  <span className="tabular-nums">{row.headroomBn == null ? "Not published" : formatBillions(row.headroomBn)}</span>
+                </div>
+                {row.headroomBn != null ? <div className="mb-2 h-2 bg-blue-700 dark:bg-blue-300" style={{ width: `${width}%` }} /> : null}
+              </li>
+            );
+          })}
         </ul>
         <p className="mt-3 text-xs text-neutral-700 dark:text-neutral-300">Rules replaced before their target year are not counted as met or missed.</p>
         <BudgetCaveats />

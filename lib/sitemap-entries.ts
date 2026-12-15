@@ -76,6 +76,8 @@ export function buildSitemapEntries(input: SitemapDates): SitemapEntry[] {
     { path: "/spending", lastModified: pesa },
     { path: "/borrowing", lastModified: ons },
     { path: "/debt", lastModified: latest(ons, boe, dmo) },
+    { path: "/debt/interest", lastModified: ons },
+    { path: "/public-sector-finances", lastModified: ons },
     { path: "/taxpayers", lastModified: latest(tax, obr) },
     { path: "/forecasts", lastModified: latest(ons, databank, obr) },
     { path: "/forecasts/economy", lastModified: obr },
