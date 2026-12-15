@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { BudgetCaveats } from "@/components/budget-caveats";
+import { BudgetSummary } from "@/components/budget-summary";
 import { CiteShare } from "@/components/cite-share";
 import { StoryNav } from "@/components/story-nav";
 import { CompareFigure, PolicyFigure } from "@/components/story-sections";
@@ -154,6 +155,7 @@ export default async function BudgetEventPage({ params }: { params: Promise<{ sl
       <PageIntro kicker="Budgets" title={eventHeading(event, label, borrowing)} lede={cite} />
       <CiteShare sentence={cite} citation={`${cite} Via budget.vahaah.com/budgets/${event.slug}.`} url={`${SITE_URL}/budgets/${event.slug}`} />
       <StoryStepper current={`/budgets/${event.slug}`} />
+      <BudgetSummary event={event} central={obr?.data.efo?.data?.central ?? null} headroom={obr?.data.headroom.rows ?? []} vintage={obr?.data.efo?.data?.currentLabel ?? null} />
       {regimes[0] ? (
         <p className="mb-3 text-sm">
           Fiscal rules in force at this event:{" "}

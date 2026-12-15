@@ -120,6 +120,7 @@ export const CHARTS: ChartRef[] = [
   { id: "by-tax", path: "/receipts" },
   { id: "by-year", path: "/receipts" },
   { id: "by-function", path: "/spending" },
+  { id: "spending-pie", path: "/spending" },
   { id: "yields", path: "/debt" },
   { id: "economy-gdp", path: "/forecasts/economy" },
   { id: "economy-cpi", path: "/forecasts/economy" },
