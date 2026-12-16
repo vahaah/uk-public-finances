@@ -21,9 +21,26 @@ export const releaseManifestSchema = z.object({
 
 export type ReleaseRecord = z.infer<typeof releaseRecordSchema>;
 
+export type ConstituentRelease = { name: string; releaseDate: string | null };
+
 /** A publisher release keeps its id. A source with no release date is identified by its content hash, so a new extract is a new id. */
 export function releaseIdFor(sourceId: SourceId, releaseDate: string | null, contentHash: string): string {
   return releaseDate ? `${sourceId}@${releaseDate}` : `${sourceId}@${contentHash}`;
+}
+
+/**
+ * PESA's envelope date stays the PESA publication. Deflators, independent forecasts and DfE funding
+ * are published on their own dates and are inside the same hash, so the id names each of them and
+ * the content hash. A refresh of one constituent is a new id. The PESA date is not rewritten.
+ */
+export function compositeReleaseId(
+  sourceId: SourceId,
+  anchorDate: string | null,
+  constituents: ConstituentRelease[],
+  contentHash: string,
+): string {
+  const parts = constituents.map((part) => `${part.name}@${part.releaseDate ?? "undated"}`);
+  return `${sourceId}@${anchorDate ?? "undated"}+${parts.join("+")}#${contentHash}`;
 }
 
 export function currentReleases(snapshotDir: string): { releases: ReleaseRecord[]; errors: string[] } {
@@ -42,13 +59,32 @@ export function currentReleases(snapshotDir: string): { releases: ReleaseRecord[
     if (hash !== snapshot.contentHash) errors.push(`${sourceId} contentHash does not match its data`);
     if (snapshot.sourceId !== sourceId) errors.push(`${sourceId} envelope says ${snapshot.sourceId}`);
     releases.push({
-      releaseId: releaseIdFor(sourceId, snapshot.releaseDate, snapshot.contentHash),
+      releaseId: identityFor(snapshot),
       sourceId,
       publishedAt: snapshot.releaseDate ?? snapshot.retrievedAt,
       sha256: snapshot.contentHash,
     });
   }
   return { releases, errors };
+}
+
+function identityFor(snapshot: { sourceId: SourceId; releaseDate: string | null; contentHash: string; data: unknown }): string {
+  if (snapshot.sourceId !== "pesa") return releaseIdFor(snapshot.sourceId, snapshot.releaseDate, snapshot.contentHash);
+  const data = snapshot.data as {
+    deflators?: { releaseDate?: string | null };
+    independent?: { releaseDate?: string | null };
+    perPupil?: { releaseDate?: string | null };
+  };
+  return compositeReleaseId(
+    "pesa",
+    snapshot.releaseDate,
+    [
+      { name: "deflators", releaseDate: data.deflators?.releaseDate ?? null },
+      { name: "forecasts", releaseDate: data.independent?.releaseDate ?? null },
+      { name: "dfe", releaseDate: data.perPupil?.releaseDate ?? null },
+    ],
+    snapshot.contentHash,
+  );
 }
 
 export function readManifest(file: string): ReleaseRecord[] {

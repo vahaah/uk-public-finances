@@ -15,7 +15,7 @@ Budget is a Next.js 16 App Router site. Pages render snapshot JSON. They do not 
 
 ## Checks
 
-`npm test` parses the committed raw files and checks the September 2026 bulletin magnitudes. `npm run publish-check` rebuilds snapshots, fails if they drift, checks each snapshot against its schema and `fixtures/releases.json`, and refuses an edit to a release id that already exists on the base branch. `npm run typecheck` and `npm test` run beside it in CI. `npm run test:e2e` walks every section.
+`npm test` parses the committed raw files and checks the September 2026 bulletin magnitudes. `npm run publish-check` rebuilds snapshots, fails if they drift, checks each snapshot against its schema and `fixtures/releases.json`, and refuses an edit to a release id that already exists on the base branch. CI runs `npm run typecheck` and `npm test` as their own steps, then `npm run publish-check`. `npm run test:e2e` walks every section.
 
 ## Cron
 

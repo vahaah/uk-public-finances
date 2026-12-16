@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { cronPlan } from "@/lib/cron-plan";
 import { evaluateSlot } from "@/lib/clock";
-import { checkManifest, releaseIdFor, type ReleaseRecord } from "@/lib/releases";
+import { checkManifest, compositeReleaseId, releaseIdFor, type ReleaseRecord } from "@/lib/releases";
 
 const row = (patch: Partial<ReleaseRecord> = {}): ReleaseRecord => ({
   releaseId: "ons-psf@2026-10-20T23:00:00.000Z",
@@ -33,6 +33,34 @@ describe("release ids", () => {
   it("asks for a row when the snapshot is not in the manifest", () => {
     const current = [row()];
     expect(checkManifest([], current, null)[0]).toMatch(/append/);
+  });
+
+  it("appends a new PESA id when only a constituent release changes", () => {
+    const pesaDate = "2026-07-16T10:34:00+01:00";
+    const constituents = [
+      { name: "deflators", releaseDate: "2026-10-29T12:28:09Z" },
+      { name: "forecasts", releaseDate: "2026-10-21T09:00:03Z" },
+      { name: "dfe", releaseDate: "2026-10-26" },
+    ];
+    const oldHash = "a".repeat(64);
+    const newHash = "b".repeat(64);
+    const previousId = compositeReleaseId("pesa", pesaDate, constituents, oldHash);
+    const refreshed = compositeReleaseId(
+      "pesa",
+      pesaDate,
+      constituents.map((part) => (part.name === "deflators" ? { ...part, releaseDate: "2026-11-30T09:00:00Z" } : part)),
+      newHash,
+    );
+    expect(refreshed).not.toBe(previousId);
+    expect(refreshed.startsWith(`pesa@${pesaDate}+`)).toBe(true);
+    expect(refreshed).toContain("deflators@2026-11-30T09:00:00Z");
+    expect(compositeReleaseId("pesa", pesaDate, constituents, oldHash)).not.toBe(
+      compositeReleaseId("pesa", pesaDate, constituents, newHash),
+    );
+    const previous = { releaseId: previousId, sourceId: "pesa" as const, publishedAt: pesaDate, sha256: oldHash };
+    const current = { releaseId: refreshed, sourceId: "pesa" as const, publishedAt: pesaDate, sha256: newHash };
+    expect(checkManifest([previous, current], [current], [previous])).toEqual([]);
+    expect(checkManifest([{ ...previous, sha256: newHash }], [{ ...previous, sha256: newHash }], [previous])[0]).toMatch(/edited/);
   });
 });
 

@@ -19,7 +19,7 @@
       "sha256": "692c266e18b5f82fda80de8e7264bab6a872344363ff31d3f79c349097ddf27c"
     },
     {
-      "releaseId": "pesa@2026-07-16T10:34:00+01:00",
+      "releaseId": "pesa@2026-07-16T10:34:00+01:00+deflators@2026-10-29T12:28:09Z+forecasts@2026-10-21T09:00:03Z+dfe@2026-10-26#eecafc8e24b33d2afe459fc7bf8f88fa9a23b5fc0099a3fdd19c37a8dea7e7d7",
       "sourceId": "pesa",
       "publishedAt": "2026-07-16T10:34:00+01:00",
       "sha256": "eecafc8e24b33d2afe459fc7bf8f88fa9a23b5fc0099a3fdd19c37a8dea7e7d7"
