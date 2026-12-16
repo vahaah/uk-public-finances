@@ -112,3 +112,10 @@ jobs:
           gitleaks version
       - name: Scan for secrets
         run: gitleaks detect --source . --config .gitleaks.toml --redact --verbose
+
+  # Branch protection still requires a job named check. It runs only after the real gates pass.
+  check:
+    needs: [verify, sections, layout, secrets]
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo "lint, typecheck, tests, layout, axe and the secret scan passed"
