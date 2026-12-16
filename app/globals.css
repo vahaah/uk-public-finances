@@ -59,6 +59,11 @@
   --site-header-height: 3.5rem;
 }
 
+html.scroll-lock,
+html.scroll-lock body {
+  overflow: hidden !important;
+}
+
 html {
   color-scheme: light;
 }

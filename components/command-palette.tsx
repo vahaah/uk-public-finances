@@ -58,7 +58,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
           <CommandInput
             aria-label="Search pages, figures, FAQ and glossary"
             placeholder="Search pages, figures, FAQ, glossary"
-            className="h-12 w-full border-b border-neutral-200 bg-transparent px-4 text-sm outline-none dark:border-neutral-800"
+            className="h-12 w-full border-b-2 border-neutral-300 bg-transparent px-4 text-sm focus:border-neutral-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-neutral-950 dark:border-neutral-600 dark:focus:border-white dark:focus-visible:outline-white"
           />
           {items == null ? <p className="px-4 py-3 text-sm">{failed ? "The index did not load." : "Loading…"}</p> : null}
           <CommandList className="max-h-[50vh] overflow-y-auto py-2">

@@ -70,7 +70,7 @@ export function Header({ featured }: { featured: NavLink | null }) {
       setPaletteMounted(false);
       setSection(null);
     };
-    const desktop = window.matchMedia("(min-width: 1024px)");
+    const desktop = window.matchMedia("(min-width: 860px)");
     const onViewport = () => {
       if (desktop.matches) setMenuOpen(false);
     };
@@ -95,6 +95,11 @@ export function Header({ featured }: { featured: NavLink | null }) {
   const warmSearch = () => {
     void prefetchCommandIndex();
   };
+  const shortcutText = searchKeys.text.replace(/[\u2066\u2069]/g, "").replaceAll("+", " ");
+  useEffect(() => {
+    document.documentElement.classList.toggle("scroll-lock", menuOpen || palette);
+    return () => document.documentElement.classList.remove("scroll-lock");
+  }, [menuOpen, palette]);
   return (
     <header ref={headerRef} className="sticky top-0 z-20 border-b border-neutral-200 bg-white/90 backdrop-blur dark:border-neutral-800 dark:bg-black/90">
       <a
@@ -132,15 +137,16 @@ export function Header({ featured }: { featured: NavLink | null }) {
               onFocus={warmSearch}
             >
               <SearchIcon />
-              <span className="sr-only">Search</span>
-              <kbd className="hidden min-w-14 text-center font-sans text-[11px] text-neutral-700 lg:inline dark:text-neutral-300" aria-hidden="true">
-                {searchKeys.text}
+              <span className="max-[859px]:sr-only">Search</span>
+              <kbd className="hidden font-sans text-[11px] text-neutral-500 min-[860px]:inline dark:text-neutral-400" aria-hidden="true">
+                {shortcutText}
               </kbd>
             </DialogTrigger>
             {paletteMounted ? <CommandPalette onClose={() => setPalette(false)} /> : null}
           </Dialog>
           <Dialog
             open={menuOpen}
+            modal="trap-focus"
             onOpenChange={(next) => {
               setMenuOpen(next);
               if (next) {
@@ -154,7 +160,7 @@ export function Header({ featured }: { featured: NavLink | null }) {
           >
             <DialogTrigger
               id="site-menu"
-              className="inline-flex h-11 items-center rounded-md border border-neutral-300 px-3 text-sm lg:hidden dark:border-neutral-700"
+              className="inline-flex h-11 items-center rounded-md border border-neutral-300 px-3 text-sm min-[860px]:hidden dark:border-neutral-700"
               render={(props, state) => (
                 <button {...props} type="button">
                   {state.open ? "Close" : "Menu"}
@@ -170,6 +176,7 @@ export function Header({ featured }: { featured: NavLink | null }) {
                 <DialogContent
                   initialFocus="content"
                   finalFocus="#site-menu"
+                  aria-modal="true"
                   className="overflow-y-auto border-b border-neutral-200 bg-white text-neutral-950 dark:border-neutral-800 dark:bg-black dark:text-neutral-50"
                   style={{
                     position: "fixed",

@@ -11,16 +11,16 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { currentHref, entryHrefs, pathOf, primaryNav, sheetGroups, type NavLink, type PrimaryEntry } from "@/lib/site-nav";
+import { currentHref, groupHrefs, pathOf, siteNav, type NavGroup, type NavLink } from "@/lib/site-nav";
 
 const barClass =
-  "inline-flex h-11 items-center gap-1 whitespace-nowrap border-b-2 border-transparent text-sm text-neutral-700 hover:text-neutral-950 data-current:border-current data-current:text-neutral-950 data-section-current:border-current data-section-current:text-neutral-950 lg:h-8 dark:text-neutral-300 dark:hover:text-white dark:data-current:text-white dark:data-section-current:text-white";
+  "inline-flex h-11 items-center gap-1 whitespace-nowrap border-b-2 border-transparent text-sm text-neutral-700 hover:text-neutral-950 data-section-current:border-current data-section-current:text-neutral-950 min-[860px]:h-8 dark:text-neutral-300 dark:hover:text-white dark:data-section-current:text-white";
 
 const panelLinkClass =
-  "flex min-h-11 items-center px-3 text-neutral-800 hover:bg-neutral-100 data-current:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-900 dark:data-current:bg-neutral-900";
+  "flex min-h-11 items-center px-3 text-neutral-800 hover:bg-neutral-100 data-current:bg-neutral-100 data-current:font-medium dark:text-neutral-200 dark:hover:bg-neutral-900 dark:data-current:bg-neutral-900";
 
 const panelClass =
-  "z-30 max-h-[70vh] min-w-56 overflow-y-auto rounded-lg border border-neutral-200 bg-white py-1 text-sm shadow-lg dark:border-neutral-800 dark:bg-black";
+  "z-30 max-h-[70vh] min-w-56 overflow-y-auto rounded-lg border border-neutral-200 bg-white py-1 text-sm shadow-[0_16px_40px_-12px_rgba(0,0,0,0.45)] dark:border-neutral-700 dark:bg-neutral-950 dark:shadow-[0_18px_48px_-8px_rgba(0,0,0,0.85)]";
 
 export function PrimaryNav({
   featured,
@@ -34,86 +34,71 @@ export function PrimaryNav({
   onSectionChange: (value: string | null) => void;
 }) {
   const router = useRouter();
-  const entries = primaryNav(featured);
-  const current = currentHref(pathname, entryHrefs(entries));
+  const groups = siteNav(featured);
+  const current = currentHref(pathname, groupHrefs(groups));
   return (
     <NavigationMenu
       aria-label="Primary"
       openOnHover={false}
       value={section}
       onValueChange={onSectionChange}
-      className="relative hidden min-w-0 flex-1 lg:block"
+      className="relative hidden min-w-0 flex-1 min-[860px]:block"
     >
-      <NavigationMenuList className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        {entries.map((entry) => (
-          <PrimaryItem key={entry.id} entry={entry} current={current} router={router} />
+      <NavigationMenuList className="flex flex-nowrap items-center gap-x-3">
+        {groups.map((group) => (
+          <NavMenu key={group.id} group={group} current={current} router={router} />
         ))}
       </NavigationMenuList>
     </NavigationMenu>
   );
 }
 
-function PrimaryItem({
-  entry,
+function NavMenu({
+  group,
   current,
   router,
 }: {
-  entry: PrimaryEntry;
+  group: NavGroup;
   current: string | undefined;
   router: ReturnType<typeof useRouter>;
 }) {
-  switch (entry.kind) {
-    case "link":
-      return (
-        <NavigationMenuItem value={entry.id}>
-          <NavigationMenuLink href={entry.href} current={entry.href === current} render={<Link href={entry.href} />} className={barClass}>
-            {entry.label}
-          </NavigationMenuLink>
-        </NavigationMenuItem>
-      );
-    case "menu": {
-      const active = entry.links.some((item) => item.href === current);
-      return (
-        <NavigationMenuItem value={entry.id}>
-          <NavigationMenuTrigger
-            data-section-current={active ? "true" : undefined}
-            className={`${barClass} group`}
-            onMouseEnter={() => warm(router, entry.links)}
-            onFocus={() => warm(router, entry.links)}
-          >
-            {entry.label}
-            <Chevron />
-          </NavigationMenuTrigger>
-          <NavigationMenuContent
-            side="bottom"
-            align={entry.id === "reference" ? "end" : "start"}
-            sideOffset={8}
-            collisionPadding={12}
-            className={panelClass}
-          >
-            <ul>
-              {entry.links.map((item) => (
-                <li key={item.href}>
-                  <NavigationMenuLink
-                    href={item.href}
-                    current={item.href === current}
-                    render={<Link href={item.href} />}
-                    className={panelLinkClass}
-                  >
-                    {item.label}
-                  </NavigationMenuLink>
-                </li>
-              ))}
-            </ul>
-          </NavigationMenuContent>
-        </NavigationMenuItem>
-      );
-    }
-    default: {
-      const exhaustive: never = entry;
-      return exhaustive;
-    }
-  }
+  const active = group.links.some((item) => item.href === current);
+  return (
+    <NavigationMenuItem value={group.id}>
+      <NavigationMenuTrigger
+        data-section-current={active ? "true" : undefined}
+        className={`${barClass} group`}
+        onMouseEnter={() => warm(router, group.links)}
+        onFocus={() => warm(router, group.links)}
+      >
+        {group.label}
+        <Chevron />
+      </NavigationMenuTrigger>
+      <NavigationMenuContent
+        side="bottom"
+        align={group.id === "reference" ? "end" : "start"}
+        sideOffset={12}
+        collisionPadding={12}
+        className={panelClass}
+      >
+        <ul>
+          {group.links.map((item) => (
+            <li key={item.href}>
+              {item.dividerBefore ? <div aria-hidden="true" className="mx-3 my-1 border-t border-neutral-200 dark:border-neutral-800" /> : null}
+              <NavigationMenuLink
+                href={item.href}
+                current={item.href === current}
+                render={<Link href={item.href} />}
+                className={panelLinkClass}
+              >
+                <LinkLabel link={item} />
+              </NavigationMenuLink>
+            </li>
+          ))}
+        </ul>
+      </NavigationMenuContent>
+    </NavigationMenuItem>
+  );
 }
 
 export function MenuLinks({
@@ -126,32 +111,29 @@ export function MenuLinks({
   onNavigate: () => void;
 }) {
   const router = useRouter();
-  const groups = sheetGroups(featured);
-  const current = currentHref(
-    pathname,
-    groups.flatMap((group) => group.links.map((link) => link.href)),
-  );
+  const groups = siteNav(featured);
+  const current = currentHref(pathname, groupHrefs(groups));
   return (
     <nav aria-label="Menu">
       {groups.map((group) => (
-        <div key={group.id} role="group" aria-labelledby={`menu-${group.id}`} className="py-2">
-          <p id={`menu-${group.id}`} className="px-1 text-xs font-medium text-neutral-700 dark:text-neutral-300">
+        <div key={group.id} role="group" aria-labelledby={`menu-${group.id}`} className="pt-4 first:pt-1">
+          <p id={`menu-${group.id}`} className="px-3 pb-1 text-[11px] font-medium tracking-wide text-neutral-600 uppercase dark:text-neutral-400">
             {group.label}
           </p>
           <ul>
             {group.links.map((link) => {
-              const active = link.href === current;
+              const on = link.href === current;
               return (
-                <li key={link.href}>
+                <li key={link.href} className={link.dividerBefore ? "mt-1 border-t border-neutral-200 pt-1 dark:border-neutral-800" : undefined}>
                   <Link
                     href={link.href}
-                    aria-current={active ? "page" : undefined}
+                    aria-current={on ? "page" : undefined}
                     onClick={onNavigate}
                     onMouseEnter={() => router.prefetch(pathOf(link.href))}
                     onFocus={() => router.prefetch(pathOf(link.href))}
-                    className={`flex min-h-11 items-center border-l-2 px-3 text-sm ${active ? "border-current text-neutral-950 dark:text-white" : "border-transparent text-neutral-800 dark:text-neutral-200"}`}
+                    className={`flex min-h-11 items-center border-l-2 px-3 text-sm ${on ? "border-current font-medium text-neutral-950 dark:text-white" : "border-transparent text-neutral-800 dark:text-neutral-200"}`}
                   >
-                    {link.label}
+                    <LinkLabel link={link} />
                   </Link>
                 </li>
               );
@@ -160,6 +142,15 @@ export function MenuLinks({
         </div>
       ))}
     </nav>
+  );
+}
+
+function LinkLabel({ link }: { link: NavLink }) {
+  return (
+    <>
+      <span>{link.label}</span>
+      {link.badge ? <span className="ml-2 text-xs font-normal text-neutral-600 dark:text-neutral-400">{link.badge}</span> : null}
+    </>
   );
 }
 

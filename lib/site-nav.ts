@@ -1,12 +1,21 @@
 import { TAX_PAGES, type TaxSlug } from "@/lib/tax-story";
 
-export type NavLink = { href: string; label: string };
+/** Desktop bar, mobile sheet and footer all read this. Below it, the header uses the sheet. */
+export const NAV_BAR_MIN_PX = 860;
 
-export type NavGroup = { id: string; label: string; links: NavLink[] };
+export type NavLink = {
+  href: string;
+  label: string;
+  /** Short mark beside the label, such as Latest. */
+  badge?: string;
+  dividerBefore?: boolean;
+};
 
-export type PrimaryEntry =
-  | { kind: "link"; id: string; label: string; href: string }
-  | { kind: "menu"; id: string; label: string; links: NavLink[] };
+export type NavGroup = {
+  id: string;
+  label: string;
+  links: NavLink[];
+};
 
 const TAX_LABEL: Record<TaxSlug, string> = {
   "income-tax": "Income tax",
@@ -17,8 +26,16 @@ const TAX_LABEL: Record<TaxSlug, string> = {
   "inheritance-tax": "Inheritance tax",
 };
 
-/** Footer columns, and the groups the mobile menu lists in full. */
-export function navGroups(featured: NavLink | null): NavGroup[] {
+/**
+ * One order for the whole site: Figures, Tax, Forecasts, Budgets, Reference.
+ * The current Budget is first in Budgets and marked Latest.
+ */
+export function siteNav(featured: { href: string; label: string } | null): NavGroup[] {
+  const taxes = TAX_PAGES.map((page, index) => ({
+    href: `/taxes/${page.slug}`,
+    label: TAX_LABEL[page.slug],
+    dividerBefore: index === 0,
+  }));
   return [
     {
       id: "figures",
@@ -38,8 +55,8 @@ export function navGroups(featured: NavLink | null): NavGroup[] {
       label: "Tax",
       links: [
         { href: "/receipts", label: "Tax and receipts" },
-        ...TAX_PAGES.map((page) => ({ href: `/taxes/${page.slug}`, label: TAX_LABEL[page.slug] })),
-        { href: "/taxpayers", label: "Income taxpayers" },
+        ...taxes,
+        { href: "/taxpayers", label: "Income taxpayers", dividerBefore: true },
       ],
     },
     {
@@ -55,8 +72,8 @@ export function navGroups(featured: NavLink | null): NavGroup[] {
       id: "budgets",
       label: "Budgets",
       links: [
+        ...(featured ? [{ href: featured.href, label: featured.label, badge: "Latest" }] : []),
         { href: "/budgets", label: "All budgets" },
-        ...(featured ? [featured] : []),
         { href: "/budgets/rules", label: "Fiscal rules" },
         { href: "/calendar", label: "Calendar" },
       ],
@@ -71,75 +88,15 @@ export function navGroups(featured: NavLink | null): NavGroup[] {
         { href: "/data-sources", label: "Data sources" },
         { href: "/records", label: "Records" },
         { href: "/old-money", label: "Old money" },
+        { href: "/data-health", label: "Data health", dividerBefore: true },
+        { href: "/api", label: "API" },
       ],
     },
   ];
 }
 
-/** Mobile menu and the desktop More menu. Adds the utility pages that sit on the footer meta line. */
-export function sheetGroups(featured: NavLink | null): NavGroup[] {
-  return navGroups(featured).map((group) =>
-    group.id === "reference"
-      ? {
-          ...group,
-          links: [...group.links, { href: "/data-health", label: "Data health" }, { href: "/api", label: "API" }],
-        }
-      : group,
-  );
-}
-
-function byId(groups: NavGroup[], id: string): NavGroup {
-  const found = groups.find((group) => group.id === id);
-  if (!found) throw new Error(`Missing nav group ${id}`);
-  return found;
-}
-
-/** Desktop bar. Long sections open a panel; the rest are links. */
-export function primaryNav(featured: NavLink | null): PrimaryEntry[] {
-  const groups = sheetGroups(featured);
-  const figures = byId(groups, "figures");
-  const link = (href: string): PrimaryEntry => {
-    const item = figures.links.find((entry) => entry.href === href);
-    if (!item) throw new Error(`Missing primary link ${href}`);
-    return { kind: "link", id: href, label: item.label === "Debt and gilts" ? "Debt" : item.label, href };
-  };
-  const menu = (id: string, label: string, links: NavLink[]): PrimaryEntry => ({ kind: "menu", id, label, links });
-  return [
-    { kind: "link", id: "overview", label: "Overview", href: "/" },
-    menu("tax", "Tax", byId(groups, "tax").links),
-    link("/spending"),
-    link("/borrowing"),
-    menu(
-      "debt",
-      "Debt",
-      figures.links.filter((item) => item.href === "/debt" || item.href.startsWith("/debt/")),
-    ),
-    menu("forecasts", "Forecasts", byId(groups, "forecasts").links),
-    menu("budgets", "Budgets", byId(groups, "budgets").links),
-    menu("reference", "More", [
-      ...byId(groups, "reference").links,
-      ...figures.links.filter((item) => item.href === "/public-sector-finances" || item.href === "/review/2025-26"),
-    ]),
-  ];
-}
-
-export function entryHrefs(entries: readonly PrimaryEntry[]): string[] {
-  const hrefs: string[] = [];
-  for (const entry of entries) {
-    switch (entry.kind) {
-      case "link":
-        hrefs.push(entry.href);
-        break;
-      case "menu":
-        for (const item of entry.links) hrefs.push(item.href);
-        break;
-      default: {
-        const exhaustive: never = entry;
-        return exhaustive;
-      }
-    }
-  }
-  return hrefs;
+export function groupHrefs(groups: readonly NavGroup[]): string[] {
+  return groups.flatMap((group) => group.links.map((link) => link.href));
 }
 
 export function pathOf(href: string): string {
