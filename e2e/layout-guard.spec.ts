@@ -122,6 +122,34 @@ test.beforeAll(async () => {
   await mkdir("test-results/layout", { recursive: true });
 });
 
+async function chartMounted(slot: ReturnType<Page["locator"]>): Promise<boolean> {
+  return slot.evaluate((node) => {
+    if (node.querySelector(".recharts-surface, svg")) return true;
+    return [...node.children].some((child) => !child.hasAttribute("data-chart-slot"));
+  });
+}
+
+/** WhenVisible leaves chart children unmounted until they near the viewport. Scroll each slot and wait before the next, or the observer only sees the last position. */
+async function revealCharts(page: Page) {
+  for (let pass = 0; pass < 4; pass += 1) {
+    const slots = page.locator("[data-chart-slot]");
+    const count = await slots.count();
+    let waited = 0;
+    for (let index = 0; index < count; index += 1) {
+      const slot = slots.nth(index);
+      if (!(await slot.isVisible())) continue;
+      if (await chartMounted(slot)) continue;
+      waited += 1;
+      await slot.scrollIntoViewIfNeeded();
+      await expect
+        .poll(async () => ((await slot.count()) === 0 ? true : chartMounted(slot)), { timeout: 15_000 })
+        .toBe(true);
+    }
+    if (waited === 0) break;
+  }
+  await page.evaluate(() => window.scrollTo(0, 0));
+}
+
 for (const theme of THEMES) {
   for (const viewport of VIEWPORTS) {
     for (const path of PAGES) {
@@ -129,6 +157,7 @@ for (const theme of THEMES) {
         await prepare(page, theme, viewport.width, viewport.height);
         await page.goto(path, { waitUntil: "networkidle" });
         await page.locator("main").first().waitFor({ state: "visible" });
+        await revealCharts(page);
         const dark = await page.evaluate(() => document.documentElement.classList.contains("dark"));
         expect(dark, "theme class").toBe(theme === "dark");
         const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);

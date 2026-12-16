@@ -29,6 +29,12 @@ export function Header({ links }: { links: { href: string; label: string }[] }) 
   const pathname = usePathname();
   const [menuPath, setMenuPath] = useState<string | null>(null);
   const [palettePath, setPalettePath] = useState<string | null>(null);
+  const [route, setRoute] = useState(pathname);
+  if (pathname !== route) {
+    setRoute(pathname);
+    setMenuPath(null);
+    setPalettePath(null);
+  }
   const open = menuPath === pathname;
   const palette = palettePath === pathname;
   const searchKeys = useShortcutHint("mod+k");
