@@ -131,7 +131,7 @@ describe("publish decision and health", () => {
   });
 
   it("reports the fixture snapshots as healthy", async () => {
-    const health = await loadHealth(new Date("2026-10-28T12:00:00.000Z"));
+    const health = await loadHealth(new Date("2026-10-24T12:00:00.000Z"));
     expect(health.ok).toBe(true);
     expect(health.sources.find((source) => source.source === "ons-psf")?.status).toBe("ok");
     expect(health.sources.find((source) => source.source === "obr-databank")?.status).toBe("pending");

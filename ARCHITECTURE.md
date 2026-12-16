@@ -38,7 +38,7 @@ GOV.UK search picks the publication. The Content API then supplies the spreadshe
 
 `fixtures/snapshots/{id}.json` and Blob `snapshots/{id}/{contentHash}.json` share one envelope: publisher, licence, release date, source URL, and `contentHash` of the data. `snapshots/{id}/latest.json` points at the current object. `latest.json` and `health/*.json` are written with `cacheControlMaxAge: 60`. Page reads use `fetch` with `next.revalidate` of 60 seconds so an ISR route stays static. The cron route still reads its marker with `cache: "no-store"`. Pages call `readSnapshot`. With `BLOB_READ_WRITE_TOKEN` they prefer the latest Blob object. If it fails the schema, the newest earlier version that validates is used. The fixture is used only when no Blob version validates. `/api/health` then reports `validation_failed` with `usingLastGood`. A new extract that drops more than 20% of the previous row count is rejected the same way.
 
-`/api/health` is `ok` unless a critical source is missing or any source failed validation. OBR and, when empty, a missing DMO file are not critical. Stale data stays `ok` and is flagged `stale`.
+`/api/health` is `ok: false` when a critical source is missing or stale, or any source failed validation. Each source carries `staleAfterMs`. OBR pending is not critical. A stale non-critical source stays flagged `stale` and does not fail the report.
 
 ## Sign
 

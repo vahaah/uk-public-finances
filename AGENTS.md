@@ -1,10 +1,14 @@
 # Agents
 
-Budget is a Next.js 16 App Router site. Pages render snapshot JSON. They do not invent figures and they do not fetch publishers during a page render.
+Budget is a Next.js 16 App Router site at budget.vahaah.com. Pages render snapshot JSON. They do not fetch publishers during a page render. The pipeline is in `lib/workflows`: detect, download, parse, zod, Blob, then `revalidatePath`. See `ARCHITECTURE.md` and `docs/source-updates.md`.
 
-## Rules
+## Data
 
-- A number on a page comes from `fixtures/snapshots` or Blob. If the snapshot is missing, render the empty state.
+Official sources only: ONS, HMRC, HM Treasury (including PESA), the Debt Management Office, the Bank of England, the OBR, Ofgem and GOV.UK. Never the IFS. Never the Resolution Foundation. Never a figure that is not in a snapshot. If the snapshot is missing, render the empty state.
+
+Captions state the series, the period and the publisher. They do not praise or blame a government, a chancellor or a party.
+
+- A number on a page comes from `fixtures/snapshots` or Blob.
 - Parsers return `null` for blank cells, `"[X]"`, `"[not …]"` and `"-"`. Do not coerce those to zero.
 - J5II and JW2T are stored as downloaded. `bulletinSign` is the negation, which matches the ONS bulletin. Do not negate debt, receipts, TME or NMFX.
 - GOV.UK attachment URLs are discovered at runtime from the Content and Search APIs. Do not hard-code `assets.publishing.service.gov.uk` in workflow code.
@@ -12,6 +16,19 @@ Budget is a Next.js 16 App Router site. Pages render snapshot JSON. They do not 
 - Workflow steps do the I/O. `"use workflow"` functions only orchestrate steps and call `revalidateDashboard` after a successful write.
 - Keep imports at the top of the file.
 - Switches on `SourceId` need a `never` default.
+- British English in the interface and the docs.
+
+## Design
+
+Tokens live in `app/globals.css`: Geist, black and white, `neutral` for text and borders, `blue` for series, and the `--chart-*` colours. Dark mode is the `dark` class on `html`, driven by `localStorage.theme` or `prefers-color-scheme`.
+
+New controls use `@ui-sdk/react` (Toggle, Toolbar, Collapsible, Accordion, Popover) rather than a one-off button or menu. The accessible name must contain the visible label.
+
+WebMCP tools are `get_latest_figures`, `search_site`, `get_budget_event` and `get_chart_data` in `lib/webmcp.ts`. They return snapshot figures and links. They do not invent a number.
+
+## Home page
+
+`app/page.tsx` stays a server component. Recharts is loaded only through `components/lazy-charts` inside `WhenVisible`. Do not import `recharts`, the command palette, or another client chart into that file. The shared client shell is the header.
 
 ## Checks
 

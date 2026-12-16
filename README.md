@@ -17,8 +17,12 @@ npm run publish-check
 | --- | --- |
 | `CRON_SECRET` | Bearer token Vercel Cron sends. Required for `/api/cron/*`. |
 | `BLOB_READ_WRITE_TOKEN` | Snapshot store. Without it, pages read `fixtures/snapshots`. |
-| `INDEXNOW_KEY` | Public IndexNow key, served at `/{key}.txt`. |
+| `INDEXNOW_KEY` | Public IndexNow key, served at `/{key}.txt`. Also a GitHub Actions secret for the deploy workflow. |
 | `INDEXNOW_HOST` | Defaults to `budget.vahaah.com`. |
+| `SENTRY_DSN` | Turns on server errors, cron check-ins and the data-health alert. Unset leaves Sentry off. The build inlines the same value for the browser. |
+| `SENTRY_AUTH_TOKEN` | Uploads source maps during `next build`. Optional. |
+| `SENTRY_ORG` | Sentry organisation slug. Used with the auth token. |
+| `SENTRY_PROJECT` | Sentry project slug. Used with the auth token. |
 
 OBR fallback upload, when `obr.uk` returns 403:
 

@@ -47,6 +47,11 @@ export default async function DataHealthPage() {
         title="Can I trust today's numbers?"
         lede={`Last checked ${formatDateLong(health.checkedAt)}. If a new file fails a check, the previous figures stay and the problem is listed here.`}
       />
+      {health.ok ? null : (
+        <p className="mb-4 border border-red-700 px-4 py-3 text-sm" role="status">
+          A critical source is out of date or failed its check. Pages keep the last figures that passed.
+        </p>
+      )}
       <div className="mb-4 flex flex-wrap gap-2">
         <CountChip count={counts.ok} label="up to date" dot="bg-green-700" />
         <CountChip count={counts.pending} label="pending" dot="bg-amber-700" />
@@ -60,6 +65,7 @@ export default async function DataHealthPage() {
               <p className="font-medium">{SOURCES[source.source].title}</p>
               <p className="text-sm text-neutral-700 dark:text-neutral-300">
                 {SOURCES[source.source].publisher}
+                {` · stale after ${Math.round(source.staleAfterMs / 86_400_000)} days`}
                 {source.validationError ? " · Latest file could not be read" : ""}
                 {source.usingLastGood ? " · showing the previous release" : ""}
               </p>

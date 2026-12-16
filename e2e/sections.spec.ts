@@ -45,14 +45,15 @@ for (const [path, name, text] of pages) {
 
 test("health endpoint reports fixture sources", async ({ request }) => {
   const response = await request.get("/api/health");
-  expect(response.ok()).toBeTruthy();
   const body = await response.json();
-  expect(body.ok).toBe(true);
-  const ons = body.sources.find((source: { source: string }) => source.source === "ons-psf");
+  expect(response.status()).toBe(body.ok ? 200 : 503);
+  const ons = body.sources.find((source: { source: string; critical?: boolean; status?: string }) => source.source === "ons-psf");
   expect(ons.origin).toBe("fixture");
   expect(ons.releaseDate).toBe("2026-10-20T23:00:00.000Z");
   expect(ons.validationError).toBeNull();
+  expect(ons.staleAfterMs).toBeGreaterThan(0);
   expect(["ok", "stale"]).toContain(ons.status);
+  if (ons.critical && ons.status === "stale") expect(body.ok).toBe(false);
   const obr = body.sources.find((source: { source: string }) => source.source === "obr-databank");
   expect(obr.status).toBe("pending");
   expect(obr.origin).toBe("none");

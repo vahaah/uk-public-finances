@@ -66,7 +66,7 @@ describe("parse failures are journaled", () => {
 
 describe("health age", () => {
   it("keeps a fixture available after it ages past the stale window", async () => {
-    const fresh = await loadHealth(new Date("2026-10-28T12:00:00.000Z"));
+    const fresh = await loadHealth(new Date("2026-10-24T12:00:00.000Z"));
     const onsFresh = fresh.sources.find((source) => source.source === "ons-psf");
     expect(onsFresh?.origin).toBe("fixture");
     expect(onsFresh?.status).toBe("ok");
@@ -76,9 +76,9 @@ describe("health age", () => {
     expect(onsAged?.status).toBe("stale");
     expect(onsAged?.origin).toBe("fixture");
     expect(onsAged?.releaseDate).toBe("2026-10-20T23:00:00.000Z");
-    expect(aged.ok).toBe(true);
+    expect(onsAged?.staleAfterMs).toBe(45 * 24 * 60 * 60 * 1000);
+    expect(aged.ok).toBe(false);
     expect(aged.sources.find((source) => source.source === "obr-databank")?.status).toBe("pending");
-    expect(aged.ok).toBe(true);
   });
 });
 

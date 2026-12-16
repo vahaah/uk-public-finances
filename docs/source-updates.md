@@ -38,4 +38,6 @@ GOV.UK attachment hosts are not hard-coded. The search or collection picks the p
 
 ## IndexNow
 
-Production deploys of `main` run `.github/workflows/indexnow.yml`. It restores the marker from the last successful run, reads the live sitemap, and submits URLs whose `lastmod` changed. A manual run with "all" submits every sitemap URL. `INDEXNOW_KEY` is a GitHub Actions secret and a Vercel env var. The workflow and the scripts do not print it.
+A production server also calls `submitIndexNowOnBoot` once, because GitHub `deployment_status` has not been a reliable trigger. That ping uses the sitemap and a Blob marker, and it does not print `INDEXNOW_KEY`.
+
+Production deploys of `main` still run `.github/workflows/indexnow.yml`. It restores the marker from the last successful run, reads the live sitemap, and submits URLs whose `lastmod` changed. A manual run with "all" submits every sitemap URL. `INDEXNOW_KEY` is a GitHub Actions secret and a Vercel env var. The workflow and the scripts do not print it.
