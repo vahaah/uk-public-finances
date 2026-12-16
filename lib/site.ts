@@ -41,6 +41,7 @@ export const FOOTER = [
 export const REVALIDATE_PATHS = [
   "/",
   "/receipts",
+  "/review/2025-26",
   "/spending",
   "/borrowing",
   "/debt",

@@ -5,6 +5,7 @@ import { latestBudgetEvent } from "@/lib/nav-event";
 import { storyEvents } from "@/lib/story";
 import { readSnapshot, takeSnapshot } from "@/lib/store";
 import { hundredPounds, spendingShares } from "@/lib/spending-shares";
+import { taxBillions, taxFacts, taxPage } from "@/lib/tax-story";
 import { billions, budgetEvent, latestFigures, resolveChart, searchSite, tail, type ChartPayload, type ChartPoint, type ChartRef } from "@/lib/webmcp";
 
 export async function loadLatestFigures() {
@@ -48,6 +49,14 @@ export async function loadChart(id: string, path?: string | null): Promise<Chart
 
 async function chartById(ref: ChartRef): Promise<ChartPayload | null> {
   const { id, path } = ref;
+  if (id.startsWith("tax-") && path.startsWith("/taxes/")) {
+    const page = taxPage(id.slice("tax-".length));
+    const hmrc = takeSnapshot("hmrc-receipts", (await readSnapshot("hmrc-receipts")).snapshot);
+    const facts = page && hmrc ? taxFacts(page, hmrc.data.annualHistory) : null;
+    return seriesChart(id, page ? `${page.sourceName} cash receipts` : "HMRC tax", "£ billion", "HM Revenue & Customs", page?.sourceName ?? "HMRC", [
+      { name: page?.sourceName ?? "Tax", points: taxBillions(facts?.points ?? []) },
+    ]);
+  }
   if (id === "borrowing-by-month") {
     const ons = takeSnapshot("ons-psf", (await readSnapshot("ons-psf")).snapshot);
     const points = tail(ons?.data.series.j5ii?.months ?? []).map((point) => ({ period: point.period, value: billions(point.value, true) }));

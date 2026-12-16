@@ -1,4 +1,5 @@
 import type { CommandItem } from "@/lib/command-match";
+import { TAX_PAGES } from "@/lib/tax-story";
 import { matchCommand } from "@/lib/command-match";
 import { formatGbpFromMillions, formatPercent } from "@/lib/format";
 import { eventForecastSentence } from "@/lib/headlines";
@@ -119,6 +120,7 @@ export const CHARTS: ChartRef[] = [
   { id: "ratio", path: "/debt" },
   { id: "debt-interest", path: "/debt/interest" },
   { id: "by-tax", path: "/receipts" },
+  ...TAX_PAGES.map((page) => ({ id: `tax-${page.slug}`, path: `/taxes/${page.slug}` })),
   { id: "by-year", path: "/receipts" },
   { id: "by-function", path: "/spending" },
   { id: "spending-pie", path: "/spending" },

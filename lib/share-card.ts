@@ -1,5 +1,6 @@
 import { eventLabel, financialYearOf } from "@/lib/budgets/events";
 import { perDayMillions, shareOfReceipts } from "@/lib/debt-interest";
+import { taxFacts, taxLede, taxPage } from "@/lib/tax-story";
 import { loadYearAhead } from "@/lib/budgets/year-ahead";
 import { storyEvents } from "@/lib/story";
 import {
@@ -33,6 +34,8 @@ export async function shareCard(path: string): Promise<ShareCopy | null> {
   if (path === "/spending") return spendingShare();
   if (path === "/taxpayers") return taxpayersShare();
   if (path === "/forecasts/economy") return economyShare();
+  const taxPath = /^\/taxes\/([^/]+)$/.exec(path);
+  if (taxPath?.[1]) return taxShare(taxPath[1]);
   const explained = /^\/budgets\/([^/]+)\/explained$/.exec(path);
   if (explained) return explainedShare(explained[1] ?? "");
   const event = /^\/budgets\/([^/]+)$/.exec(path);
@@ -115,6 +118,16 @@ async function economyShare(): Promise<ShareCopy | null> {
   const central = obr?.data.efo?.data?.central;
   if (!central) return null;
   return economyCard(central, cardVersion(obr?.releaseDate, obr?.retrievedAt));
+}
+
+async function taxShare(slug: string): Promise<ShareCopy | null> {
+  const page = taxPage(slug);
+  const hmrc = takeSnapshot("hmrc-receipts", (await readSnapshot("hmrc-receipts")).snapshot);
+  if (!page || !hmrc) return null;
+  const facts = taxFacts(page, hmrc.data.annualHistory);
+  if (!facts) return null;
+  const sentence = taxLede(facts);
+  return { kicker: "HMRC", title: page.title, description: sentence, sentence, version: cardVersion(hmrc.releaseDate, hmrc.retrievedAt) };
 }
 
 async function eventShare(slug: string): Promise<ShareCopy | null> {
