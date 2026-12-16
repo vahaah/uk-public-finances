@@ -6,6 +6,22 @@
       "schedule": "5 6,7 18-23 * *"
     },
     {
+      "path": "/api/cron/ons-psf?slot=ons-followup",
+      "schedule": "30 8,9,11,12 18-23 * *"
+    },
+    {
+      "path": "/api/cron/hmrc-receipts?slot=hmrc",
+      "schedule": "30 8,9,11,12 19-25 * *"
+    },
+    {
+      "path": "/api/cron/obr?slot=afternoon&at=14",
+      "schedule": "0 13,14 * * *"
+    },
+    {
+      "path": "/api/cron/obr?slot=afternoon&at=16",
+      "schedule": "30 15,16 * * *"
+    },
+    {
       "path": "/api/cron/daily?slot=daily",
       "schedule": "30 6,7 * * *"
     }

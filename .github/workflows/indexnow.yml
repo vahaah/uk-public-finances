@@ -1,23 +1,33 @@
 name: indexnow
 
+# Changed URLs after a successful production deploy of main.
+# workflow_dispatch with "all" submits every sitemap URL.
+# The checkpoint is the previous successful run's indexnow-marker artifact.
+# A missing artifact submits every URL that has a lastmod.
+# Do not echo INDEXNOW_KEY. GitHub masks the secret; the script logs a count only.
+
 on:
+  deployment_status:
   workflow_dispatch:
     inputs:
       all:
         description: Submit every sitemap URL
         type: boolean
         default: false
-  deployment_status:
 
 permissions:
   contents: read
-  actions: read
+
+concurrency:
+  group: indexnow-production
+  cancel-in-progress: false
 
 jobs:
   submit:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (
+        github.event_name == 'deployment_status' &&
         github.event.deployment_status.state == 'success' &&
         (
           github.event.deployment_status.environment == 'Production' ||
@@ -26,33 +36,97 @@ jobs:
           github.event.deployment.environment == 'production'
         )
       )
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
         with:
-          node-version: 22
+          ref: ${{ github.event.deployment.sha || github.sha }}
+      - name: Confirm the deployment is on main
+        id: main
+        if: github.event_name == 'deployment_status'
+        env:
+          DEPLOY_REF: ${{ github.event.deployment.ref }}
+          DEPLOY_SHA: ${{ github.event.deployment.sha }}
+        run: |
+          set -euo pipefail
+          ref="${DEPLOY_REF}"
+          sha="${DEPLOY_SHA}"
+          on_main=false
+          if [ "$ref" = "main" ] || [ "$ref" = "refs/heads/main" ]; then
+            on_main=true
+          else
+            if [ -z "$sha" ]; then
+              sha="$ref"
+            fi
+            git fetch --no-tags origin main
+            if git merge-base --is-ancestor "$sha" origin/main; then
+              on_main=true
+            fi
+          fi
+          echo "on_main=${on_main}" >> "$GITHUB_OUTPUT"
+          if [ "$on_main" != "true" ]; then
+            echo "deployment is not on main"
+          fi
+      - uses: actions/setup-node@v7
+        if: github.event_name == 'workflow_dispatch' || steps.main.outputs.on_main == 'true'
+        with:
+          node-version: "22"
           cache: npm
       - run: npm ci
-      - name: Restore the IndexNow marker from the previous successful run
+        if: github.event_name == 'workflow_dispatch' || steps.main.outputs.on_main == 'true'
+      - name: Restore the IndexNow marker
+        if: github.event_name == 'workflow_dispatch' || steps.main.outputs.on_main == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           mkdir -p artifacts
-          id=$(gh run list --workflow indexnow.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
-          if [ -n "$id" ]; then
-            gh run download "$id" --name indexnow-marker --dir artifacts || true
-            found=$(find artifacts -name indexnow-marker.json -print -quit)
-            if [ -n "$found" ] && [ "$found" != "artifacts/indexnow-marker.json" ]; then
-              cp "$found" artifacts/indexnow-marker.json
-            fi
+          ids=""
+          if ids="$(gh run list --workflow indexnow.yml --status success --limit 20 --json databaseId --jq '.[].databaseId')"; then
+            :
+          else
+            ids=""
+            echo "marker: run list failed"
           fi
-      - run: npm run indexnow -- ${{ inputs.all && '--all' || '' }}
+          for id in $ids; do
+            tmp="$(mktemp -d)"
+            if gh run download "$id" --name indexnow-marker --dir "$tmp"; then
+              found="$(find "$tmp" -type f -name 'indexnow-marker.json' -print -quit)"
+              if [ -n "$found" ]; then
+                cp "$found" artifacts/indexnow-marker.json
+                rm -rf "$tmp"
+                echo "marker: restored from run ${id}"
+                break
+              fi
+            fi
+            rm -rf "$tmp"
+          done
+          if [ ! -f artifacts/indexnow-marker.json ]; then
+            echo "marker: none"
+          fi
+      - name: Submit changed URLs
+        if: github.event_name == 'deployment_status' && steps.main.outputs.on_main == 'true'
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
           INDEXNOW_HOST: budget.vahaah.com
           INDEXNOW_MARKER: artifacts/indexnow-marker.json
-      - uses: actions/upload-artifact@v4
+        run: npm run indexnow
+      - name: Submit every URL
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+          INDEXNOW_HOST: budget.vahaah.com
+          INDEXNOW_MARKER: artifacts/indexnow-marker.json
+        run: npm run indexnow -- ${{ inputs.all && '--all' || '' }}
+      - name: Upload the IndexNow marker
+        if: success() && (github.event_name == 'workflow_dispatch' || steps.main.outputs.on_main == 'true')
+        uses: actions/upload-artifact@v7
         with:
           name: indexnow-marker
           path: artifacts/indexnow-marker.json
+          retention-days: 90
+          if-no-files-found: ignore

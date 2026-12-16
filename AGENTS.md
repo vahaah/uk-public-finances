@@ -15,11 +15,11 @@ Budget is a Next.js 16 App Router site. Pages render snapshot JSON. They do not 
 
 ## Checks
 
-`npm test` parses the committed raw files and checks the September 2026 bulletin magnitudes. `npm run publish-check` typechecks, rebuilds snapshots, fails if they drift, and runs the unit tests. `npm run test:e2e` walks every section.
+`npm test` parses the committed raw files and checks the September 2026 bulletin magnitudes. `npm run publish-check` rebuilds snapshots, fails if they drift, checks each snapshot against its schema and `fixtures/releases.json`, and refuses an edit to a release id that already exists on the base branch. `npm run typecheck` and `npm test` run beside it in CI. `npm run test:e2e` walks every section.
 
 ## Cron
 
-`/api/cron/ons-psf` runs in a 20-minute window around 07:05 Europe/London on the 18th–23rd. `/api/cron/daily` runs in a 20-minute window around 07:30 Europe/London. Vercel cron is UTC, so both candidate hours are scheduled. `evaluateSlot` returns a reason whenever it skips, and a run is deduped per London date and slot. `?force=1` skips the window. The bearer token is compared with `timingSafeEqual`. Overwritten Blob files (`latest.json`, `health/*.json`, `cron/*.json`) use `cacheControlMaxAge: 60`. Pages read them with `next.revalidate` of 60 seconds. The cron route reads its marker with `cache: "no-store"`. A failed check keeps the newest earlier Blob version that still validates, then the fixture. The borrowing sign is explained only on `/methodology`. Derived figures are CC BY 4.0; upstream licences stay on the source.
+`/api/cron/ons-psf?slot=release` runs in a 20-minute window around 07:05 Europe/London on the 18th–23rd, and `slot=ons-followup` runs again at 09:30 and 12:30 those days. `/api/cron/hmrc-receipts?slot=hmrc` runs at 09:30 and 12:30 on the 19th–25th. `/api/cron/obr?slot=afternoon` runs at 14:00 and 16:30 every day. `/api/cron/daily` runs in a 20-minute window around 07:30 Europe/London. Vercel cron is UTC, so both candidate hours are scheduled. `evaluateSlot` returns a reason whenever it skips, and a run is deduped per London date, slot and window. `?force=1` skips the window. The bearer token is compared with `timingSafeEqual`. Overwritten Blob files (`latest.json`, `health/*.json`, `cron/*.json`) use `cacheControlMaxAge: 60`. Pages read them with `next.revalidate` of 60 seconds. The cron route reads its marker with `cache: "no-store"`. A failed check keeps the newest earlier Blob version that still validates, then the fixture. The borrowing sign is explained only on `/methodology`. Derived figures are CC BY 4.0; upstream licences stay on the source.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

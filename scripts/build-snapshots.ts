@@ -1,4 +1,4 @@
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { parseBoeCsv } from "@/lib/parsers/boe";
@@ -213,7 +213,12 @@ function eventDateForLabel(label: string, events: { date: string; obrForecast: s
 function write(sourceId: SourceId, snapshot: unknown): void {
   const parsed = snapshotSchemas[sourceId].parse(snapshot);
   const file = path.join(outDir, `${sourceId}.json`);
-  writeFileSync(file, `${JSON.stringify(parsed, null, 2)}\n`);
+  const next = `${JSON.stringify(parsed, null, 2)}\n`;
+  if (existsSync(file) && readFileSync(file, "utf8") === next) {
+    console.log(sourceId, "unchanged", parsed.contentHash.slice(0, 12));
+    return;
+  }
+  writeFileSync(file, next);
   console.log(sourceId, parsed.contentHash.slice(0, 12));
 }
 
