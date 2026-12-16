@@ -41,7 +41,7 @@ export function tickFormatter(ticks: number[]): (value: number) => string {
 /** "2026-27" → "26-27" for narrow screens; other labels pass through. */
 export function shortPeriod(period: string): string {
   const match = /^(\d{4})-(\d{2})$/.exec(period);
-  return match ? `${match[1]!.slice(2)}-${match[2]}` : period;
+  return match ? `${match[1]!.slice(2)}\u2011${match[2]}` : period;
 }
 
 /** Periods whose start year is a multiple of `every` years, for long-run x-axes. */

@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { Sparkline, trendWords } from "@/components/blocks";
 import { formatUnit } from "@/lib/story-format";
+import { glueYears } from "@/lib/format";
 import { eventLabel, financialYearOf } from "@/lib/budgets/events";
 import { latestStory } from "@/lib/story";
 
@@ -89,8 +90,8 @@ export async function HomeStory() {
       </div>
       <p className="mt-1 max-w-[68ch] text-neutral-900 dark:text-neutral-100">
         Four figures from the OBR&apos;s {efo.currentLabel} forecast.
-        {psnbMove ? ` Borrowing for ${fy} is forecast ${psnbMove} than in the ${efo.psnb?.previousLabel} forecast.` : ""}
-        {taxMove && taxEnd ? ` Taxes are forecast to ${taxMove} as a share of GDP by ${taxEnd.period}.` : ""} Each card links to the chart behind it.
+        {psnbMove ? glueYears(` Borrowing for ${fy} is forecast ${psnbMove} than in the ${efo.psnb?.previousLabel} forecast.`) : ""}
+        {taxMove && taxEnd ? glueYears(` Taxes are forecast to ${taxMove} as a share of GDP by ${taxEnd.period}.`) : ""} Each card links to the chart behind it.
       </p>
       <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {cards.map((card) => (
@@ -98,8 +99,8 @@ export async function HomeStory() {
             <span className="text-xs text-neutral-800 sm:text-sm dark:text-neutral-200">{card.step}</span>
             <span className="mt-1 text-xl font-semibold tabular-nums sm:text-2xl">{card.value}</span>
             <Sparkline values={card.values} limit={80} label={card.label} className="mt-2 sm:mt-3" dot={card.dot} secondary={card.secondary} />
-            {card.range ? <span className="mt-1 text-xs text-neutral-700 dark:text-neutral-300">{card.range}</span> : null}
-            <span className="sr-only text-sm leading-6 text-neutral-800 sm:not-sr-only sm:mt-2 dark:text-neutral-200">{card.text}</span>
+            {card.range ? <span className="mt-1 text-xs text-neutral-700 dark:text-neutral-300">{glueYears(card.range)}</span> : null}
+            <span className="sr-only text-sm leading-6 text-neutral-800 sm:not-sr-only sm:mt-2 dark:text-neutral-200">{glueYears(card.text)}</span>
           </Link>
         ))}
       </div>

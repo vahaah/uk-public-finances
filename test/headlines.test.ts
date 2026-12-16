@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { latestBudgetEvent } from "@/lib/nav-event";
+import { siteNav } from "@/lib/site-nav";
 import { matchCommand, type CommandItem } from "@/lib/command-match";
 import { faqAnchor } from "@/lib/faq";
 import {
@@ -156,6 +157,17 @@ describe("latest budget nav", () => {
       event("2024-10-30", "budget", "Autumn Budget 2024"),
     ];
     expect(latestBudgetEvent(events)?.name).toBe("Budget 2026");
+  });
+
+  it("moves the Latest mark when a newer Budget is added", () => {
+    const older = event("2024-10-30", "budget", "Autumn Budget 2024");
+    const current = event("2026-10-28", "budget", "Budget 2026");
+    expect(latestBudgetEvent([older, current])?.slug).toBe(current.slug);
+    const newer = event("2027-11-02", "budget", "Budget 2027");
+    const picked = latestBudgetEvent([older, current, newer]);
+    expect(picked?.slug).toBe(newer.slug);
+    const budgets = siteNav(picked ? { href: `/budgets/${picked.slug}`, label: picked.name } : null).find((group) => group.id === "budgets");
+    expect(budgets?.links[0]).toEqual({ href: `/budgets/${newer.slug}`, label: newer.name, badge: "Latest" });
   });
 });
 

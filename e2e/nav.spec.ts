@@ -94,6 +94,33 @@ test("search at 375 is named, and the palette field shows its focus", async ({ p
   expect(border).toBe("rgb(255, 255, 255)");
 });
 
+test("the story stepper keeps the current step in view and fades the cut edge", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "390", "the scrolling row is the narrow layout");
+  for (const width of [375, 768]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/", { waitUntil: "networkidle" });
+    const story = page.getByRole("navigation", { name: "The UK story" });
+    await expect(story.locator("[data-edge='right']")).toBeVisible();
+    await expect.poll(() => stepFits(page)).toBe(true);
+    await expect(page.getByRole("region", { name: "What is happening in the UK" }).getByText(/1990\u2011/).first()).toBeVisible();
+  }
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/budgets", { waitUntil: "networkidle" });
+  await expect.poll(() => stepFits(page)).toBe(true);
+});
+
+async function stepFits(page: Page): Promise<boolean> {
+  return page.evaluate(() => {
+    const nav = document.querySelector("[aria-label='The UK story']");
+    const scroller = nav?.querySelector(".overflow-x-auto");
+    const current = [...(nav?.querySelectorAll("[aria-current='step']") ?? [])].find((element) => element.getClientRects().length > 0);
+    if (!scroller || !current) return false;
+    const view = scroller.getBoundingClientRect();
+    const box = current.getBoundingClientRect();
+    return box.left >= view.left - 1 && box.right <= view.right + 1 && box.width > 0;
+  });
+}
+
 test("search stays closed after choosing a page and going back", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
   await page.keyboard.press("Control+k");

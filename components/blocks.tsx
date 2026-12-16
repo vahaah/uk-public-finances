@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { ChartTools } from "@/components/chart-tools";
-import { formatRelease } from "@/lib/format";
+import { formatRelease, glueYears } from "@/lib/format";
 import type { SourceId } from "@/lib/schema";
 import { SITE_URL } from "@/lib/site";
 
@@ -19,9 +19,9 @@ export function PageIntro({
 }) {
   return (
     <header className="mb-8 max-w-3xl">
-      <p className="text-xs text-neutral-700 dark:text-neutral-300">{kicker}</p>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight">{title}</h1>
-      <div className="mt-3 text-sm leading-6 text-neutral-800 dark:text-neutral-200">{lede}</div>
+      <p className="text-xs text-neutral-700 dark:text-neutral-300">{glueYears(kicker)}</p>
+      <h1 className="mt-2 text-3xl font-semibold tracking-tight">{glueYears(title)}</h1>
+      <div className="mt-3 text-sm leading-6 text-neutral-800 dark:text-neutral-200">{typeof lede === "string" ? glueYears(lede) : lede}</div>
     </header>
   );
 }
@@ -39,13 +39,13 @@ export function Breadcrumb({ current, parents = [] }: { current: string; parents
           <li key={parent.href} className="flex items-center gap-x-1">
             <span aria-hidden="true">›</span>
             <Link href={parent.href} className="underline decoration-neutral-400 underline-offset-4">
-              {parent.label}
+              {glueYears(parent.label)}
             </Link>
           </li>
         ))}
         <li className="flex items-center gap-x-1">
           <span aria-hidden="true">›</span>
-          <span aria-current="page">{current}</span>
+          <span aria-current="page">{glueYears(current)}</span>
         </li>
       </ol>
     </nav>
@@ -75,11 +75,11 @@ export function Stat({
     <div
       className={`flex h-full flex-col border border-neutral-200 p-6 dark:border-neutral-800 ${wide ? "md:col-span-2 md:row-span-2" : ""} ${stale ? "border-l-2 border-l-amber-700 pl-3" : ""}`}
     >
-      <p className="line-clamp-2 text-sm text-neutral-800 dark:text-neutral-200">{label}</p>
-      <p className="mt-2 font-sans text-3xl font-semibold tabular-nums tracking-tight">{value}</p>
-      {delta ? <p className="mt-2 text-sm tabular-nums text-neutral-900 dark:text-neutral-100">{delta}</p> : null}
+      <p className="line-clamp-2 text-sm text-neutral-800 dark:text-neutral-200">{glueYears(label)}</p>
+      <p className="mt-2 font-sans text-3xl font-semibold tabular-nums tracking-tight">{glueYears(value)}</p>
+      {delta ? <p className="mt-2 text-sm tabular-nums text-neutral-900 dark:text-neutral-100">{glueYears(delta)}</p> : null}
       {sparkline}
-      <p className="mt-2 text-sm leading-6 text-neutral-800 dark:text-neutral-200">{detail}</p>
+      <p className="mt-2 text-sm leading-6 text-neutral-800 dark:text-neutral-200">{glueYears(detail)}</p>
       {stale ? <p className="mt-2 text-sm text-amber-800 dark:text-amber-300">Not updated · as of {stale}</p> : null}
     </div>
   );
@@ -157,8 +157,8 @@ export function ChartFrame({
 }) {
   return (
     <section id={id} className={`scroll-mt-28 border border-neutral-200 p-6 dark:border-neutral-800 ${stale ? "border-l-2 border-l-amber-700" : ""}`}>
-      <h2 className="text-sm font-medium">{title}</h2>
-      {subtitle ? <p className="mt-1 text-sm text-neutral-800 dark:text-neutral-200">{subtitle}</p> : null}
+      <h2 className="text-sm font-medium">{glueYears(title)}</h2>
+      {subtitle ? <p className="mt-1 text-sm text-neutral-800 dark:text-neutral-200">{glueYears(subtitle)}</p> : null}
       {stale ? <p className="mt-1 text-sm text-amber-800 dark:text-amber-300">Not updated · as of {stale}</p> : null}
       <div className="mt-3" data-ready="true">
         {children}
@@ -247,7 +247,7 @@ export function DataTable({ columns, rows }: { columns: string[]; rows: (string 
                 key={column}
                 className={`h-9 border-b border-neutral-200 pr-3 text-xs font-medium text-neutral-900 dark:border-neutral-800 dark:text-neutral-100 ${index === 0 ? "" : "text-right"}`}
               >
-                {column}
+                {glueYears(column)}
               </th>
             ))}
           </tr>
@@ -257,7 +257,7 @@ export function DataTable({ columns, rows }: { columns: string[]; rows: (string 
             <tr key={row.join("|")} className="h-9 border-b border-neutral-200 hover:bg-neutral-100 dark:border-neutral-800 dark:hover:bg-neutral-900">
               {row.map((cell, index) => (
                 <td key={`${columns[index]}-${String(cell)}`} className={`pr-3 ${index === 0 ? "" : "text-right"}`}>
-                  {cell}
+                  {typeof cell === "string" ? glueYears(cell) : cell}
                 </td>
               ))}
             </tr>

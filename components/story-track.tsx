@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type Ref } from "react";
+import { useLayoutEffect, useRef, useState, type Ref } from "react";
+
+const FADE = 48;
 
 export function StoryTrack({
   steps,
@@ -11,36 +13,52 @@ export function StoryTrack({
   index: number;
 }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLOListElement>(null);
   const currentRef = useRef<HTMLAnchorElement>(null);
   const [edges, setEdges] = useState({ left: false, right: false });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const scroller = scrollerRef.current;
-    const current = currentRef.current;
-    if (!scroller || !current) return;
-    const left = current.offsetLeft - (scroller.clientWidth - current.offsetWidth) / 2;
-    scroller.scrollTo({ left: Math.max(0, left), behavior: "auto" });
-  }, [index]);
-
-  useEffect(() => {
-    const scroller = scrollerRef.current;
+    const list = listRef.current;
     if (!scroller) return;
-    const update = () => {
-      const max = scroller.scrollWidth - scroller.clientWidth;
-      setEdges({
+    const place = () => {
+      const current = currentRef.current;
+      const view = scroller.clientWidth;
+      const max = Math.max(0, scroller.scrollWidth - view);
+      if (current && view > 0) {
+        const start = current.offsetLeft;
+        const end = start + current.offsetWidth;
+        let left = scroller.scrollLeft;
+        if (end > left + view - FADE) left = end - view + FADE + 8;
+        if (start < left + (left > 0 ? FADE : 0)) left = Math.max(0, start - (start > 0 ? FADE : 0));
+        left = Math.min(max, Math.max(0, left));
+        if (Math.abs(left - scroller.scrollLeft) > 1) scroller.scrollLeft = left;
+      }
+      const next = {
         left: scroller.scrollLeft > 1,
         right: max - scroller.scrollLeft > 1,
-      });
+      };
+      setEdges((prev) => (prev.left === next.left && prev.right === next.right ? prev : next));
     };
-    update();
-    scroller.addEventListener("scroll", update, { passive: true });
-    const observer = new ResizeObserver(update);
+    place();
+    scroller.addEventListener("scroll", place, { passive: true });
+    const observer = new ResizeObserver(place);
     observer.observe(scroller);
+    if (list) observer.observe(list);
     return () => {
-      scroller.removeEventListener("scroll", update);
+      scroller.removeEventListener("scroll", place);
       observer.disconnect();
     };
-  }, [steps]);
+  }, [index, steps]);
+
+  const mask =
+    edges.left && edges.right
+      ? "linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent)"
+      : edges.right
+        ? "linear-gradient(to right, #000 calc(100% - 3rem), transparent)"
+        : edges.left
+          ? "linear-gradient(to right, transparent, #000 3rem)"
+          : undefined;
 
   return (
     <nav aria-label="The UK story" className="mb-6">
@@ -51,10 +69,14 @@ export function StoryTrack({
           </li>
         ))}
       </ol>
-      <div className="relative min-[860px]:hidden">
-        {edges.left ? <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-10 w-6 bg-gradient-to-r from-white to-transparent dark:from-black" /> : null}
-        <div ref={scrollerRef} className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <ol className="flex w-max snap-x snap-mandatory items-center gap-1 text-xs">
+      <div className="relative min-w-0 min-[860px]:hidden">
+        <div
+          ref={scrollerRef}
+          data-edge={edges.right ? "right" : edges.left ? "left" : undefined}
+          className="w-full max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          style={{ scrollPaddingInline: FADE, maskImage: mask, WebkitMaskImage: mask }}
+        >
+          <ol ref={listRef} className="flex w-max snap-x snap-mandatory items-center gap-1 pr-10 text-xs">
             {steps.map((step, i) => (
               <li key={step.href} className="snap-start">
                 <StepLink step={step} index={i} current={i === index} currentRef={i === index ? currentRef : undefined} />
@@ -62,7 +84,6 @@ export function StoryTrack({
             ))}
           </ol>
         </div>
-        {edges.right ? <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 z-10 w-6 bg-gradient-to-l from-white to-transparent dark:from-black" /> : null}
       </div>
     </nav>
   );
