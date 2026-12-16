@@ -11,6 +11,7 @@ const NAVIGATION_COMPONENTS = new Set([
   "command",
   "toggle",
   "toolbar",
+  "navigation-menu",
   "link",
 ]);
 

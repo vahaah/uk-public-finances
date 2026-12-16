@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { glueYears } from "@/lib/format";
 import { niceTicks, shortPeriod, signedNumber, tickFormatter, yearTicks } from "@/lib/nice-ticks";
 
 describe("niceTicks", () => {
@@ -23,8 +24,10 @@ describe("formatting", () => {
     expect(tickFormatter([-15, -10, 0, 5])(-10)).toBe("\u221210");
   });
   it("shortens financial years and picks long-run ticks", () => {
-    expect(shortPeriod("2026-27")).toBe("26-27");
+    expect(shortPeriod("2026-27")).toBe("26\u201127");
     expect(shortPeriod("2026")).toBe("2026");
+    expect(glueYears("Debt interest in 2026-27, from 1990-91 to 2031-32.")).toBe("Debt interest in 2026\u201127, from 1990\u201191 to 2031\u201132.");
+    expect(glueYears("Budget 2026")).toBe("Budget 2026");
     expect(yearTicks(["1956-57", "1960-61", "1980-81", "2000-01", "2020-21", "2025-26"])).toEqual(["1960-61", "1980-81", "2000-01", "2020-21"]);
   });
 });

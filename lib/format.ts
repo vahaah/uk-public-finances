@@ -1,3 +1,8 @@
+/** Keep a financial year on one line. "2026-27" uses a non-breaking hyphen. */
+export function glueYears(value: string): string {
+  return value.replace(/(\d{4})-(\d{2})(?!\d)/g, "$1\u2011$2");
+}
+
 export function formatGbpFromMillions(value: number, digits = 1): string {
   const billions = value / 1000;
   return `${value < 0 ? "−" : ""}£${Math.abs(billions).toLocaleString("en-GB", {

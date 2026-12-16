@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 export function ChapterBar({ chapters }: { chapters: { id: string; label: string }[] }) {
   const active = useActiveChapter(chapters);
   return (
-    <nav aria-label="Chapters" className="sticky top-[5.8rem] z-10 -mx-4 mb-2 border-b border-neutral-200 bg-white/90 px-4 backdrop-blur md:top-14 dark:border-neutral-800 dark:bg-black/90">
+    <nav aria-label="Chapters" className="sticky top-[var(--site-header-height,3.5rem)] z-10 -mx-4 mb-2 border-b border-neutral-200 bg-white/90 px-4 backdrop-blur dark:border-neutral-800 dark:bg-black/90">
       <Toolbar orientation="horizontal" loop className="flex gap-1 overflow-x-auto py-2 text-xs [scrollbar-width:none] sm:text-sm">
         {chapters.map((chapter) => {
           const on = active === chapter.id;

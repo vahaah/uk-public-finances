@@ -4,7 +4,7 @@ import { ChartFrame, SourceNote } from "@/components/blocks";
 import { ChartTools } from "@/components/chart-tools";
 import { CiteShare } from "@/components/cite-share";
 import { WhenVisible } from "@/components/when-visible";
-import { formatDateLong } from "@/lib/format";
+import { formatDateLong, glueYears } from "@/lib/format";
 import { SITE_URL } from "@/lib/site";
 
 /**
@@ -36,8 +36,8 @@ export function StoryFigure({
   const citation = `${takeaway} Source: ${source.publisher}, ${source.title}${source.releaseDate ? `, published ${formatDateLong(source.releaseDate)}` : ""}. Via ${url.replace("https://", "")}.`;
   return (
     <figure id={id} className="scroll-mt-40 md:scroll-mt-28">
-      <ChartFrame title={title} subtitle={subtitle} source={<SourceNote {...source} />}>
-        <p className="sr-only">{takeaway}</p>
+      <ChartFrame title={glueYears(title)} subtitle={subtitle ? glueYears(subtitle) : undefined} source={<SourceNote {...source} />}>
+        <p className="sr-only">{glueYears(takeaway)}</p>
         <WhenVisible>{children}</WhenVisible>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <a href={href} download={`${id}.csv`} className="inline-flex h-8 items-center rounded-md border border-neutral-300 px-3 text-xs dark:border-neutral-700">
