@@ -94,7 +94,7 @@ export default async function TaxPage({ params }: { params: Promise<{ slug: stri
         </ChartFrame>
       </div>
       <p className="mt-4 text-sm">
-        All of HMRC's cash receipts are on{" "}
+        All of HMRC’s cash receipts are on{" "}
         <Link className="underline decoration-neutral-500 underline-offset-4" href="/receipts">
           tax and receipts
         </Link>

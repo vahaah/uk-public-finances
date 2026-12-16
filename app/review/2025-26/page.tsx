@@ -49,7 +49,7 @@ export default async function AnnualReviewPage() {
         title="UK public finances, 2025-26"
         lede={
           <>
-            <p>{sentence} HMRC cash and the ONS accrued totals are different measures. Spending on services is HM Treasury's PESA total, which is not total managed expenditure.</p>
+            <p>{sentence} HMRC cash and the ONS accrued totals are different measures. Spending on services is HM Treasury’s PESA total, which is not total managed expenditure.</p>
             <Reviewed updated={reviewed} reviewed={hmrc?.retrievedAt ?? null} />
           </>
         }

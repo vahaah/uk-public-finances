@@ -61,7 +61,7 @@ export default async function DebtInterestPage() {
         title="How much is UK debt interest?"
         lede={
           <>
-            <p>{sentence} The daily figure divides that month's total by the number of days in the month. It is central government net interest payable, ONS series NMFX, including the capital uplift on index-linked gilts.</p>
+            <p>{sentence} The daily figure divides that month’s total by the number of days in the month. It is central government net interest payable, ONS series NMFX, including the capital uplift on index-linked gilts.</p>
             <Reviewed updated={ons.releaseDate} reviewed={ons.retrievedAt} />
           </>
         }
