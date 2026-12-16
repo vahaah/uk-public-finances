@@ -55,6 +55,10 @@
   --chart-fn-other: #737373;
 }
 
+:root {
+  --site-header-height: 3.5rem;
+}
+
 html {
   color-scheme: light;
 }

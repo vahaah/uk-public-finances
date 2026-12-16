@@ -1,18 +1,18 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useSyncExternalStore } from "react";
-import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/react/collapsible";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Dialog, DialogBackdrop, DialogContent, DialogTitle, DialogTrigger } from "@ui-sdk/react/dialog";
 import { useShortcut, useShortcutHint } from "@ui-sdk/react/shortcuts";
 import { Toggle } from "@ui-sdk/react/toggle";
-import { Toolbar, ToolbarLink } from "@ui-sdk/react/toolbar";
 
+import { CommandPalette } from "@/components/command-palette";
 import { LogoMark } from "@/components/logo";
+import { MenuLinks, PrimaryNav } from "@/components/site-nav";
+import { prefetchCommandIndex } from "@/lib/command-prefetch";
 import { SITE_NAME } from "@/lib/site";
-
-const CommandPalette = dynamic(() => import("@/components/command-palette").then((mod) => mod.CommandPalette), { ssr: false });
+import type { NavLink } from "@/lib/site-nav";
 
 export function ThemeScript() {
   return (
@@ -25,105 +25,175 @@ export function ThemeScript() {
   );
 }
 
-export function Header({ links }: { links: { href: string; label: string }[] }) {
+export function Header({ featured }: { featured: NavLink | null }) {
   const pathname = usePathname();
-  const [menuPath, setMenuPath] = useState<string | null>(null);
-  const [palettePath, setPalettePath] = useState<string | null>(null);
+  const headerRef = useRef<HTMLElement>(null);
   const [route, setRoute] = useState(pathname);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuMounted, setMenuMounted] = useState(false);
+  const [palette, setPalette] = useState(false);
+  const [paletteMounted, setPaletteMounted] = useState(false);
+  const [section, setSection] = useState<string | null>(null);
   if (pathname !== route) {
     setRoute(pathname);
-    setMenuPath(null);
-    setPalettePath(null);
+    setMenuOpen(false);
+    setMenuMounted(false);
+    setPalette(false);
+    setPaletteMounted(false);
+    setSection(null);
   }
-  const open = menuPath === pathname;
-  const palette = palettePath === pathname;
   const searchKeys = useShortcutHint("mod+k");
   useShortcut("mod+k", (event) => {
     event.preventDefault();
-    setPalettePath((current) => (current === pathname ? null : pathname));
+    setMenuOpen(false);
+    setSection(null);
+    setPalette((open) => !open);
+    setPaletteMounted(true);
   });
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const write = () => {
+      document.documentElement.style.setProperty("--site-header-height", `${header.getBoundingClientRect().height}px`);
+    };
+    write();
+    const observer = new ResizeObserver(write);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      setMenuOpen(false);
+      setMenuMounted(false);
+      setPalette(false);
+      setPaletteMounted(false);
+      setSection(null);
+    };
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const onViewport = () => {
+      if (desktop.matches) setMenuOpen(false);
+    };
+    window.addEventListener("pageshow", onPageShow);
+    desktop.addEventListener("change", onViewport);
+    return () => {
+      window.removeEventListener("pageshow", onPageShow);
+      desktop.removeEventListener("change", onViewport);
+    };
+  }, []);
+  useEffect(() => {
+    const warm = () => {
+      void prefetchCommandIndex();
+    };
+    if (typeof requestIdleCallback === "function") {
+      const id = requestIdleCallback(warm);
+      return () => cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(warm, 400);
+    return () => window.clearTimeout(id);
+  }, []);
+  const warmSearch = () => {
+    void prefetchCommandIndex();
+  };
   return (
-      <Collapsible open={open} onOpenChange={(next) => setMenuPath(next ? pathname : null)} className="contents">
-      <header className="sticky top-0 z-20 border-b border-neutral-200 bg-white/90 backdrop-blur dark:border-neutral-800 dark:bg-black/90">
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
-          <Link href="/" className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold tracking-tight">
-            <LogoMark className="size-5" />
-            {SITE_NAME}
-          </Link>
-          <nav aria-label="Sections" className="relative hidden min-w-0 flex-1 items-center md:flex">
-            <Toolbar orientation="horizontal" loop className="flex gap-3 overflow-x-auto text-sm [scrollbar-width:none]">
-              <NavLinks pathname={pathname} links={links} />
-            </Toolbar>
-          </nav>
-          <div className="ml-auto flex items-center gap-2 md:ml-0">
-            <button
-              type="button"
-              className="inline-flex h-11 items-center gap-1.5 rounded-md border border-neutral-300 px-2.5 text-sm md:h-9 dark:border-neutral-700"
-              aria-label="Search"
+    <header ref={headerRef} className="sticky top-0 z-20 border-b border-neutral-200 bg-white/90 backdrop-blur dark:border-neutral-800 dark:bg-black/90">
+      <a
+        href="#content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-4 focus:z-30 focus:inline-flex focus:h-11 focus:items-center focus:rounded-md focus:border focus:border-neutral-300 focus:bg-white focus:px-3 focus:text-sm focus:text-neutral-950 dark:focus:border-neutral-700 dark:focus:bg-black dark:focus:text-white"
+      >
+        Skip to content
+      </a>
+      <div className="mx-auto flex min-h-14 max-w-6xl items-center gap-3 px-4">
+        <Link href="/" className="inline-flex h-11 shrink-0 items-center gap-1.5 text-sm font-semibold tracking-tight">
+          <LogoMark className="size-5" />
+          {SITE_NAME}
+        </Link>
+        <PrimaryNav featured={featured} pathname={pathname} section={section} onSectionChange={setSection} />
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          <Dialog
+            open={palette}
+            onOpenChange={(next) => {
+              setPalette(next);
+              if (next) {
+                setPaletteMounted(true);
+                setMenuOpen(false);
+                setSection(null);
+              }
+            }}
+            onOpenChangeComplete={(open) => {
+              if (!open) setPaletteMounted(false);
+            }}
+          >
+            <DialogTrigger
+              id="site-search"
+              className="inline-flex h-11 items-center gap-1.5 rounded-md border border-neutral-300 px-2.5 text-sm lg:h-9 dark:border-neutral-700"
               aria-keyshortcuts={searchKeys.ariaKeyshortcuts}
-              onClick={() => setPalettePath(pathname)}
-              onMouseEnter={() => void import("@/components/command-palette")}
-              onFocus={() => void import("@/components/command-palette")}
+              onMouseEnter={warmSearch}
+              onFocus={warmSearch}
             >
               <SearchIcon />
-              <span className="max-[420px]:sr-only">Search</span>
-            </button>
-            <CollapsibleTrigger className="inline-flex h-11 items-center rounded-md border border-neutral-300 px-3 text-sm md:hidden dark:border-neutral-700">
-              Menu
-            </CollapsibleTrigger>
-            <ThemeToggle />
-          </div>
-        </div>
-        <div className="relative border-t border-neutral-200 md:hidden dark:border-neutral-800">
-          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-white to-transparent dark:from-black" />
-          <nav aria-label="Sections" className="px-4 py-2">
-            <Toolbar orientation="horizontal" loop className="flex snap-x gap-3 overflow-x-auto text-sm [scrollbar-width:none]">
-              <NavLinks pathname={pathname} links={links} />
-            </Toolbar>
-          </nav>
-        </div>
-        <CollapsiblePanel id="site-menu" className="border-t border-neutral-200 bg-white px-4 py-3 md:hidden dark:border-neutral-800 dark:bg-black">
-          <nav aria-label="Menu">
-            <Toolbar orientation="vertical" className="flex flex-col gap-1 text-sm">
-              <NavLinks pathname={pathname} links={links} stacked />
-            </Toolbar>
-          </nav>
-        </CollapsiblePanel>
-        {palette ? <CommandPalette onClose={() => setPalettePath(null)} /> : null}
-      </header>
-    </Collapsible>
-  );
-}
-
-function NavLinks({ pathname, links, stacked = false }: { pathname: string; links: { href: string; label: string }[]; stacked?: boolean }) {
-  const current = currentHref(pathname, links);
-  return (
-    <>
-      {links.map((item) => {
-        const active = item.href === current;
-        return (
-          <ToolbarLink
-            key={item.href}
-            href={item.href}
-            aria-current={active ? "page" : undefined}
-            render={<Link href={item.href} />}
-            className={`${stacked ? "flex h-11 items-center" : "inline-flex h-11 shrink-0 snap-start items-center whitespace-nowrap md:h-8"} ${active ? "font-medium text-neutral-950 dark:text-white" : "text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white"}`}
+              <span className="sr-only">Search</span>
+              <kbd className="hidden min-w-14 text-center font-sans text-[11px] text-neutral-700 lg:inline dark:text-neutral-300" aria-hidden="true">
+                {searchKeys.text}
+              </kbd>
+            </DialogTrigger>
+            {paletteMounted ? <CommandPalette onClose={() => setPalette(false)} /> : null}
+          </Dialog>
+          <Dialog
+            open={menuOpen}
+            onOpenChange={(next) => {
+              setMenuOpen(next);
+              if (next) {
+                setMenuMounted(true);
+                setPalette(false);
+              }
+            }}
+            onOpenChangeComplete={(open) => {
+              if (!open) setMenuMounted(false);
+            }}
           >
-            {item.label}
-          </ToolbarLink>
-        );
-      })}
-    </>
+            <DialogTrigger
+              id="site-menu"
+              className="inline-flex h-11 items-center rounded-md border border-neutral-300 px-3 text-sm lg:hidden dark:border-neutral-700"
+              render={(props, state) => (
+                <button {...props} type="button">
+                  {state.open ? "Close" : "Menu"}
+                </button>
+              )}
+            />
+            {menuMounted ? (
+              <>
+                <DialogBackdrop
+                  className="bg-black/40 dark:bg-white/10"
+                  style={{ position: "fixed", top: "var(--site-header-height, 3.5rem)", right: 0, bottom: 0, left: 0 }}
+                />
+                <DialogContent
+                  initialFocus="content"
+                  finalFocus="#site-menu"
+                  className="overflow-y-auto border-b border-neutral-200 bg-white text-neutral-950 dark:border-neutral-800 dark:bg-black dark:text-neutral-50"
+                  style={{
+                    position: "fixed",
+                    top: "var(--site-header-height, 3.5rem)",
+                    right: 0,
+                    left: 0,
+                    width: "100%",
+                    maxHeight: "calc(100dvh - var(--site-header-height, 3.5rem))",
+                    margin: 0,
+                  }}
+                >
+                  <DialogTitle className="sr-only">Menu</DialogTitle>
+                  <div className="mx-auto max-w-6xl px-3 py-2">
+                    <MenuLinks featured={featured} pathname={pathname} onNavigate={() => setMenuOpen(false)} />
+                  </div>
+                </DialogContent>
+              </>
+            ) : null}
+          </Dialog>
+          <ThemeToggle />
+        </div>
+      </div>
+    </header>
   );
-}
-
-function currentHref(pathname: string, links: { href: string }[]): string | undefined {
-  let best: string | undefined;
-  for (const link of links) {
-    const matches = link.href === "/" ? pathname === "/" : pathname === link.href || pathname.startsWith(`${link.href}/`);
-    if (matches && (!best || link.href.length > best.length)) best = link.href;
-  }
-  return best;
 }
 
 function SearchIcon() {
@@ -155,7 +225,7 @@ function ThemeToggle() {
         document.documentElement.classList.toggle("dark", next);
         localStorage.setItem("theme", next ? "dark" : "light");
       }}
-      className="inline-flex size-11 items-center justify-center rounded-md border border-neutral-300 md:size-9 dark:border-neutral-700"
+      className="inline-flex size-11 items-center justify-center rounded-md border border-neutral-300 lg:size-9 dark:border-neutral-700"
     >
       <SunIcon className="hidden size-4 dark:block" />
       <MoonIcon className="size-4 dark:hidden" />

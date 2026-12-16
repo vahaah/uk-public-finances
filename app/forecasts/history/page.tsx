@@ -56,7 +56,7 @@ export default async function ForecastHistoryPage() {
         <EmptySource name="The OBR databank" pending />
       ) : (
         <>
-          <nav aria-label="Jump to series" className="sticky top-14 z-10 flex flex-wrap gap-3 border-b border-neutral-200 bg-white py-2 text-sm dark:border-neutral-800 dark:bg-black">
+          <nav aria-label="Jump to series" className="sticky top-[var(--site-header-height,3.5rem)] z-10 flex flex-wrap gap-3 border-b border-neutral-200 bg-white py-2 text-sm dark:border-neutral-800 dark:bg-black">
             {series.map((item) => (
               <a key={item.name} className="underline decoration-neutral-400 underline-offset-4" href={`#${anchor(item.name)}`}>
                 {item.name}

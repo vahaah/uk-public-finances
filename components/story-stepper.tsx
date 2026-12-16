@@ -11,8 +11,8 @@ export async function StoryStepper({ current }: { current: string }) {
   const index = steps.findIndex((step) => step.href === current);
   if (index < 0) return null;
   return (
-    <nav aria-label="The UK story" className="-mx-1 mb-6 overflow-x-auto px-1 [scrollbar-width:none]">
-      <ol className="flex w-max items-center gap-1 text-xs">
+    <nav aria-label="The UK story" className="-mx-1 mb-6 px-1">
+      <ol className="flex flex-wrap items-center gap-1 text-xs">
         {steps.map((step, i) => {
           const text = label && step.label === `${label} explained` ? "Explained" : step.label;
           const isCurrent = i === index;
