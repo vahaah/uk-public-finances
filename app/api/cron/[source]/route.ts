@@ -4,12 +4,12 @@ import { head, put } from "@vercel/blob";
 import { start } from "workflow/api";
 
 import { cronPlan, type CronWork } from "@/lib/cron-plan";
+import { runCron } from "@/lib/sentry-cron";
 import { evaluateSlot, londonParts, type Slot, type SlotRun } from "@/lib/clock";
 import {
-  DAILY_WORKFLOWS,
-  budgetsObrWorkflow,
+  dailyRefreshWorkflow,
   hmrcReceiptsWorkflow,
-  obrDatabankWorkflow,
+  obrRefreshWorkflow,
   onsPsfWorkflow,
 } from "@/lib/workflows/sources";
 
@@ -41,14 +41,24 @@ export async function GET(
     return Response.json({ ok: true, skipped: true, slot, reason: decision.reason });
   }
   await writeMarker(slot, decision.londonDate, decision.window);
-  const settled = await Promise.allSettled(workflowsFor(plan.work).map((workflow) => start(workflow, [{ force }])));
-  const runs = settled.map((result) =>
-    result.status === "fulfilled"
-      ? { ok: true, runId: result.value.runId }
-      : { ok: false, error: result.reason instanceof Error ? result.reason.message : String(result.reason) },
-  );
-  const failed = runs.some((run) => !run.ok);
-  return Response.json({ ok: !failed, slot, reason: decision.reason, runs }, { status: failed ? 500 : 200 });
+  try {
+    const runs = await runCron(slot, decision.window, async () => {
+      const settled = await Promise.allSettled(workflowsFor(plan.work).map((workflow) => start(workflow, [{ force }])));
+      const started = settled.map((result) =>
+        result.status === "fulfilled"
+          ? { ok: true, runId: result.value.runId }
+          : { ok: false, error: result.reason instanceof Error ? result.reason.message : String(result.reason) },
+      );
+      if (started.some((run) => !run.ok)) {
+        throw new Error(started.filter((run) => !run.ok).map((run) => ("error" in run ? run.error : "failed")).join("; "));
+      }
+      return started;
+    });
+    return Response.json({ ok: true, slot, reason: decision.reason, runs });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Workflow failed to start";
+    return Response.json({ ok: false, slot, reason: decision.reason, runs: [{ ok: false, error: message }] }, { status: 500 });
+  }
 }
 
 function workflowsFor(work: CronWork) {
@@ -56,11 +66,11 @@ function workflowsFor(work: CronWork) {
     case "ons-psf":
       return [onsPsfWorkflow];
     case "daily":
-      return [...DAILY_WORKFLOWS];
+      return [dailyRefreshWorkflow];
     case "hmrc-receipts":
       return [hmrcReceiptsWorkflow];
     case "obr":
-      return [obrDatabankWorkflow, budgetsObrWorkflow];
+      return [obrRefreshWorkflow];
     default: {
       const neverWork: never = work;
       return neverWork;

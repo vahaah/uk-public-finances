@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { execSync } from "node:child_process";
+import { withSentryConfig } from "@sentry/nextjs/config";
 import { withWorkflow } from "workflow/next";
 import {
   PLAUSIBLE_EVENT_PATH,
@@ -19,7 +20,10 @@ function commitDate(): string {
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  env: { BUILD_COMMIT_DATE: commitDate() },
+  env: {
+    BUILD_COMMIT_DATE: commitDate(),
+    NEXT_PUBLIC_SENTRY_DSN: process.env.SENTRY_DSN ?? "",
+  },
   serverExternalPackages: ["exceljs"],
   allowedDevOrigins: ["127.0.0.1"],
   devIndicators: false,
@@ -36,4 +40,12 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withWorkflow(nextConfig);
+const config = withWorkflow(nextConfig);
+
+export default process.env.SENTRY_AUTH_TOKEN
+  ? withSentryConfig(config, {
+      silent: true,
+      org: process.env.SENTRY_ORG,
+      project: process.env.SENTRY_PROJECT,
+    })
+  : config;

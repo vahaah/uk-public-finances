@@ -94,9 +94,11 @@ export async function loadHealth(now = new Date()): Promise<HealthReport> {
     sources.push(toHealthSource(source, loaded, journal, now));
   }
   const report = {
-    ok: sources.every(
-      (source) => source.status !== "validation_failed" && !(source.critical && source.status === "missing"),
-    ),
+    ok: sources.every((source) => {
+      if (source.status === "validation_failed") return false;
+      if (source.critical && (source.status === "missing" || source.status === "stale")) return false;
+      return true;
+    }),
     checkedAt: now.toISOString(),
     sources,
   };
@@ -124,6 +126,7 @@ function toHealthSource(
       validationError: pending ? null : validationError,
       usingLastGood: false,
       stale: false,
+      staleAfterMs: SOURCES[source].staleAfterMs,
       fallbackReason: loaded.fallbackReason,
     };
   }
@@ -149,6 +152,7 @@ function toHealthSource(
     validationError: status === "validation_failed" ? validationError : null,
     usingLastGood: status === "validation_failed",
     stale: stale || notRefreshing || (status === "stale" && fixtureFallback),
+    staleAfterMs: SOURCES[source].staleAfterMs,
     fallbackReason: loaded.fallbackReason,
   };
 }

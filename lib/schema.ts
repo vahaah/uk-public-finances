@@ -550,6 +550,7 @@ export const healthSourceSchema = z.object({
   validationError: z.string().nullable(),
   usingLastGood: z.boolean(),
   stale: z.boolean(),
+  staleAfterMs: z.number().int().positive(),
 });
 
 export const healthReportSchema = z.object({
