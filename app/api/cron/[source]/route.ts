@@ -4,13 +4,12 @@ import { head, put } from "@vercel/blob";
 import { start } from "workflow/api";
 
 import { cronPlan, type CronWork } from "@/lib/cron-plan";
-import { reportHealth, runCron } from "@/lib/sentry-cron";
+import { runCron } from "@/lib/sentry-cron";
 import { evaluateSlot, londonParts, type Slot, type SlotRun } from "@/lib/clock";
 import {
-  DAILY_WORKFLOWS,
-  budgetsObrWorkflow,
+  dailyRefreshWorkflow,
   hmrcReceiptsWorkflow,
-  obrDatabankWorkflow,
+  obrRefreshWorkflow,
   onsPsfWorkflow,
 } from "@/lib/workflows/sources";
 
@@ -55,10 +54,8 @@ export async function GET(
       }
       return started;
     });
-    await reportHealth();
     return Response.json({ ok: true, slot, reason: decision.reason, runs });
   } catch (error) {
-    await reportHealth();
     const message = error instanceof Error ? error.message : "Workflow failed to start";
     return Response.json({ ok: false, slot, reason: decision.reason, runs: [{ ok: false, error: message }] }, { status: 500 });
   }
@@ -69,11 +66,11 @@ function workflowsFor(work: CronWork) {
     case "ons-psf":
       return [onsPsfWorkflow];
     case "daily":
-      return [...DAILY_WORKFLOWS];
+      return [dailyRefreshWorkflow];
     case "hmrc-receipts":
       return [hmrcReceiptsWorkflow];
     case "obr":
-      return [obrDatabankWorkflow, budgetsObrWorkflow];
+      return [obrRefreshWorkflow];
     default: {
       const neverWork: never = work;
       return neverWork;

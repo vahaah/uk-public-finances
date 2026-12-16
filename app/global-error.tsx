@@ -1,7 +1,12 @@
 "use client";
 
+import { Button } from "@ui-sdk/react/button";
 import * as Sentry from "@sentry/nextjs";
 import { useEffect } from "react";
+
+import { textButton } from "@/components/ui/popup-classes";
+
+import "./globals.css";
 
 export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
@@ -9,11 +14,11 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
   }, [error]);
   return (
     <html lang="en-GB">
-      <body style={{ fontFamily: "system-ui, sans-serif", padding: "2rem" }}>
-        <h1>This page could not be shown</h1>
-        <button type="button" onClick={() => reset()}>
+      <body className="min-h-screen bg-white p-8 font-sans text-neutral-950">
+        <h1 className="text-xl font-semibold">This page could not be shown</h1>
+        <Button type="button" className={`${textButton} mt-4 text-sm`} onClick={() => reset()}>
           Try again
-        </button>
+        </Button>
       </body>
     </html>
   );
