@@ -1,0 +1,10 @@
+title = "Budget"
+
+[extend]
+useDefault = true
+
+# Fixture extracts are public statistics. Do not allowlist the rest of the tree:
+# a token in workflow code or a snapshot envelope should still fail the scan.
+[[allowlists]]
+description = "Committed public statistics extracts"
+paths = ['''^fixtures/raw/''']
