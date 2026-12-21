@@ -34,6 +34,10 @@ export function snapshotRows(snapshot: AnySnapshot): number {
       const data = (snapshot as SnapshotOf<"hmrc-income-percentiles">).data;
       return data.points.years.length + data.shares.years.length;
     }
+    case "hmt-tax-rates": {
+      const data = (snapshot as SnapshotOf<"hmt-tax-rates">).data;
+      return data.revenue.savingsFurtherTwoPoints.years.length + data.revenue.propertyFurtherTwoPoints.years.length + data.revenue.pensionsInheritanceTax.years.length;
+    }
     case "dmo-gilts":
       return (snapshot as SnapshotOf<"dmo-gilts">).data.portfolio ? 1 : 0;
     case "obr-databank":

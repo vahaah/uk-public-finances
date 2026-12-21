@@ -36,6 +36,9 @@ export function indexNowUrls(sourceId: SourceId, events: { slug: string }[], exp
     case "hmrc-income-percentiles":
       paths = ["/taxpayers", "/taxpayers/percentiles"];
       break;
+    case "hmt-tax-rates":
+      paths = ["/taxes/april-2027", "/calendar"];
+      break;
     case "obr-databank":
       paths = ["/forecasts", "/forecasts/economy", "/forecasts/history", "/faq"];
       break;

@@ -141,11 +141,7 @@ describe("sitemap dates", () => {
   });
 
   it("lists the indexable sections and leaves out noindex paths", () => {
-<<<<<<< HEAD
     for (const path of ["/", "/receipts", "/taxes/april-2027", "/spending", "/borrowing", "/debt", "/debt/interest", "/public-sector-finances", "/taxpayers", "/taxpayers/percentiles", "/forecasts", "/forecasts/economy", "/forecasts/history", "/budgets", "/budgets/rules", "/calendar", "/faq", "/glossary", "/methodology", "/data-sources", "/old-money", "/records"]) {
-=======
-    for (const path of ["/", "/receipts", "/spending", "/borrowing", "/debt", "/debt/interest", "/public-sector-finances", "/taxpayers", "/taxpayers/percentiles", "/forecasts", "/forecasts/economy", "/forecasts/history", "/budgets", "/budgets/rules", "/calendar", "/faq", "/glossary", "/methodology", "/data-sources", "/old-money", "/records"]) {
->>>>>>> origin/main
       expect(at(path)).toBeDefined();
     }
     for (const path of NOINDEX_PATHS) expect(at(path)).toBeUndefined();

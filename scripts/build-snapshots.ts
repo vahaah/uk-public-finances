@@ -15,6 +15,7 @@ import { loadSeedEvents } from "@/lib/budgets/seed";
 import { readXlsx } from "@/lib/sheets";
 import { parseIncomeTax } from "@/lib/parsers/taxpayers";
 import { parseIncomePercentiles } from "@/lib/parsers/percentiles";
+import { parseTaxApril2027 } from "@/lib/tax-april-2027";
 import { pickPercentilePointsWorkbook, pickPercentileSharesWorkbook } from "@/lib/govuk";
 import { snapshotSchemas, type SourceId } from "@/lib/schema";
 import { laterStamp } from "@/lib/sitemap-entries";
@@ -150,6 +151,16 @@ async function main(): Promise<void> {
   const sharesFile = pickPercentileSharesWorkbook(sharesContent);
   const pointsDate = pointsContent.public_updated_at ?? null;
   const sharesDate = sharesContent.public_updated_at ?? null;
+  const taxRates = parseTaxApril2027(JSON.parse(readFileSync(path.join(root, "fixtures/raw/hmt/april-2027-tax-rates.json"), "utf8")));
+  write("hmt-tax-rates", buildEnvelope({
+    sourceId: "hmt-tax-rates",
+    retrievedAt: FIXTURE_RETRIEVED_AT,
+    releaseDate: taxRates.annexUpdated,
+    nextRelease: null,
+    sourceUrl: taxRates.sources.annexA.url,
+    data: taxRates,
+  }));
+
   write("hmrc-income-percentiles", buildEnvelope({
     sourceId: "hmrc-income-percentiles",
     retrievedAt: FIXTURE_RETRIEVED_AT,

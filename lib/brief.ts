@@ -144,7 +144,7 @@ export async function renderLlms(full: boolean): Promise<string> {
     ...pages,
     "",
     "## Data (JSON)",
-    ...["ons-psf", "hmrc-receipts", "pesa", "hmrc-income-tax", "hmrc-income-percentiles", "dmo-gilts", "boe-yields", "budgets-obr", "ofgem-cap"].map(
+    ...["ons-psf", "hmrc-receipts", "pesa", "hmrc-income-tax", "hmrc-income-percentiles", "hmt-tax-rates", "dmo-gilts", "boe-yields", "budgets-obr", "ofgem-cap"].map(
       (id) => `- ${SITE_URL}/api/snapshots/${id}`,
     ),
     "",

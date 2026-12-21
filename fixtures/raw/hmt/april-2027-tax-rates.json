@@ -140,7 +140,7 @@
     "propertyFurtherTwoPoints": {
       "measure": "Property income: increase tax rates by 2 percentage points at the basic, higher and additional rate from 6 April 2027",
       "years": [
-        { "year": "2026-27", "million": 0 },
+        { "year": "2026-27", "million": null },
         { "year": "2027-28", "million": 35 },
         { "year": "2028-29", "million": 575 },
         { "year": "2029-30", "million": 435 },

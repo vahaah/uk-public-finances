@@ -5,7 +5,7 @@ import { latestBudgetEvent } from "@/lib/nav-event";
 import { storyEvents } from "@/lib/story";
 import { readSnapshot, takeSnapshot } from "@/lib/store";
 import { hundredPounds, spendingShares } from "@/lib/spending-shares";
-import { loadTaxApril2027, rateChartPoints, revenueChartPoints } from "@/lib/tax-april-2027";
+import { rateChartPoints, revenueChartPoints } from "@/lib/tax-april-2027";
 import { taxBillions, taxFacts, taxPage } from "@/lib/tax-story";
 import { billions, budgetEvent, latestFigures, resolveChart, searchSite, tail, type ChartPayload, type ChartPoint, type ChartRef } from "@/lib/webmcp";
 
@@ -51,7 +51,7 @@ export async function loadChart(id: string, path?: string | null): Promise<Chart
 async function chartById(ref: ChartRef): Promise<ChartPayload | null> {
   const { id, path } = ref;
   if (id === "april-2027-rates" && path === "/taxes/april-2027") {
-    const data = loadTaxApril2027();
+    const data = takeSnapshot("hmt-tax-rates", (await readSnapshot("hmt-tax-rates")).snapshot)?.data ?? null;
     if (!data) return seriesChart(id, "Income Tax rates, 2026-27 and 2027-28", "Percent", "HM Treasury", "Budget 2026 Annex A", []);
     const points = rateChartPoints(data);
     return seriesChart(id, "Income Tax rates, 2026-27 and 2027-28", "Percent", "HM Treasury", "Budget 2026 Annex A", [
@@ -60,7 +60,7 @@ async function chartById(ref: ChartRef): Promise<ChartPayload | null> {
     ]);
   }
   if (id === "april-2027-revenue" && path === "/taxes/april-2027") {
-    const data = loadTaxApril2027();
+    const data = takeSnapshot("hmt-tax-rates", (await readSnapshot("hmt-tax-rates")).snapshot)?.data ?? null;
     if (!data) return seriesChart(id, "Savings and property rate costings", "£ million", "HM Treasury", "Budget 2026 Table 6.1", []);
     const points = revenueChartPoints(data);
     return seriesChart(id, "Savings and property rate costings, further 2 percentage points", "£ million", "HM Treasury", "Budget 2026 Table 6.1, certified by the OBR", [

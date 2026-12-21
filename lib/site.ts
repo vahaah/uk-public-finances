@@ -149,6 +149,15 @@ export const SOURCES: Record<SourceId, SourceMeta> = {
     page: "https://www.gov.uk/government/statistics/percentile-points-from-1-to-99-for-total-income-before-and-after-tax",
     staleAfterMs: 400 * 24 * 60 * 60 * 1000,
   },
+  "hmt-tax-rates": {
+    id: "hmt-tax-rates",
+    title: "Budget 2026 Annex A rates and allowances, with HMRC April 2027 notes",
+    publisher: "HM Treasury",
+    licence: "Open Government Licence v3.0",
+    licenceUrl: "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    page: "https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances",
+    staleAfterMs: 400 * 24 * 60 * 60 * 1000,
+  },
   "obr-databank": {
     id: "obr-databank",
     title: "Public finances databank",

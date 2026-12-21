@@ -7,13 +7,13 @@ import { WhenVisible } from "@/components/when-visible";
 import { Breadcrumb, ChartFrame, DataTable, EmptySource, JsonLd, PageIntro, Reviewed, SourceNote, Stat, articleJsonLd, breadcrumbJsonLd } from "@/components/blocks";
 import { formatDateLong } from "@/lib/format";
 import { pageMeta } from "@/lib/meta";
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL, SOURCES } from "@/lib/site";
+import { readSnapshot, takeSnapshot } from "@/lib/store";
 import {
   APRIL_2027_PATH,
   formatMillion,
   formatPounds,
   formatRate,
-  loadTaxApril2027,
   rateChartPoints,
   revenueChartPoints,
 } from "@/lib/tax-april-2027";
@@ -29,21 +29,24 @@ export const metadata = pageMeta({
   og: {
     kicker: "Tax",
     title: "6 April 2027 tax changes",
-    detail: "Savings 24%, 44% and 49%. Main rates stay 20%, 40% and 45%.",
+    detail: "Savings 24%, 44% and 49%. Main rates in England, Wales and Northern Ireland stay 20%, 40% and 45%.",
     alt: "UK tax changes from 6 April 2027, from HM Treasury Annex A and HMRC.",
   },
   keywords: ["April 2027 tax changes", "savings income tax", "property income tax", "Inheritance Tax pensions", "Self Assessment deadline"],
 });
 
-export default function April2027TaxPage() {
-  const data = loadTaxApril2027();
-  if (!data) return <EmptySource name="April 2027 tax rates" detail="The reviewed rates file is missing or failed its schema. Nothing is shown in place of a missing figure." />;
+export default async function April2027TaxPage() {
+  const loaded = await readSnapshot("hmt-tax-rates");
+  const snapshot = takeSnapshot("hmt-tax-rates", loaded.snapshot);
+  if (!snapshot) return <EmptySource name="April 2027 tax rates" detail="The reviewed rates snapshot is missing or failed its schema. Nothing is shown in place of a missing figure." />;
+  const data = snapshot.data;
+  const meta = SOURCES["hmt-tax-rates"];
 
   const tax = data.incomeTax;
   const iht = data.inheritanceTax;
   const nics = data.nationalInsurance;
   const annex = data.sources.annexA;
-  const lede = `From 6 April 2027 the savings basic, higher and additional rates of Income Tax are ${formatRate(tax.savingsRates.y202728.basic)}, ${formatRate(tax.savingsRates.y202728.higher)} and ${formatRate(tax.savingsRates.y202728.additional)}. Property income uses the same three rates. The main rates on earnings and pensions stay at ${formatRate(tax.mainRates.y202728.basic)}, ${formatRate(tax.mainRates.y202728.higher)} and ${formatRate(tax.mainRates.y202728.additional)}, and the Personal Allowance stays at ${formatPounds(tax.personalAllowance.y202728)}.`;
+  const lede = `From 6 April 2027 the savings basic, higher and additional rates of Income Tax are ${formatRate(tax.savingsRates.y202728.basic)}, ${formatRate(tax.savingsRates.y202728.higher)} and ${formatRate(tax.savingsRates.y202728.additional)}. Property income uses the same three rates. In England, Wales and Northern Ireland the main rates on earnings and pensions stay at ${formatRate(tax.mainRates.y202728.basic)}, ${formatRate(tax.mainRates.y202728.higher)} and ${formatRate(tax.mainRates.y202728.additional)}. The Scottish Parliament sets separate rates and bands for Scottish taxpayers on earnings and pensions. The Personal Allowance stays at ${formatPounds(tax.personalAllowance.y202728)}.`;
 
   return (
     <>
@@ -79,14 +82,14 @@ export default function April2027TaxPage() {
 
       <div className="mt-8 grid gap-4 md:grid-cols-3">
         <Stat label="Savings basic rate, 2027-28" value={formatRate(tax.savingsRates.y202728.basic)} detail={`Was ${formatRate(tax.savingsRates.y202627.basic)} in 2026-27. Annex A.`} />
-        <Stat label="Main basic rate, 2027-28" value={formatRate(tax.mainRates.y202728.basic)} detail="Unchanged. Applies to earnings and pensions." />
+        <Stat label="Main basic rate, 2027-28" value={formatRate(tax.mainRates.y202728.basic)} detail="Unchanged in England, Wales and Northern Ireland. Scotland sets its own rates." />
         <Stat label="Personal Allowance, 2027-28" value={formatPounds(tax.personalAllowance.y202728)} detail="Unchanged from 2026-27. Annex A." />
       </div>
 
       <section className="mt-10">
         <h2 className="text-sm font-medium">Income Tax rates, 2026-27 and 2027-28</h2>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-neutral-800 dark:text-neutral-200">
-          Annex A lists the main rates for non-savings, non-dividend, non-property income, including employment and pensions. From April 2027, property rates are separated from the main rates. In 2026-27, property income is charged at the main rates. Savings rates apply across the UK. Property rates apply in England, Wales and Northern Ireland.
+          Annex A lists the main rates for non-savings, non-dividend, non-property income, including employment and pensions. Those main rates apply in England, Wales and Northern Ireland. The Scottish Parliament sets separate rates and bands for Scottish taxpayers on earnings and pensions. From April 2027, property rates are separated from the main rates. In 2026-27, property income is charged at the main rates. Savings rates apply across the UK. Property rates apply in England, Wales and Northern Ireland.
         </p>
         <DataTable
           columns={["Rate", "2026-27", "2027-28"]}
@@ -105,7 +108,7 @@ export default function April2027TaxPage() {
             ["Dividend additional rate", formatRate(tax.dividendRates.y202627.additional), formatRate(tax.dividendRates.y202728.additional)],
           ]}
         />
-        <SourceNote publisher={annex.publisher} title={annex.title} url={annex.url} releaseDate={annex.updated} licenceUrl="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" />
+        <SourceNote publisher={annex.publisher} title={annex.title} url={annex.url} releaseDate={snapshot.releaseDate} licenceUrl={meta.licenceUrl} sourceId="hmt-tax-rates" />
       </section>
 
       <div className="mt-8">
@@ -113,7 +116,7 @@ export default function April2027TaxPage() {
           id="april-2027-rates"
           path={APRIL_2027_PATH}
           title="Income Tax rates, 2026-27 against 2027-28"
-          subtitle="Per cent. Main rates stay put. Savings and property rates move to 24%, 44% and 49%."
+          subtitle="Per cent. Main rates in England, Wales and Northern Ireland stay put. Savings and property rates move to 24%, 44% and 49%."
           source={<SourceNote publisher={annex.publisher} title="Annex A: rates and allowances" url={annex.url} releaseDate={annex.updated} licenceUrl="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" />}
         >
           <WhenVisible>
