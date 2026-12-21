@@ -55,6 +55,7 @@ export const REVALIDATE_PATHS = [
   "/budgets/rules",
   "/old-money",
   "/calendar",
+  "/taxes/april-2027",
   "/records",
   "/faq",
   "/data-sources",

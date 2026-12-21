@@ -56,6 +56,7 @@ export function siteNav(featured: { href: string; label: string } | null): NavGr
       links: [
         { href: "/receipts", label: "Tax and receipts" },
         ...taxes,
+        { href: "/taxes/april-2027", label: "April 2027 tax changes" },
         { href: "/taxpayers", label: "Income taxpayers", dividerBefore: true },
       ],
     },

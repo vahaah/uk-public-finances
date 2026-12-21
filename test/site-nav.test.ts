@@ -13,6 +13,7 @@ describe("site nav", () => {
     expect(groups.map((group) => group.label)).toEqual(["Figures", "Tax", "Forecasts", "Budgets", "Reference"]);
     expect(new Set(hrefs).size).toBe(hrefs.length);
     for (const page of TAX_PAGES) expect(hrefs).toContain(`/taxes/${page.slug}`);
+    expect(hrefs).toContain("/taxes/april-2027");
   });
 
   it("pins the current Budget first and splits the tax list", () => {
@@ -28,6 +29,7 @@ describe("site nav", () => {
     expect(currentHref("/spending", hrefs)).toBe("/spending");
     expect(currentHref("/", hrefs)).toBe("/");
     expect(currentHref("/taxes/vat", hrefs)).toBe("/taxes/vat");
+    expect(currentHref("/taxes/april-2027", hrefs)).toBe("/taxes/april-2027");
     expect(currentHref("/debt/interest", hrefs)).toBe("/debt/interest");
     expect(currentHref("/debt", hrefs)).toBe("/debt");
     expect(currentHref("/forecasts/economy", hrefs)).toBe("/forecasts/economy");

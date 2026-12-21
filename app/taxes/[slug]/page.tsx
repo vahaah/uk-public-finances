@@ -108,11 +108,17 @@ export default async function TaxPage({ params }: { params: Promise<{ slug: stri
             </Link>
             .
           </>
-        ) : null}
+        ) : null}{" "}
+        Rates and allowances from 6 April 2027 are on{" "}
+        <Link className="underline decoration-neutral-500 underline-offset-4" href="/taxes/april-2027">
+          April 2027 tax changes
+        </Link>
+        .
       </p>
       <RelatedPages
         links={[
           { href: "/receipts", label: "UK tax receipts" },
+          { href: "/taxes/april-2027", label: "April 2027 tax changes" },
           { href: "/taxpayers", label: "How many people pay income tax" },
           { href: "/spending", label: "What the government spends on" },
         ]}

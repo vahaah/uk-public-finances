@@ -105,6 +105,7 @@ export async function renderLlms(full: boolean): Promise<string> {
     `- [Overview](${SITE_URL}/): headline borrowing, receipts, spending, debt and central government net interest from the latest ONS release.`,
     `- [Tax and receipts](${SITE_URL}/receipts): HMRC receipts by tax.`,
     `- [Income tax](${SITE_URL}/taxes/income-tax), [National Insurance](${SITE_URL}/taxes/national-insurance), [VAT](${SITE_URL}/taxes/vat), [corporation tax](${SITE_URL}/taxes/corporation-tax), [fuel duty](${SITE_URL}/taxes/fuel-duty), [inheritance tax](${SITE_URL}/taxes/inheritance-tax): one HMRC cash series each.`,
+    `- [April 2027 tax changes](${SITE_URL}/taxes/april-2027): rates and allowances from 6 April 2027, from HM Treasury Annex A and HMRC.`,
     `- [2025-26](${SITE_URL}/review/2025-26): HMRC receipts, PESA spending on services and ONS borrowing for that financial year.`,
     `- [Spending](${SITE_URL}/spending): PESA spending by function and departmental expenditure limits.`,
     `- [Borrowing](${SITE_URL}/borrowing): monthly public sector net borrowing and the financial year to date.`,
@@ -120,7 +121,7 @@ export async function renderLlms(full: boolean): Promise<string> {
         ]
       : []),
     `- [Old money vs new](${SITE_URL}/old-money): revalue an amount with MNF2, L8GG, CPI, CPIH or RPI.`,
-    `- [Fiscal calendar](${SITE_URL}/calendar): Budget, Spring Statement, OBR and ONS public sector finances dates, with an .ics feed.`,
+    `- [Fiscal calendar](${SITE_URL}/calendar): Budget, Spring Statement, OBR, ONS public sector finances, Self Assessment and 6 April 2027 tax dates, with an .ics feed.`,
     `- [Glossary](${SITE_URL}/glossary)`,
     `- [FAQ](${SITE_URL}/faq)`,
     `- [Methodology](${SITE_URL}/methodology): how files are checked, and how ONS borrowing is presented.`,

@@ -75,6 +75,7 @@ export function buildSitemapEntries(input: SitemapDates): SitemapEntry[] {
     { path: "/", lastModified: ons },
     { path: "/receipts", lastModified: hmrc },
     ...TAX_PAGES.map((page) => ({ path: `/taxes/${page.slug}`, lastModified: hmrc })),
+    { path: "/taxes/april-2027", lastModified: input.staticDate },
     { path: "/review/2025-26", lastModified: latest(hmrc, pesa, ons) },
     { path: "/spending", lastModified: pesa },
     { path: "/borrowing", lastModified: ons },

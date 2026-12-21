@@ -21,6 +21,8 @@ const pages = [
   ["/data-health", "data-health", "Data health"],
   ["/glossary", "glossary", "Public sector net borrowing"],
   ["/faq", "faq", "Where do the numbers come from?"],
+  ["/calendar", "calendar", "When is the next UK Budget?"],
+  ["/taxes/april-2027", "april-2027", "24%"],
 ] as const;
 
 for (const [path, name, text] of pages) {

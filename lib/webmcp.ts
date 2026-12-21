@@ -121,6 +121,8 @@ export const CHARTS: ChartRef[] = [
   { id: "debt-interest", path: "/debt/interest" },
   { id: "by-tax", path: "/receipts" },
   ...TAX_PAGES.map((page) => ({ id: `tax-${page.slug}`, path: `/taxes/${page.slug}` })),
+  { id: "april-2027-rates", path: "/taxes/april-2027" },
+  { id: "april-2027-revenue", path: "/taxes/april-2027" },
   { id: "by-year", path: "/receipts" },
   { id: "by-function", path: "/spending" },
   { id: "spending-pie", path: "/spending" },

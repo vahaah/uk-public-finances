@@ -100,6 +100,11 @@ export default async function ReceiptsPage() {
             </Link>
           </li>
         ))}
+        <li>
+          <Link className="inline-flex min-h-11 items-center underline decoration-neutral-400 underline-offset-4" href="/taxes/april-2027">
+            April 2027 tax changes
+          </Link>
+        </li>
       </ul>
       <StoryStepper current="/receipts" />
       <CiteShare

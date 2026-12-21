@@ -159,7 +159,7 @@ test("every header and footer link returns 200", async ({ page, request }, testI
     await page.keyboard.press("Escape");
   }
   await take(page.locator("footer"));
-  for (const path of ["/taxes/vat", "/debt/interest", "/forecasts/economy", "/forecasts/history", "/calendar", "/review/2025-26", "/data-health", "/budgets/rules", "/budgets/2026-10-budget"]) {
+  for (const path of ["/taxes/vat", "/taxes/april-2027", "/debt/interest", "/forecasts/economy", "/forecasts/history", "/calendar", "/review/2025-26", "/data-health", "/budgets/rules", "/budgets/2026-10-budget"]) {
     expect(hrefs.has(path), path).toBe(true);
   }
   for (const href of hrefs) {

@@ -26,7 +26,7 @@ export default async function CalendarPage() {
   const answer = upcoming
     ? `The next date on this list is ${upcoming.title} on ${formatDateLong(upcoming.date)}.`
     : recent
-      ? `No later Budget, Spring Statement, OBR forecast or ONS public sector finances release is in the loaded list. The latest date is ${recent.title} on ${formatDateLong(recent.date)}.`
+      ? `No later Budget, Spring Statement, OBR forecast, tax date or ONS public sector finances release is in the loaded list. The latest date is ${recent.title} on ${formatDateLong(recent.date)}.`
       : "No fiscal dates are loaded.";
   return (
     <>
@@ -37,7 +37,13 @@ export default async function CalendarPage() {
         title="When is the next UK Budget?"
         lede={
           <>
-            <p>{answer} Dates come from the reviewed list of fiscal events and from the next-release field on the ONS public sector finances file. A date that has not been announced is not shown.</p>
+            <p>
+              {answer} Dates come from the reviewed list of fiscal events, from the next-release field on the ONS public sector finances file, and from confirmed HMRC and HM Treasury tax dates. A date that has not been announced is not shown. The 6 April 2027 tax changes are on{" "}
+              <Link className="underline decoration-neutral-500 underline-offset-4" href="/taxes/april-2027">
+                April 2027 tax changes
+              </Link>
+              .
+            </p>
             <Reviewed updated={ons?.releaseDate ?? null} reviewed={ons?.retrievedAt ?? null} />
           </>
         }
@@ -54,6 +60,14 @@ export default async function CalendarPage() {
             <span>
               <time dateTime={entry.date}>{formatDateLong(entry.date)}</time>
               <span className="text-neutral-700 dark:text-neutral-300"> · {entry.detail}</span>
+              {entry.sourceHref && entry.sourceLabel ? (
+                <>
+                  {" · "}
+                  <a className="underline decoration-neutral-400 underline-offset-4" href={entry.sourceHref}>
+                    {entry.sourceLabel}
+                  </a>
+                </>
+              ) : null}
             </span>
             {entry.href ? (
               <Link className="underline decoration-neutral-400 underline-offset-4" href={entry.href}>
