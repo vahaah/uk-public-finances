@@ -30,6 +30,10 @@ export function snapshotRows(snapshot: AnySnapshot): number {
       return (snapshot as SnapshotOf<"boe-yields">).data.series.IUDBEDR.points.length;
     case "hmrc-income-tax":
       return (snapshot as SnapshotOf<"hmrc-income-tax">).data.payers.bands.length;
+    case "hmrc-income-percentiles": {
+      const data = (snapshot as SnapshotOf<"hmrc-income-percentiles">).data;
+      return data.points.years.length + data.shares.years.length;
+    }
     case "dmo-gilts":
       return (snapshot as SnapshotOf<"dmo-gilts">).data.portfolio ? 1 : 0;
     case "obr-databank":

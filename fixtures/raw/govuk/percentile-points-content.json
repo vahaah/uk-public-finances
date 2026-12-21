@@ -1,0 +1,15 @@
+{
+  "title": "Table 3.1a Percentile points from 1 to 99 for total income before and after tax",
+  "base_path": "/government/statistics/percentile-points-from-1-to-99-for-total-income-before-and-after-tax",
+  "public_updated_at": "2026-04-29T09:30:04+01:00",
+  "details": {
+    "attachments": [
+      {
+        "url": "https://assets.publishing.service.gov.uk/media/69f2082f0bb62e692c5d6e35/Table_3.1a_2324.ods",
+        "filename": "Table_3.1a_2324.ods",
+        "content_type": "application/vnd.oasis.opendocument.spreadsheet",
+        "title": "Percentile points from 1 to 99 for total income before and after tax: 1992 to 1993 to 2023 to 2024"
+      }
+    ]
+  }
+}

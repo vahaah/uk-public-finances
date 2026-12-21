@@ -8,6 +8,7 @@ import {
   runDmo,
   runHmrc,
   runIncomeTax,
+  runIncomePercentiles,
   runBudgetsEvents,
   runBudgetsObr,
   runObr,
@@ -54,6 +55,7 @@ const DAILY_RUNS: { sourceId: SourceId; run: Runner }[] = [
   { sourceId: "hmrc-receipts", run: runHmrc },
   { sourceId: "pesa", run: runPesa },
   { sourceId: "hmrc-income-tax", run: runIncomeTax },
+  { sourceId: "hmrc-income-percentiles", run: runIncomePercentiles },
   { sourceId: "boe-yields", run: runBoe },
   { sourceId: "dmo-gilts", run: runDmo },
   { sourceId: "obr-databank", run: runObr },
@@ -95,6 +97,11 @@ export async function pesaWorkflow(input: Input): Promise<Record<string, unknown
 export async function incomeTaxWorkflow(input: Input): Promise<Record<string, unknown>> {
   "use workflow";
   return runAndReport("hmrc-income-tax", runIncomeTax, Boolean(input.force));
+}
+
+export async function incomePercentilesWorkflow(input: Input): Promise<Record<string, unknown>> {
+  "use workflow";
+  return runAndReport("hmrc-income-percentiles", runIncomePercentiles, Boolean(input.force));
 }
 
 export async function boeYieldsWorkflow(input: Input): Promise<Record<string, unknown>> {

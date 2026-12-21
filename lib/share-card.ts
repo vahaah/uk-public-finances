@@ -17,6 +17,7 @@ import {
   spendingCard,
   taxpayersCard,
   forecastsCard,
+  percentilesCard,
   type ForecastHeadlines,
   type ShareCopy,
 } from "@/lib/headlines";
@@ -37,6 +38,7 @@ export async function shareCard(path: string): Promise<ShareCopy | null> {
   if (path === "/receipts") return receiptsShare();
   if (path === "/spending") return spendingShare();
   if (path === "/taxpayers") return taxpayersShare();
+  if (path === "/taxpayers/percentiles") return percentilesShare();
   if (path === "/forecasts") return forecastsShare();
   if (path === "/forecasts/economy") return economyShare();
   const taxPath = /^\/taxes\/([^/]+)$/.exec(path);
@@ -188,6 +190,20 @@ async function forecastsShare(): Promise<ShareCopy | null> {
   });
   if (!headlines) return null;
   return forecastsCard(headlines, cardVersion(efo?.releaseDate, obr?.releaseDate, efo?.retrievedAt));
+}
+
+async function percentilesShare(): Promise<ShareCopy | null> {
+  const loaded = takeSnapshot("hmrc-income-percentiles", (await readSnapshot("hmrc-income-percentiles")).snapshot);
+  if (!loaded) return null;
+  const latest = loaded.data.shares.years.find((row) => row.year === loaded.data.shares.latestYear);
+  if (!latest) return null;
+  return percentilesCard(
+    loaded.data.shares.latestYear,
+    latest.breakpoints.top50,
+    latest.breakpoints.top1,
+    latest.projected,
+    cardVersion(loaded.releaseDate, loaded.retrievedAt),
+  );
 }
 
 async function taxpayersShare(): Promise<ShareCopy | null> {
