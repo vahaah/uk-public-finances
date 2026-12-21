@@ -50,6 +50,7 @@ const SECTIONS: Record<string, string> = {
   debt: "Debt",
   forecasts: "Forecasts",
   receipts: "Receipts",
+  taxes: "Tax",
   spending: "Spending",
   taxpayers: "Taxpayers",
   "old-money": "Old money",

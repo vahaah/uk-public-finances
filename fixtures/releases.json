@@ -65,6 +65,12 @@
       "sourceId": "hmrc-income-percentiles",
       "publishedAt": "2026-07-15T09:30:13+01:00",
       "sha256": "7932a878d8ad57b5625ed77d431cae108e9af7bbed21aaa4b521a6e45eb43808"
+    },
+    {
+      "releaseId": "hmt-tax-rates@2026-11-05",
+      "sourceId": "hmt-tax-rates",
+      "publishedAt": "2026-11-05",
+      "sha256": "75a1e5fd6925a48e9a0c54a0bd73b06eedbe11ca2f2c47ecc646e74b22de0560"
     }
   ]
 }

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { taxApril2027Schema } from "@/lib/tax-april-2027-schema";
+
 export const SOURCE_IDS = [
   "ons-psf",
   "ons-prices",
@@ -9,6 +11,7 @@ export const SOURCE_IDS = [
   "boe-yields",
   "hmrc-income-tax",
   "hmrc-income-percentiles",
+  "hmt-tax-rates",
   "obr-databank",
   "budgets-events",
   "budgets-obr",
@@ -584,6 +587,7 @@ export const snapshotSchemas = {
   "boe-yields": envelope(boeDataSchema),
   "hmrc-income-tax": envelope(incomeTaxDataSchema),
   "hmrc-income-percentiles": envelope(incomePercentilesDataSchema),
+  "hmt-tax-rates": envelope(taxApril2027Schema),
   "obr-databank": envelope(obrDataSchema),
   "budgets-events": envelope(budgetsEventsDataSchema),
   "budgets-obr": envelope(budgetsObrDataSchema),

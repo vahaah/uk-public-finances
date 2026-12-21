@@ -16,6 +16,7 @@ export const YieldChart = dynamic(() => import("@/components/charts").then((mod)
 export const DebtRatioChart = dynamic(() => import("@/components/charts").then((mod) => mod.DebtRatioChart), { ssr: false, loading: ChartSlot });
 
 export const CompareBars = dynamic(() => import("@/components/story-charts").then((mod) => mod.CompareBars), { ssr: false, loading: ChartSlot });
+export const YearCompareBars = dynamic(() => import("@/components/story-charts").then((mod) => mod.YearCompareBars), { ssr: false, loading: ChartSlot });
 export const LongRunLine = dynamic(() => import("@/components/story-charts").then((mod) => mod.LongRunLine), { ssr: false, loading: ChartSlot });
 export const MultiLine = dynamic(() => import("@/components/story-charts").then((mod) => mod.MultiLine), { ssr: false, loading: ChartSlot });
 export const RangeCompare = dynamic(() => import("@/components/story-charts").then((mod) => mod.RangeCompare), { ssr: false, loading: ChartSlot });

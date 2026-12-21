@@ -465,3 +465,51 @@ export function RangeCompare({
     </div>
   );
 }
+
+/** Two series side by side. Used for a rate or a costing in one year against the next. */
+export function YearCompareBars({
+  points,
+  currentLabel,
+  previousLabel,
+  unit,
+  millions = false,
+}: {
+  points: { period: string; current: number | null; previous: number | null }[];
+  currentLabel: string;
+  previousLabel: string;
+  unit: Unit;
+  /** Values are £ million, shown as +£125m. */
+  millions?: boolean;
+}) {
+  const theme = useChartTheme();
+  const isSm = useIsSm();
+  const y = yAxisFor(points.flatMap((point) => [point.current, point.previous]), true);
+  const labelValue = (value: number) => {
+    if (!millions) return formatUnit(value, unit);
+    if (value === 0) return "£0m";
+    return `${value > 0 ? "+" : "−"}£${Math.abs(value).toLocaleString("en-GB")}m`;
+  };
+  return (
+    <div>
+      <Swatches items={[{ label: previousLabel, className: "bg-neutral-400 dark:bg-neutral-500" }, { label: currentLabel, className: "bg-blue-700 dark:bg-blue-300" }]} />
+      <div className="h-64">
+        <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 720, height: 256 }}>
+          <BarChart data={points} margin={{ top: 8, right: 8, left: 0, bottom: isSm ? 0 : 24 }} barGap={2} barCategoryGap="18%">
+            <CartesianGrid stroke={theme.grid} vertical={false} />
+            <XAxis dataKey="period" tick={{ fontSize: 11, fill: theme.tick }} interval={0} angle={isSm ? 0 : -35} textAnchor={isSm ? "middle" : "end"} height={isSm ? 30 : 70} />
+            <YAxis tick={{ fontSize: 12, fill: theme.tick }} width={millions ? 64 : 48} ticks={y.ticks} domain={y.domain} tickFormatter={millions ? (value: number) => labelValue(value) : y.tickFormatter} />
+            <ReferenceLine y={0} stroke={theme.muted} />
+            <Tooltip
+              cursor={{ fill: theme.cursor }}
+              content={({ active, payload, label }) => (
+                <ChartTooltip active={active} label={String(label ?? "")} rows={(payload ?? []).map((item) => ({ name: String(item.name), value: labelValue(Number(item.value)) }))} />
+              )}
+            />
+            <Bar dataKey="previous" name={previousLabel} fill={theme.surplus} isAnimationActive={false} />
+            <Bar dataKey="current" name={currentLabel} fill={theme.bar} isAnimationActive={false} />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+    </div>
+  );
+}

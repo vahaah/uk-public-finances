@@ -32,9 +32,18 @@ describe("fiscal calendar", () => {
     expect(parseOnsRelease("20 November 2026")).toBe("2026-11-20");
     expect(parseOnsRelease("not stated")).toBeNull();
     const entries = calendarEntries([event], "20 November 2026");
-    expect(entries.map((entry) => entry.date)).toEqual(["2026-10-28", "2026-11-20"]);
-    expect(nextEntry(entries, "2026-12-15")).toBeNull();
+    expect(entries.map((entry) => entry.date)).toEqual(["2026-10-28", "2026-11-20", "2027-01-31", "2027-04-06"]);
+    expect(nextEntry(entries, "2026-12-15")?.title).toBe("Self Assessment deadline");
     expect(nextEntry(entries, "2026-11-01")?.title).toBe("ONS public sector finances");
+    expect(nextEntry(entries, "2027-02-01")?.href).toBe("/taxes/april-2027");
+  });
+
+  it("lists the Self Assessment deadline and the 6 April 2027 tax year with source links", () => {
+    const entries = calendarEntries([], null);
+    expect(entries.map((entry) => entry.id)).toEqual(["self-assessment-2027-01-31", "tax-year-2027-04-06"]);
+    expect(entries[0]?.sourceHref).toBe("https://www.gov.uk/self-assessment-tax-returns/deadlines");
+    expect(entries[1]?.href).toBe("/taxes/april-2027");
+    expect(entries[1]?.sourceHref).toContain("annex-a-rates-and-allowances");
   });
 
   it("writes an all-day calendar feed", () => {
@@ -42,5 +51,8 @@ describe("fiscal calendar", () => {
     expect(ics).toContain("BEGIN:VCALENDAR");
     expect(ics).toContain("DTSTART;VALUE=DATE:20261028");
     expect(ics).toContain("SUMMARY:Budget 2026");
+    expect(ics).toContain("DTSTART;VALUE=DATE:20270406");
+    expect(ics).toContain("SUMMARY:New tax year: April 2027 tax changes");
+    expect(ics).toContain("URL:https://budget.vahaah.com/taxes/april-2027");
   });
 });

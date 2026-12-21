@@ -1,0 +1,232 @@
+{
+  "reviewed": "2026-12-21",
+  "annexUpdated": "2026-11-05",
+  "sources": {
+    "annexA": {
+      "publisher": "HM Treasury",
+      "title": "Budget 2026 Overview of Tax Legislation and Rates, Annex A: rates and allowances",
+      "url": "https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances",
+      "updated": "2026-11-05"
+    },
+    "ootlar": {
+      "publisher": "HM Treasury",
+      "title": "Budget 2026 Overview of Tax Legislation and Rates",
+      "url": "https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/budget-2026-overview-of-tax-legislation-and-rates-ootlar",
+      "updated": "2026-11-05"
+    },
+    "savingsProperty": {
+      "publisher": "HM Revenue & Customs",
+      "title": "Income Tax: changes to tax rates for property and savings income",
+      "url": "https://www.gov.uk/government/publications/income-tax-changes-to-tax-rates-for-property-and-savings-income/income-tax-changes-to-tax-rates-for-property-and-savings-income",
+      "updated": "2026-10-29"
+    },
+    "pensionsIht": {
+      "publisher": "HM Revenue & Customs",
+      "title": "Inheritance Tax: unused pension funds and death benefits",
+      "url": "https://www.gov.uk/government/publications/inheritance-tax-unused-pension-funds-and-death-benefits/inheritance-tax-unused-pension-funds-and-death-benefits",
+      "updated": "2025-11-26"
+    },
+    "pensionsTechnical": {
+      "publisher": "HM Revenue & Customs",
+      "title": "Inheritance Tax on Pensions: Technical note 3",
+      "url": "https://www.gov.uk/government/publications/inheritance-tax-on-pensions-technical-note-3",
+      "updated": "2026-12-16"
+    },
+    "selfAssessment": {
+      "publisher": "HM Revenue & Customs",
+      "title": "Self Assessment tax returns: deadlines",
+      "url": "https://www.gov.uk/self-assessment-tax-returns/deadlines",
+      "updated": null
+    },
+    "budget2026": {
+      "publisher": "HM Treasury",
+      "title": "Budget 2026",
+      "url": "https://www.gov.uk/government/publications/budget-2026",
+      "updated": "2026-10-28"
+    }
+  },
+  "incomeTax": {
+    "bands": {
+      "basic": { "from": 1, "to": 37700 },
+      "higher": { "from": 37701, "to": 125140 },
+      "additionalOver": 125140
+    },
+    "mainRates": {
+      "y202627": { "basic": 20, "higher": 40, "additional": 45 },
+      "y202728": { "basic": 20, "higher": 40, "additional": 45 }
+    },
+    "savingsRates": {
+      "y202627": { "starting": 0, "basic": 20, "higher": 40, "additional": 45 },
+      "y202728": { "starting": 0, "basic": 24, "higher": 44, "additional": 49 }
+    },
+    "propertyRates": {
+      "y202627ChargedAtMainRates": true,
+      "y202627": { "basic": 20, "higher": 40, "additional": 45 },
+      "y202728": { "basic": 24, "higher": 44, "additional": 49 }
+    },
+    "dividendRates": {
+      "y202627": { "ordinary": 10.75, "upper": 35.75, "additional": 39.35 },
+      "y202728": { "ordinary": 10.75, "upper": 35.75, "additional": 39.35 }
+    },
+    "startingRateLimit": { "y202627": 5000, "y202728": 5000 },
+    "personalAllowance": { "y202627": 12570, "y202728": 12570 },
+    "personalAllowanceTaperFrom": 100000,
+    "marriageAllowance": { "y202627": 1260, "y202728": 1260 },
+    "dividendAllowance": { "y202627": 500, "y202728": 500 },
+    "personalSavingsAllowance": {
+      "basic": { "y202627": 1000, "y202728": 1000 },
+      "higher": { "y202627": 500, "y202728": 500 }
+    },
+    "marriedCouplesAllowance": {
+      "maximum": { "y202627": 11700, "y202728": 12110 },
+      "minimum": { "y202627": 4530, "y202728": 4690 },
+      "incomeLimit": { "y202627": 39200, "y202728": 40600 }
+    },
+    "blindPersonsAllowance": { "y202627": 3250, "y202728": 3370 },
+    "tradingAllowance": { "y202627": 1000, "y202728": 3000 },
+    "pensionsTaxAllowance": {
+      "fullUntil": 13037,
+      "removedAt": 13319,
+      "withdrawnPerPound": 3
+    }
+  },
+  "inheritanceTax": {
+    "estateRate": { "y202627": 40, "y202728": 40 },
+    "charityRate": { "y202627": 36, "y202728": 36 },
+    "lifetimeRate": { "y202627": 20, "y202728": 20 },
+    "nilRateBand": { "y202627": 325000, "y202728": 325000 },
+    "residenceNilRateBand": { "y202627": 175000, "y202728": 175000 },
+    "unusedPensionsFrom": "2027-04-06",
+    "deathInServiceExcluded": true,
+    "withholdPercent": 50,
+    "withholdMonths": 15,
+    "fundsUnder": 1000
+  },
+  "nationalInsurance": {
+    "lelWeekly": { "y202627": 129, "y202728": 133 },
+    "primaryThresholdWeekly": { "y202627": 242, "y202728": 242 },
+    "secondaryThresholdWeekly": { "y202627": 96, "y202728": 96 },
+    "upperEarningsLimitWeekly": { "y202627": 967, "y202728": 967 },
+    "employeeMainRate": { "y202627": 8, "y202728": 8 },
+    "employeeUpperRate": { "y202627": 2, "y202728": 2 },
+    "employerRate": { "y202627": 15, "y202728": 15 },
+    "employmentAllowance": { "y202627": 10500, "y202728": 10500 },
+    "class2SmallProfits": { "y202627": 7105, "y202728": 7355 },
+    "class2VoluntaryWeekly": { "y202627": 3.65, "y202728": 3.8 },
+    "class3Weekly": { "y202627": 18.4, "y202728": 19.05 },
+    "class4Lower": { "y202627": 12570, "y202728": 12570 },
+    "class4Upper": { "y202627": 50270, "y202728": 50270 },
+    "class4MainRate": { "y202627": 6, "y202728": 6 },
+    "class4UpperRate": { "y202627": 2, "y202728": 2 }
+  },
+  "capitalGains": {
+    "basicRate": { "y202627": 18, "y202728": 18 },
+    "higherRate": { "y202627": 24, "y202728": 24 },
+    "annualExempt": { "y202627": 3000, "y202728": 3000 },
+    "badrRate": { "y202627": 18, "y202728": 18 },
+    "badrLifetimeLimit": { "y202627": 1000000, "y202728": 500000 },
+    "foundersReliefRate": 10,
+    "foundersReliefLifetimeLimit": 10000000,
+    "foundersReliefFrom": "2027-04-06"
+  },
+  "isas": {
+    "adult": { "y202627": 20000, "y202728": 20000 },
+    "junior": { "y202627": 9000, "y202728": 9000 }
+  },
+  "companyCar": {
+    "zeroEmissionPercent": { "y202627": 4, "y202728": 5 }
+  },
+  "revenue": {
+    "propertyFurtherTwoPoints": {
+      "measure": "Property income: increase tax rates by 2 percentage points at the basic, higher and additional rate from 6 April 2027",
+      "years": [
+        { "year": "2026-27", "million": null },
+        { "year": "2027-28", "million": 35 },
+        { "year": "2028-29", "million": 575 },
+        { "year": "2029-30", "million": 435 },
+        { "year": "2030-31", "million": 445 },
+        { "year": "2031-32", "million": 455 }
+      ]
+    },
+    "savingsFurtherTwoPoints": {
+      "measure": "Savings income: increase tax rates by 2 percentage points at the basic, higher and additional rate from 6 April 2027",
+      "years": [
+        { "year": "2026-27", "million": 15 },
+        { "year": "2027-28", "million": 125 },
+        { "year": "2028-29", "million": 555 },
+        { "year": "2029-30", "million": 520 },
+        { "year": "2030-31", "million": 555 },
+        { "year": "2031-32", "million": 590 }
+      ]
+    },
+    "pensionsInheritanceTax": {
+      "measure": "Inheritance Tax: unused pension funds and death benefits from 6 April 2027",
+      "years": [
+        { "year": "2025-26", "million": null },
+        { "year": "2026-27", "million": null },
+        { "year": "2027-28", "million": 710 },
+        { "year": "2028-29", "million": 1485 },
+        { "year": "2029-30", "million": 1600 },
+        { "year": "2030-31", "million": 1665 }
+      ]
+    },
+    "tradingAllowance": {
+      "measure": "Trading Allowance: increase to £3,000 from £1,000 from 6 April 2027",
+      "years": [
+        { "year": "2026-27", "million": 0 },
+        { "year": "2027-28", "million": 0 },
+        { "year": "2028-29", "million": -225 },
+        { "year": "2029-30", "million": -165 },
+        { "year": "2030-31", "million": -175 }
+      ]
+    },
+    "badrLimit": {
+      "measure": "Business Asset Disposal Relief: reduce the lifetime limit to £500,000 from 6 April 2027",
+      "years": [
+        { "year": "2026-27", "million": 5 },
+        { "year": "2027-28", "million": 60 },
+        { "year": "2028-29", "million": 180 },
+        { "year": "2029-30", "million": 255 },
+        { "year": "2030-31", "million": 280 }
+      ]
+    },
+    "foundersRelief": {
+      "measure": "Founders' Relief: 10% Capital Gains Tax on qualifying gains from 6 April 2027",
+      "years": [
+        { "year": "2026-27", "million": 0 },
+        { "year": "2027-28", "million": -260 },
+        { "year": "2028-29", "million": -180 },
+        { "year": "2029-30", "million": -260 },
+        { "year": "2030-31", "million": -285 },
+        { "year": "2031-32", "million": -300 }
+      ]
+    },
+    "pensionsTaxAllowance": {
+      "measure": "Pension Tax Allowance from 6 April 2027 until 5 April 2030",
+      "years": [
+        { "year": "2026-27", "million": 0 },
+        { "year": "2027-28", "million": -45 },
+        { "year": "2028-29", "million": -90 },
+        { "year": "2029-30", "million": -150 },
+        { "year": "2030-31", "million": 50 },
+        { "year": "2031-32", "million": -15 }
+      ]
+    }
+  },
+  "hmrcEstimates": {
+    "propertyTaxpayersPercent": 5,
+    "propertyAverageRise": 225,
+    "savingsTaxpayersPercent": 12,
+    "savingsAverageRise": 113,
+    "pensionsEstatesWithWealth": 213000,
+    "pensionsNewlyLiable": 10500,
+    "pensionsPayMore": 38500,
+    "pensionsAverageIncrease": 34000
+  },
+  "selfAssessment": {
+    "taxYear": "2025-26",
+    "onlineDeadline": "2027-01-31",
+    "paperDeadline": "2026-10-31",
+    "taxCodeDeadline": "2026-12-30"
+  }
+}

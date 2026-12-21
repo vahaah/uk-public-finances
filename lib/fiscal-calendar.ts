@@ -7,7 +7,31 @@ export type CalendarEntry = {
   title: string;
   detail: string;
   href: string | null;
+  sourceHref?: string | null;
+  sourceLabel?: string | null;
 };
+
+/** Confirmed tax dates. Sources are HMRC and HM Treasury, not a fiscal-event registry. */
+export const TAX_CALENDAR: CalendarEntry[] = [
+  {
+    id: "self-assessment-2027-01-31",
+    date: "2027-01-31",
+    title: "Self Assessment deadline",
+    detail: "Online return and payment for 2025-26",
+    href: "/taxes/april-2027",
+    sourceHref: "https://www.gov.uk/self-assessment-tax-returns/deadlines",
+    sourceLabel: "HMRC",
+  },
+  {
+    id: "tax-year-2027-04-06",
+    date: "2027-04-06",
+    title: "New tax year: April 2027 tax changes",
+    detail: "Savings and property rates, Inheritance Tax on unused pensions",
+    href: "/taxes/april-2027",
+    sourceHref: "https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances",
+    sourceLabel: "HM Treasury",
+  },
+];
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -36,7 +60,7 @@ export function calendarEntries(events: FiscalEvent[], onsNextRelease: string | 
     ? [{ id: `ons-psf-${onsDate}`, date: onsDate, title: "ONS public sector finances", detail: "Monthly release", href: "/borrowing" }]
     : [];
   const seen = new Set<string>();
-  return [...fiscal, ...ons]
+  return [...fiscal, ...ons, ...TAX_CALENDAR]
     .filter((entry) => {
       const key = `${entry.date}:${entry.title}`;
       if (seen.has(key)) return false;
@@ -60,6 +84,7 @@ export function calendarIcs(entries: CalendarEntry[], host = "budget.vahaah.com"
       `DTSTART;VALUE=DATE:${entry.date.replace(/-/g, "")}`,
       `SUMMARY:${ics(entry.title)}`,
       `DESCRIPTION:${ics(entry.detail)}`,
+      ...(entry.href ? [`URL:https://budget.vahaah.com${entry.href}`] : []),
       "END:VEVENT",
     );
   }

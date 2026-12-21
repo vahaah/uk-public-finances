@@ -17,6 +17,8 @@ const PAGES = [
   "/data-health",
   "/glossary",
   "/faq",
+  "/calendar",
+  "/taxes/april-2027",
 ] as const;
 
 const VIEWPORTS = [

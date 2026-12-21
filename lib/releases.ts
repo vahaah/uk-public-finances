@@ -108,6 +108,7 @@ function identityFor(snapshot: { sourceId: SourceId; releaseDate: string | null;
     case "dmo-gilts":
     case "boe-yields":
     case "hmrc-income-tax":
+    case "hmt-tax-rates":
     case "obr-databank":
     case "budgets-events":
     case "budgets-obr":

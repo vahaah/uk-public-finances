@@ -49,7 +49,7 @@ export const PAGE_COPY = {
   },
   calendar: {
     title: "When is the next UK Budget?",
-    description: "Dates of UK Budgets, Spring Statements, OBR forecasts and ONS public sector finances releases, with a calendar feed.",
+    description: "Dates of UK Budgets, Spring Statements, OBR forecasts, ONS releases, the Self Assessment deadline and 6 April 2027 tax changes.",
   },
   budgets: {
     title: "How each UK Budget turned out",

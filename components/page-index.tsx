@@ -13,7 +13,7 @@ export async function pageIndexLinks(): Promise<{ href: string; label: string }[
   const events = loadSeedEvents().map((event) => ({ href: `/budgets/${event.slug}`, label: eventLabel(event) }));
   const explained = story ? [{ href: `/budgets/${story.event.slug}/explained`, label: `${eventLabel(story.event)} explained` }] : [];
   const history = [{ href: "/forecasts/history", label: "Forecast history" }];
-  const taxes = TAX_PAGES.map((page) => ({ href: `/taxes/${page.slug}`, label: page.sourceName }));
+  const taxes = [...TAX_PAGES.map((page) => ({ href: `/taxes/${page.slug}`, label: page.sourceName })), { href: "/taxes/april-2027", label: "April 2027 tax changes" }];
   const review = [{ href: "/review/2025-26", label: "2025-26 in charts" }];
   const seen = new Set<string>();
   const links: { href: string; label: string }[] = [];
