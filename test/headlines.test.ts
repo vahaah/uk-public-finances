@@ -12,12 +12,17 @@ import {
   explainedSentence,
   homeCard,
   receiptsSentence,
+  spendingBreakdownSentence,
+  spendingCard,
   spendingSentence,
+  forecastHeadlinesSentence,
+  forecastsCard,
 } from "@/lib/headlines";
 import { DESCRIPTION_MAX, PAGE_COPY, TITLE_SUFFIX, TITLE_TAG_MAX } from "@/lib/page-copy";
 import { ogImageUrl, pageMeta } from "@/lib/meta";
 import { FAQ } from "@/lib/content";
 import { spendingShares } from "@/lib/spending-shares";
+import { headlinesFromSnapshots } from "@/lib/share-card";
 import type { FiscalEvent } from "@/lib/budgets/events";
 
 const september = {
@@ -55,6 +60,82 @@ describe("live headlines", () => {
     expect(spendingSentence("2025-26", 1227.6, 1360.1)).toBe(
       "In 2025-26, public spending on services was £1,227.6bn and total managed expenditure was £1,360.1bn.",
     );
+    expect(
+      spendingBreakdownSentence("2025-26", [
+        { name: "Social protection", pounds: 33 },
+        { name: "Health", pounds: 21 },
+        { name: "General public services", pounds: 13 },
+      ]),
+    ).toBe("Of each £100 of UK spending on services in 2025-26, £33 on social protection, £21 on health and £13 on general public services.");
+    const card = spendingCard("2025-26", 1227.6, 1360.1, "2026-07-16", [
+      { name: "Social protection", pounds: 33 },
+      { name: "Health", pounds: 21 },
+      { name: "General public services", pounds: 13 },
+    ]);
+    expect(card?.sentence.length).toBeLessThanOrEqual(220);
+  });
+
+  it("omits databank debt when the databank vintage does not match the EFO", () => {
+    const matched = headlinesFromSnapshots({
+      central: {
+        currentLabel: "October 2026",
+        gdp: [{ period: "2026", value: 1.2 }],
+        cpi: [{ period: "2026", value: 3.1 }],
+        borrowing: [{ period: "2026-27", value: 133.2 }],
+        bankRate: [{ period: "2026Q4", current: 3.9 }],
+      },
+      efo: { eventDate: "2026-10-28", currentLabel: "October 2026", gdp: null, cpi: null, psnb: null },
+      databank: {
+        round: "Forecast: October 2026 Economic and fiscal outlook",
+        series: [{ name: "Public sector net debt", points: [{ year: "2026-27", outturn: null, forecast: 3082.3 }] }],
+      },
+    });
+    expect(matched?.debt).toEqual({ period: "2026-27", value: 3082.3 });
+    const mismatched = headlinesFromSnapshots({
+      central: {
+        currentLabel: "October 2026",
+        gdp: [{ period: "2026", value: 1.2 }],
+        cpi: [{ period: "2026", value: 3.1 }],
+        borrowing: [{ period: "2026-27", value: 133.2 }],
+        bankRate: [{ period: "2026Q4", current: 3.9 }],
+      },
+      efo: { eventDate: "2026-10-28", currentLabel: "October 2026", gdp: null, cpi: null, psnb: null },
+      databank: {
+        round: "Forecast: March 2026 Economic and fiscal outlook",
+        series: [{ name: "Public sector net debt", points: [{ year: "2026-27", outturn: null, forecast: 2900 }] }],
+      },
+    });
+    expect(mismatched?.debt).toBeNull();
+  });
+
+  it("states the latest OBR headline forecasts in one sentence", () => {
+    expect(
+      forecastHeadlinesSentence({
+        label: "October 2026",
+        gdp: { period: "2026", value: 1.243 },
+        cpi: { period: "2026", value: 3.113 },
+        bankRate: { period: "2026Q4", value: 3.865 },
+        borrowing: { period: "2026-27", value: 133.196 },
+        debt: { period: "2026-27", value: 3082.347 },
+      }),
+    ).toBe(
+      "The OBR's October 2026 forecast is for real GDP growth of 1.2% in 2026, CPI inflation of 3.1% in 2026, Bank Rate of 3.9% in the fourth quarter of 2026, borrowing of £133.2bn in 2026-27 and public sector net debt of £3,082.3bn in 2026-27.",
+    );
+    const card = forecastsCard(
+      {
+        label: "October 2026",
+        gdp: { period: "2026", value: 1.243 },
+        cpi: { period: "2026", value: 3.113 },
+        bankRate: { period: "2026Q4", value: 3.865 },
+        borrowing: { period: "2026-27", value: 133.196 },
+        debt: { period: "2026-27", value: 3082.347 },
+      },
+      "2026-10-28",
+    );
+    expect(card?.description).toBe("OBR October 2026 forecast: GDP 1.2%, CPI 3.1%, Bank Rate 3.9%, borrowing £133.2bn, debt £3,082.3bn.");
+    expect(card?.sentence).toBe(card?.description);
+    expect(card!.description.length).toBeLessThanOrEqual(DESCRIPTION_MAX);
+    expect(card!.sentence.length).toBeLessThanOrEqual(220);
   });
 
   it("uses the year-ahead borrowing forecast and the explained sentence", () => {

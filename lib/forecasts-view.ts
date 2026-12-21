@@ -25,6 +25,16 @@ export function forecastFor(series: DatabankSeries | undefined, fy: string): num
   return point?.forecast ?? null;
 }
 
+/** First databank year that is still a forecast, with the £bn figure. */
+export function firstForecast(series: DatabankSeries | undefined): { year: string; value: number } | null {
+  const point = series?.points.find((item) => item.forecast != null && item.outturn == null);
+  return point?.forecast != null ? { year: point.year, value: point.forecast } : null;
+}
+
+export function seriesNamed(series: DatabankSeries[] | undefined, pattern: RegExp): DatabankSeries | undefined {
+  return series?.find((item) => pattern.test(item.name));
+}
+
 export function outturnFor(series: DatabankSeries | undefined, fy: string): number | null {
   return series?.points.find((item) => item.year === fy)?.outturn ?? null;
 }
