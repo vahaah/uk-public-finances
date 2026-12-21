@@ -63,6 +63,7 @@ export default async function TaxpayersPage() {
           { href: "#shares", label: "Who pays" },
           { href: "#by-rate", label: "By tax rate" },
           { href: "#questions", label: "Questions" },
+          { href: "#percentiles", label: "Your percentile" },
           { href: "#where-it-goes", label: "Your own tax" },
           ...(distributional ? [{ href: "#households-by-income", label: "Households" }] : []),
         ]}
@@ -79,6 +80,14 @@ export default async function TaxpayersPage() {
                 : ""}
             </p>
             <Reviewed updated={snapshot.releaseDate} reviewed={snapshot.retrievedAt} />
+            <p id="percentiles" className="mt-3 scroll-mt-28 border border-neutral-200 p-4 dark:border-neutral-800">
+              <Link className="font-medium underline decoration-neutral-500 underline-offset-4" href="/taxpayers/percentiles">
+                Where do you sit among UK income taxpayers?
+              </Link>
+              <span className="mt-1 block">
+                Enter a pre-tax income to see the HMRC percentile, the median, and the income at which the top 10%, 5% and 1% begin.
+              </span>
+            </p>
             <p className="mt-2">
               Cash income tax received is on{" "}
               <Link className="underline decoration-neutral-500 underline-offset-4" href="/receipts">
@@ -167,7 +176,12 @@ export default async function TaxpayersPage() {
           </div>
         </section>
       ) : null}
-      <RelatedPages links={[{ href: "/receipts", label: "UK tax receipts" }]} />
+      <RelatedPages
+        links={[
+          { href: "/taxpayers/percentiles", label: "Where you sit among UK income taxpayers" },
+          { href: "/receipts", label: "UK tax receipts" },
+        ]}
+      />
     </>
   );
 }

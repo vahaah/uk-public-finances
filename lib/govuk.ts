@@ -9,6 +9,8 @@ export const GOVUK_PATHS = {
   pesaPrefix: "/government/statistics/public-expenditure-statistical-analyses-",
   incomeTaxCollection: "/government/collections/income-tax-statistics-and-distributions",
   incomeTaxPrefix: "/government/statistics/income-tax-liabilities-statistics-",
+  percentilePoints: "/government/statistics/percentile-points-from-1-to-99-for-total-income-before-and-after-tax",
+  percentileShares: "/government/statistics/shares-of-total-income-before-and-after-tax-and-income-tax-for-percentile-groups",
   deflatorsCollection: "/government/collections/gdp-deflators-at-market-prices-and-money-gdp",
   independentCollection: "/government/collections/data-forecasts",
   independentPrefix: "/government/statistics/forecasts-for-the-uk-economy-",
@@ -102,6 +104,20 @@ export function pickIncomeTaxPublication(
     throw new Error("Income tax collection has no Income Tax liabilities statistics publication");
   }
   return { ...latest, base_path: latest.base_path };
+}
+
+export function pickPercentilePointsWorkbook(content: GovukContent): GovukAttachment {
+  assertBasePath(content, GOVUK_PATHS.percentilePoints);
+  const match = spreadsheetAttachments(content).find((sheet) => /table[_\s-]*3\.1a/i.test(`${sheet.filename ?? ""} ${sheet.title ?? ""}`));
+  if (!match?.url) throw new Error("Percentile points content has no Table 3.1a spreadsheet");
+  return match;
+}
+
+export function pickPercentileSharesWorkbook(content: GovukContent): GovukAttachment {
+  assertBasePath(content, GOVUK_PATHS.percentileShares);
+  const match = spreadsheetAttachments(content).find((sheet) => /table[_\s-]*2\.4/i.test(`${sheet.filename ?? ""} ${sheet.title ?? ""}`));
+  if (!match?.url) throw new Error("Percentile shares content has no Table 2.4 spreadsheet");
+  return match;
 }
 
 export function pickIncomeTaxWorkbook(content: GovukContent): GovukAttachment {

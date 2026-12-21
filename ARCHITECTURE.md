@@ -29,6 +29,7 @@ Next.js 16.4 App Router, React 19, TypeScript, Tailwind CSS v4, Geist, Recharts 
 | `pesa` | HM Treasury PESA, discovered via GOV.UK | Chapter 4 sheet `4_2`, chapter 6 sheet `6_1` |
 | `boe-yields` | Bank of England IADB CSV | `IUDBEDR` Bank Rate, `IUDMNPY` 10-year nominal par yield |
 | `hmrc-income-tax` | HMRC income tax liabilities, discovered via GOV.UK | Tables 2.1 and 2.4 |
+| `hmrc-income-percentiles` | HMRC Tables 3.1a and 2.4, discovered via GOV.UK | Percentile points 1 to 99, and percentile-group breakpoints and tax shares |
 | `dmo-gilts` | UK DMO `GetSalesData` | Portfolio total, conventional, index-linked, average maturity |
 | `obr-databank` | OBR, or `manual/obr-public-finances.xlsx` in Blob | Sheets with an Outturn column and a Forecast column |
 
@@ -46,7 +47,7 @@ The September 2026 ONS bulletin says borrowing was £24.5 billion and the financ
 
 ## Routes
 
-`/`, `/receipts`, `/spending`, `/borrowing`, `/debt`, `/taxpayers`, `/forecasts`, `/methodology`, `/data-sources`, `/data-health`, `/glossary`, `/faq`, `/api`. `/data-health`, `/api` and the 404 are `noindex`. Machine readable: `/api/health`, `/api/snapshots`, `/api/snapshots/{id}`, `/llms.txt`, `/llms-full.txt`, `/sitemap.xml`, `/robots.txt`. FAQ page emits FAQPage JSON-LD. Data pages emit Dataset JSON-LD. Derived figures are CC BY 4.0.
+`/`, `/receipts`, `/spending`, `/borrowing`, `/debt`, `/taxpayers`, `/taxpayers/percentiles`, `/forecasts`, `/methodology`, `/data-sources`, `/data-health`, `/glossary`, `/faq`, `/api`. `/data-health`, `/api` and the 404 are `noindex`. Machine readable: `/api/health`, `/api/snapshots`, `/api/snapshots/{id}`, `/llms.txt`, `/llms-full.txt`, `/sitemap.xml`, `/robots.txt`. FAQ page emits FAQPage JSON-LD. Data pages emit Dataset JSON-LD. Derived figures are CC BY 4.0.
 
 ## Cron
 

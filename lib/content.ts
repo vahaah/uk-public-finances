@@ -131,6 +131,7 @@ export const FAQ: FaqItem[] = [
       "Budget does not calculate the tax you pay. It shows how much HMRC collects, how many people pay income tax, and the share paid by the top 1% and top 10%. The GOV.UK calculator estimates income tax and National Insurance from a salary. HMRC's Annual Tax Summary shows what it has recorded for you.",
     links: [
       { href: "/taxpayers", label: "Income taxpayers" },
+      { href: "/taxpayers/percentiles", label: "Income percentiles" },
       { href: "https://www.gov.uk/estimate-income-tax", label: "GOV.UK income tax calculator" },
       { href: "https://www.gov.uk/guidance/annual-tax-summary", label: "HMRC Annual Tax Summary" },
     ],
@@ -143,6 +144,7 @@ export const FAQ: FaqItem[] = [
       { href: "/budgets", label: "Budgets" },
       { href: "/spending", label: "Spending" },
       { href: "/taxpayers", label: "Income taxpayers" },
+      { href: "/taxpayers/percentiles", label: "Income percentiles" },
     ],
   },
   {
@@ -153,6 +155,7 @@ export const FAQ: FaqItem[] = [
       { href: "/budgets", label: "Budgets" },
       { href: "/spending", label: "Spending" },
       { href: "/taxpayers", label: "Income taxpayers" },
+      { href: "/taxpayers/percentiles", label: "Income percentiles" },
     ],
   },
   {

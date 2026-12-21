@@ -69,22 +69,55 @@ export function currentReleases(snapshotDir: string): { releases: ReleaseRecord[
 }
 
 function identityFor(snapshot: { sourceId: SourceId; releaseDate: string | null; contentHash: string; data: unknown }): string {
-  if (snapshot.sourceId !== "pesa") return releaseIdFor(snapshot.sourceId, snapshot.releaseDate, snapshot.contentHash);
-  const data = snapshot.data as {
-    deflators?: { releaseDate?: string | null };
-    independent?: { releaseDate?: string | null };
-    perPupil?: { releaseDate?: string | null };
-  };
-  return compositeReleaseId(
-    "pesa",
-    snapshot.releaseDate,
-    [
-      { name: "deflators", releaseDate: data.deflators?.releaseDate ?? null },
-      { name: "forecasts", releaseDate: data.independent?.releaseDate ?? null },
-      { name: "dfe", releaseDate: data.perPupil?.releaseDate ?? null },
-    ],
-    snapshot.contentHash,
-  );
+  switch (snapshot.sourceId) {
+    case "pesa": {
+      const data = snapshot.data as {
+        deflators?: { releaseDate?: string | null };
+        independent?: { releaseDate?: string | null };
+        perPupil?: { releaseDate?: string | null };
+      };
+      return compositeReleaseId(
+        "pesa",
+        snapshot.releaseDate,
+        [
+          { name: "deflators", releaseDate: data.deflators?.releaseDate ?? null },
+          { name: "forecasts", releaseDate: data.independent?.releaseDate ?? null },
+          { name: "dfe", releaseDate: data.perPupil?.releaseDate ?? null },
+        ],
+        snapshot.contentHash,
+      );
+    }
+    case "hmrc-income-percentiles": {
+      const data = snapshot.data as {
+        points?: { releaseDate?: string | null };
+        shares?: { releaseDate?: string | null };
+      };
+      return compositeReleaseId(
+        "hmrc-income-percentiles",
+        snapshot.releaseDate,
+        [
+          { name: "points", releaseDate: data.points?.releaseDate ?? null },
+          { name: "shares", releaseDate: data.shares?.releaseDate ?? null },
+        ],
+        snapshot.contentHash,
+      );
+    }
+    case "ons-psf":
+    case "ons-prices":
+    case "hmrc-receipts":
+    case "dmo-gilts":
+    case "boe-yields":
+    case "hmrc-income-tax":
+    case "obr-databank":
+    case "budgets-events":
+    case "budgets-obr":
+    case "ofgem-cap":
+      return releaseIdFor(snapshot.sourceId, snapshot.releaseDate, snapshot.contentHash);
+    default: {
+      const neverSource: never = snapshot.sourceId;
+      return neverSource;
+    }
+  }
 }
 
 export function readManifest(file: string): ReleaseRecord[] {
