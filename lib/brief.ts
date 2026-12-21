@@ -106,14 +106,14 @@ export async function renderLlms(full: boolean): Promise<string> {
     `- [Tax and receipts](${SITE_URL}/receipts): HMRC receipts by tax.`,
     `- [Income tax](${SITE_URL}/taxes/income-tax), [National Insurance](${SITE_URL}/taxes/national-insurance), [VAT](${SITE_URL}/taxes/vat), [corporation tax](${SITE_URL}/taxes/corporation-tax), [fuel duty](${SITE_URL}/taxes/fuel-duty), [inheritance tax](${SITE_URL}/taxes/inheritance-tax): one HMRC cash series each.`,
     `- [2025-26](${SITE_URL}/review/2025-26): HMRC receipts, PESA spending on services and ONS borrowing for that financial year.`,
-    `- [Spending](${SITE_URL}/spending): PESA spending by function and departmental expenditure limits.`,
+    `- [Spending](${SITE_URL}/spending): UK government spending breakdown by function, including each £100 of spending on services. Tax is not earmarked.`,
     `- [Borrowing](${SITE_URL}/borrowing): monthly public sector net borrowing and the financial year to date.`,
     `- [Debt and gilts](${SITE_URL}/debt): public sector net debt, the debt ratio, central government net interest, Bank Rate, gilt yields and the DMO portfolio.`,
     `- [Debt interest](${SITE_URL}/debt/interest): central government net interest in the latest month, per day, and as a share of receipts.`,
     `- [Public sector finances](${SITE_URL}/public-sector-finances): the latest ONS release in one paragraph.`,
     `- [Income taxpayers](${SITE_URL}/taxpayers): payers by band and the top 1% and top 10% shares.`,
     `- [Income taxpayer percentiles](${SITE_URL}/taxpayers/percentiles): look up an income against HMRC percentile points, the median, and the top 10%, 5% and 1%.`,
-    `- [Forecasts](${SITE_URL}/forecasts): ${forecastLine}`,
+    `- [Forecasts](${SITE_URL}/forecasts): latest OBR budget forecast for GDP, inflation, Bank Rate, borrowing and debt. ${forecastLine}`,
     `- [OBR economy forecast](${SITE_URL}/forecasts/economy): GDP growth, CPI inflation, unemployment and Bank Rate from the latest Economic and fiscal outlook.`,
     ...(story
       ? [
