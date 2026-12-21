@@ -2,25 +2,33 @@ import { TopicStory } from "@/components/topic-story";
 import { StoryStepper } from "@/components/story-stepper";
 import Link from "next/link";
 
+import { CiteShare } from "@/components/cite-share";
 import { Disclosure } from "@/components/disclosure";
+import { PageFaq } from "@/components/page-faq";
 import { ForecastTrackChart, SmallSeriesChart } from "@/components/lazy-charts";
+import { JumpTo } from "@/components/jump-to";
 import { RelatedPages } from "@/components/related-pages";
 import { WhenVisible } from "@/components/when-visible";
-import { Breadcrumb, ChartFrame, DataTable, EmptySource, JsonLd, PageIntro, Reviewed, SourceNote, breadcrumbJsonLd, datasetJsonLd } from "@/components/blocks";
-import { budgetForecastSentence } from "@/lib/headlines";
+import { Breadcrumb, ChartFrame, DataTable, EmptySource, JsonLd, PageIntro, Reviewed, SourceNote, Stat, breadcrumbJsonLd, datasetJsonLd, faqPageJsonLd } from "@/components/blocks";
+import { budgetForecastSentence, forecastHeadlinesSentence } from "@/lib/headlines";
 import { formatBillions, formatMonth, formatMonthYear, formatPercent, roundBn } from "@/lib/format";
 import { cumulativeYear, forecastFor, outturnFor, recentWindow, shareOf, vintageLabel } from "@/lib/forecasts-view";
 import { pageMeta } from "@/lib/meta";
 import { PAGE_COPY } from "@/lib/page-copy";
+import { headlinesFromSnapshots, shareCard } from "@/lib/share-card";
 import { laterStamp } from "@/lib/sitemap-entries";
 import { readSnapshot, takeSnapshot } from "@/lib/store";
-import { SOURCES } from "@/lib/site";
+import { SITE_URL, SOURCES } from "@/lib/site";
 
-export const metadata = pageMeta({
-  title: PAGE_COPY.forecasts.title,
-  description: PAGE_COPY.forecasts.description,
-  path: "/forecasts",
-});
+export async function generateMetadata() {
+  const card = await shareCard("/forecasts");
+  return pageMeta({
+    title: PAGE_COPY.forecasts.title,
+    description: card?.description ?? PAGE_COPY.forecasts.description,
+    path: "/forecasts",
+    og: card ? { kicker: card.kicker, title: card.sentence, alt: card.sentence, version: card.version } : undefined,
+  });
+}
 
 function previousFy(fy: string): string {
   const start = Number(fy.slice(0, 4)) - 1;
@@ -55,47 +63,64 @@ export default async function ForecastsPage() {
   const share = shareOf(ytd, forecast);
   const lastShare = shareOf(lastYtd, lastFull);
   const asOf = vintage ? `OBR data as of ${vintage.replace(/ Economic and fiscal outlook$/i, "")}.` : obr ? `OBR data as of ${formatMonthYear(obr.releaseDate)}.` : null;
+  const headlines = headlinesFromSnapshots({
+    central,
+    efo: efo?.data.efo?.data ?? null,
+    databank: obr?.data ?? null,
+  });
+  const headlineSentence = headlines ? forecastHeadlinesSentence(headlines) : null;
+  const faqs = forecastFaq(headlineSentence, headlines, fy, ytd, forecast ?? headlines?.borrowing?.value ?? null);
   return (
     <>
-      <JsonLd data={breadcrumbJsonLd("OBR forecasts against outturn", "/forecasts")} />
+      <JsonLd data={breadcrumbJsonLd("OBR budget forecast", "/forecasts")} />
+      {faqs.length > 0 ? <JsonLd data={faqPageJsonLd("/forecasts", faqs)} /> : null}
       <JsonLd
         data={datasetJsonLd({
           path: "/forecasts",
-          name: "ONS borrowing outturn and OBR forecast",
-          description: "Public sector net borrowing recorded so far this financial year, from the ONS, against the OBR forecast for the full year.",
-          keywords: ["OBR forecast", "UK deficit", "public sector net borrowing"],
+          name: "OBR budget forecast and ONS borrowing outturn",
+          description: headlineSentence ?? "Public sector net borrowing recorded so far this financial year, from the ONS, against the OBR forecast for the full year.",
+          keywords: ["OBR budget forecast", "OBR forecast", "OBR inflation forecast", "OBR interest rate forecast", "UK debt forecast"],
           temporalCoverage: fyData ? `${fyData.year.slice(0, 4)}-04/${fyData.through}` : "2026-04/2026-09",
-          variableMeasured: ["Public sector net borrowing outturn", "OBR borrowing forecast"],
-          dateModified: laterStamp(obr?.releaseDate, ons?.releaseDate),
+          variableMeasured: ["Real GDP growth", "CPI inflation", "Bank Rate", "Public sector net borrowing", "Public sector net debt"],
+          dateModified: laterStamp(efo?.releaseDate, obr?.releaseDate, ons?.releaseDate),
           sources: [
             { id: "ons-psf", name: onsMeta.title, url: ons?.sourceUrl ?? onsMeta.page, publisher: onsMeta.publisher, licenceUrl: onsMeta.licenceUrl, releaseDate: ons?.releaseDate ?? null },
             { id: "obr-databank", name: meta.title, url: obr?.sourceUrl ?? meta.page, publisher: meta.publisher, licenceUrl: meta.licenceUrl, releaseDate: obr?.releaseDate ?? null },
+            { id: "budgets-obr", name: SOURCES["budgets-obr"].title, url: efo?.sourceUrl ?? SOURCES["budgets-obr"].page, publisher: SOURCES["budgets-obr"].publisher, licenceUrl: SOURCES["budgets-obr"].licenceUrl, releaseDate: efo?.releaseDate ?? null },
           ],
         })}
       />
       <Breadcrumb current="Forecasts" />
+      <JumpTo
+        links={[
+          ...(headlines ? [{ href: "#headlines", label: "Headlines" }] : []),
+          { href: "#borrowing-against-forecast", label: "Borrowing" },
+          { href: "#history", label: "History" },
+          ...(faqs.length > 0 ? [{ href: "#questions", label: "Questions" }] : []),
+        ]}
+      />
       <PageIntro
         kicker="Office for Budget Responsibility"
-        title="What does the OBR forecast for UK borrowing?"
+        title="What is the latest OBR budget forecast?"
         lede={
           <>
             <p>
-              {fy && ytd != null
-                ? `UK government borrowing in ${fy} so far is ${formatBillions(ytd)}${forecast != null ? `, against an OBR forecast of ${formatBillions(forecast)} for the full year` : ""}.`
-                : "The ONS records how much the UK government has borrowed so far this financial year. The OBR forecasts borrowing for the whole year."}
+              {headlineSentence ??
+                (fy && ytd != null
+                  ? `UK government borrowing in ${fy} so far is ${formatBillions(ytd)}${forecast != null ? `, against an OBR forecast of ${formatBillions(forecast)} for the full year` : ""}.`
+                  : "The OBR publishes an Economic and fiscal outlook with each Budget. It covers GDP, inflation, Bank Rate, borrowing and debt.")}
             </p>
             <p className="mt-2">
-              Borrowing is not spread evenly across the months, so the fairest comparison is with the same point last year. For{" "}
-              <Link className="underline decoration-neutral-500 underline-offset-4" href="/budgets">
-                how past forecasts turned out
-              </Link>
-              , see each Budget. Monthly figures are on{" "}
-              <a className="underline decoration-neutral-500 underline-offset-4" href="/borrowing">
-                UK government borrowing
-              </a>
-              . GDP, inflation and Bank Rate are on the{" "}
+              {fy && ytd != null
+                ? `UK government borrowing in ${fy} so far is ${formatBillions(ytd)}${forecast != null ? `, against an OBR forecast of ${formatBillions(forecast)} for the full year` : ""}. `
+                : ""}
+              Borrowing is not spread evenly across the months, so the fairest comparison is with the same point last year. The quarterly economy path is on the{" "}
               <Link className="underline decoration-neutral-500 underline-offset-4" href="/forecasts/economy">
                 OBR economy forecast
+              </Link>
+              . The databank from 1946 is on{" "}
+              <Link className="underline decoration-neutral-500 underline-offset-4" href="/forecasts/history">
+                forecast history
               </Link>
               .
             </p>
@@ -103,6 +128,64 @@ export default async function ForecastsPage() {
           </>
         }
       />
+      {headlineSentence ? (
+        <CiteShare
+          sentence={headlineSentence}
+          citation={`${headlineSentence} Source: Office for Budget Responsibility, ${headlines?.label ?? "latest"} Economic and fiscal outlook. Via budget.vahaah.com/forecasts.`}
+          url={`${SITE_URL}/forecasts`}
+        />
+      ) : null}
+      {headlines ? (
+        <section id="headlines" className="mb-8 mt-6 scroll-mt-28" aria-labelledby="headlines-title">
+          <h2 id="headlines-title" className="text-xl font-semibold tracking-tight">
+            Latest OBR headline forecasts
+          </h2>
+          <p className="mt-1 max-w-[68ch] text-sm text-neutral-800 dark:text-neutral-200">
+            Figures from the {headlines.label} Economic and fiscal outlook. GDP growth and CPI inflation are calendar years. Borrowing and debt are financial years.
+          </p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {headlines.gdp ? (
+              <Stat href="/forecasts/economy" label={`GDP growth, ${headlines.gdp.period}`} value={formatPercent(headlines.gdp.value)} detail="Real GDP growth, calendar year. OBR Table 2.3." />
+            ) : null}
+            {headlines.cpi ? (
+              <Stat href="/forecasts/economy#economy-cpi" label={`CPI inflation, ${headlines.cpi.period}`} value={formatPercent(headlines.cpi.value)} detail="CPI inflation, calendar year. OBR Table 2.3." />
+            ) : null}
+            {headlines.bankRate ? (
+              <Stat
+                href="/forecasts/economy#economy-bank-rate"
+                label={`Bank Rate, Q${headlines.bankRate.period.slice(-1)} ${headlines.bankRate.period.slice(0, 4)}`}
+                value={formatPercent(headlines.bankRate.value)}
+                detail="OBR interest rate forecast for the fourth quarter. Not the Bank of England outturn."
+              />
+            ) : null}
+            {headlines.borrowing ? (
+              <Stat
+                href="#borrowing-against-forecast"
+                label={`Borrowing, ${headlines.borrowing.period}`}
+                value={formatBillions(headlines.borrowing.value)}
+                detail="Public sector net borrowing for the financial year."
+              />
+            ) : null}
+            {headlines.debt ? (
+              <Stat
+                href="/forecasts/history"
+                label={`Net debt, ${headlines.debt.period}`}
+                value={formatBillions(headlines.debt.value)}
+                detail="Public sector net debt from the OBR public finances databank."
+              />
+            ) : null}
+          </div>
+          <p className="mt-4 text-sm">
+            <Link className="underline decoration-neutral-400 underline-offset-4" href="/forecasts/economy">
+              GDP, inflation and Bank Rate path
+            </Link>
+            {" · "}
+            <Link className="underline decoration-neutral-400 underline-offset-4" href="/forecasts/history">
+              Borrowing and debt history
+            </Link>
+          </p>
+        </section>
+      ) : null}
       {budgetForecast || inflation || bankRate ? (
         <section className="mb-8 max-w-[68ch] space-y-6 text-sm leading-6">
           {budgetForecast ? (
@@ -196,7 +279,7 @@ export default async function ForecastsPage() {
         <EmptySource name="ONS borrowing" />
       )}
       {obr && series.length > 0 ? (
-        <div className="mt-3">
+        <div id="history" className="mt-3 scroll-mt-28">
           <ChartFrame
             id="outturn-and-forecast"
             path="/forecasts"
@@ -231,7 +314,7 @@ export default async function ForecastsPage() {
           </ChartFrame>
         </div>
       ) : (
-        <div className="mt-3">
+        <div id="history" className="mt-3 scroll-mt-28">
           <EmptySource name="The OBR forecast" pending detail="Until it is, this page shows ONS figures only." />
         </div>
       )}
@@ -240,6 +323,12 @@ export default async function ForecastsPage() {
           Earlier Budgets and how their forecasts turned out
         </Link>
       </p>
+      {faqs.length > 0 ? (
+        <section id="questions" className="mt-8 scroll-mt-28">
+          <h2 className="mb-2 text-sm font-medium">Questions</h2>
+          <PageFaq items={faqs} />
+        </section>
+      ) : null}
       <RelatedPages
         links={[
           { href: "/borrowing", label: "UK government borrowing" },
@@ -251,4 +340,56 @@ export default async function ForecastsPage() {
       <TopicStory path="/forecasts" figures={["gdp", "independent", "cpi", "rhdiRolling"]} title="The economy in the latest forecast" />
     </>
   );
+}
+
+function forecastFaq(
+  headlineSentence: string | null,
+  headlines: { label: string; gdp: { period: string; value: number } | null; cpi: { period: string; value: number } | null; bankRate: { period: string; value: number } | null; borrowing: { period: string; value: number } | null; debt: { period: string; value: number } | null } | null,
+  fy: string | null,
+  ytd: number | null,
+  forecast: number | null,
+) {
+  const items = [];
+  if (headlineSentence) {
+    items.push({
+      question: "What is the latest OBR budget forecast?",
+      answer: headlineSentence,
+      links: [
+        { href: "/forecasts/economy", label: "OBR economy forecast" },
+        { href: "/forecasts/history", label: "OBR databank history" },
+      ],
+    });
+  }
+  if (headlines?.bankRate) {
+    items.push({
+      question: "What does the OBR forecast for interest rates?",
+      answer: `The OBR's ${headlines.label} forecast puts Bank Rate at ${formatPercent(headlines.bankRate.value)} in the fourth quarter of ${headlines.bankRate.period.slice(0, 4)}. That is the OBR's assumption for Bank Rate, not the Bank of England's latest decision.`,
+      links: [{ href: "/forecasts/economy#economy-bank-rate", label: "Bank Rate path" }],
+    });
+  }
+  if (headlines?.cpi) {
+    items.push({
+      question: "What does the OBR forecast for inflation?",
+      answer: `The OBR's ${headlines.label} forecast is for CPI inflation of ${formatPercent(headlines.cpi.value)} in ${headlines.cpi.period}.`,
+      links: [{ href: "/forecasts/economy#economy-cpi", label: "Inflation path" }],
+    });
+  }
+  if (fy && ytd != null) {
+    items.push({
+      question: "What does the OBR forecast for UK borrowing?",
+      answer:
+        forecast != null
+          ? `The OBR forecasts public sector net borrowing of ${formatBillions(forecast)} in ${fy}. Borrowing so far this year is ${formatBillions(ytd)}.`
+          : `Borrowing so far in ${fy} is ${formatBillions(ytd)}. The OBR forecast for the full year is not loaded.`,
+      links: [{ href: "/borrowing", label: "Monthly borrowing" }],
+    });
+  }
+  if (headlines?.debt) {
+    items.push({
+      question: "What does the OBR forecast for UK debt?",
+      answer: `The OBR public finances databank forecasts public sector net debt of ${formatBillions(headlines.debt.value)} in ${headlines.debt.period}.`,
+      links: [{ href: "/forecasts/history", label: "Debt forecast history" }],
+    });
+  }
+  return items;
 }

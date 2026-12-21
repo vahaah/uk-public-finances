@@ -6,13 +6,15 @@ import Link from "next/link";
 import { SpendingFunctions } from "@/components/spending-functions";
 import { CiteShare } from "@/components/cite-share";
 import { DownloadLink } from "@/components/download-link";
+import { PageFaq } from "@/components/page-faq";
 import { DepartmentChart, HistoryChart, FunctionMixChart, SpendingPie } from "@/components/lazy-charts";
 import { JumpTo } from "@/components/jump-to";
 import { RelatedPages } from "@/components/related-pages";
 import { WhenVisible } from "@/components/when-visible";
-import { Breadcrumb, ChartFrame, DataTable, EmptySource, JsonLd, PageIntro, Reviewed, SourceNote, breadcrumbJsonLd, datasetJsonLd } from "@/components/blocks";
+import { Breadcrumb, ChartFrame, EmptySource, JsonLd, PageIntro, Reviewed, SourceNote, breadcrumbJsonLd, datasetJsonLd, faqPageJsonLd } from "@/components/blocks";
 import { fiscalMarkers } from "@/lib/budgets/markers";
 import { formatBillions, formatGbpFromMillions, formatPercent } from "@/lib/format";
+import { spendingBreakdownSentence } from "@/lib/headlines";
 import { functionMix, realFunctionGrowth } from "@/lib/mix";
 import { hundredPounds, spendingShares } from "@/lib/spending-shares";
 import { SITE_URL } from "@/lib/site";
@@ -45,13 +47,14 @@ export default async function SpendingPage() {
   const growth = bundle ? realFunctionGrowth(functionHistory, bundle.deflatorQuarters) : [];
   return (
     <>
-      <JsonLd data={breadcrumbJsonLd("What the UK government spends", "/spending")} />
+      <JsonLd data={breadcrumbJsonLd("UK government spending breakdown", "/spending")} />
+      <JsonLd data={faqPageJsonLd("/spending", spendingFaq(functions, snapshot.sourceUrl))} />
       <JsonLd
         data={datasetJsonLd({
           path: "/spending",
           name: "UK public spending by function and department (PESA)",
           description: `Public sector expenditure on services in ${functions.year} and central government departmental expenditure limits, from HM Treasury PESA 2026.`,
-          keywords: ["UK government spending", "NHS spending", "PESA"],
+          keywords: ["UK government spending breakdown", "UK public spending", "where UK tax goes", "PESA"],
           temporalCoverage: "2025-04/2026-03",
           variableMeasured: ["Expenditure on services by COFOG function", "DEL by department"],
           dateModified: snapshot.releaseDate,
@@ -61,24 +64,28 @@ export default async function SpendingPage() {
       <Breadcrumb current="Spending" />
       <JumpTo
         links={[
+          { href: "#breakdown", label: "Breakdown" },
           { href: "#mix", label: "Mix over time" },
           { href: "#functions", label: "By function" },
           { href: "#growth", label: "Real growth" },
           { href: "#departments", label: "Departments" },
           { href: "#per-person-real", label: "Per person" },
+          { href: "#questions", label: "Questions" },
           { href: "#where-it-goes", label: "Your own tax" },
         ]}
       />
       <PageIntro
         kicker="HM Treasury PESA"
-        title="What does the UK government spend money on?"
+        title="Where does UK government spending go?"
         lede={
           <>
             <p>
+              {spendingBreakdownSentence(functions.year, hundredPounds(spendingShares(functions.items, functions.totalServices))) ??
+                `HM Treasury's spending breakdown for ${functions.year} is not available.`}{" "}
               In {functions.year}, public sector spending on services was {functions.totalServices == null ? "not available" : formatBillions(functions.totalServices)}. Total managed expenditure, which also includes items not allocated to a function, was {functions.totalManagedExpenditure == null ? "not available" : formatBillions(functions.totalManagedExpenditure)}. Public sector debt interest is counted within general public services.
             </p>
             <p className="mt-2">
-              Outturn is money already spent. Plans are amounts set for later years and can change. Receipts are on{" "}
+              These figures are shares of spending, not a split of anyone&apos;s tax. Tax is not earmarked. Outturn is money already spent. Plans are amounts set for later years and can change. Receipts are on{" "}
               <Link className="underline decoration-neutral-500 underline-offset-4" href="/receipts">
                 where UK tax comes from
               </Link>
@@ -230,6 +237,10 @@ export default async function SpendingPage() {
           <PerPupilFigure pesa={snapshot} path="/spending" />
         </div>
       </section>
+      <section id="questions" className="mt-8 scroll-mt-28">
+        <h2 className="mb-2 text-sm font-medium">Questions</h2>
+        <PageFaq items={spendingFaq(functions, snapshot.sourceUrl)} />
+      </section>
       <RelatedPages
         links={[
           { href: "/receipts", label: "UK tax receipts" },
@@ -256,7 +267,7 @@ function SpendingSplit({
   const pounds = hundredPounds(shares);
   if (pounds.length === 0) return null;
   return (
-    <div className="mb-6 grid gap-4 lg:grid-cols-2">
+    <div id="breakdown" className="mb-6 grid scroll-mt-28 gap-4 lg:grid-cols-2">
       <ChartFrame
         id="spending-pie"
         path="/spending"
@@ -313,4 +324,46 @@ function spendingCite(
       : ` It has grown ${formatPercent(grown.change)} in real terms since ${grown.from}.`
     : "";
   return `${name} was the largest area of spending on services in ${functions.year}, at ${formatBillions(top.value)} (${share}).${change}`;
+}
+
+function spendingFaq(
+  functions: { year: string; totalServices: number | null; totalManagedExpenditure: number | null; items: { name: string; value: number }[] },
+  sourceUrl: string,
+) {
+  const pounds = hundredPounds(spendingShares(functions.items, functions.totalServices));
+  const breakdown = spendingBreakdownSentence(functions.year, pounds);
+  const totals =
+    functions.totalServices == null
+      ? `Spending on services in ${functions.year} is not available.`
+      : `Public sector spending on services was ${formatBillions(functions.totalServices)} in ${functions.year}${functions.totalManagedExpenditure == null ? "" : `, and total managed expenditure was ${formatBillions(functions.totalManagedExpenditure)}`}.`;
+  const top = pounds
+    .slice(0, 5)
+    .map((row) => `${row.name} £${row.pounds}`)
+    .join(", ");
+  return [
+    {
+      question: "What does the UK government spend money on?",
+      answer: `${totals} ${breakdown ?? ""}`.trim(),
+      links: [{ href: sourceUrl, label: "HM Treasury PESA" }],
+    },
+    {
+      question: "Where does UK tax go?",
+      answer: `UK taxes are not earmarked for a service. The official picture of where public money went is HM Treasury's spending on services. ${breakdown ?? totals} Income tax and National Insurance are only part of public sector receipts.`,
+      links: [
+        { href: "/receipts", label: "Where UK tax comes from" },
+        { href: "/faq#where-do-my-taxes-go", label: "Where do my taxes go?" },
+      ],
+    },
+    {
+      question: "What is the UK government spending breakdown?",
+      answer: top
+        ? `In ${functions.year}, each £100 of spending on services split as ${top}, with the rest across the other functions. The pounds add to £100.`
+        : `The ${functions.year} spending breakdown is not available.`,
+    },
+    {
+      question: "Is UK tax earmarked for the NHS or other services?",
+      answer:
+        "No. Tax is not earmarked. Budget does not split a salary across services. The spending shares on this page show where public spending on services went, from HM Treasury.",
+    },
+  ];
 }

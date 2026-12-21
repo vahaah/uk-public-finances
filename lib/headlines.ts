@@ -2,6 +2,15 @@ import type { CentralForecast } from "@/lib/budgets/economy-forecast";
 import { TITLE_SUFFIX, TITLE_TAG_MAX, clampDescription } from "@/lib/page-copy";
 import { formatBillions, formatDateLong, formatGbpFromMillions, formatMillions, formatMonthLong, formatPercent } from "@/lib/format";
 
+export type ForecastHeadlines = {
+  label: string;
+  gdp: { period: string; value: number } | null;
+  cpi: { period: string; value: number } | null;
+  bankRate: { period: string; value: number } | null;
+  borrowing: { period: string; value: number } | null;
+  debt: { period: string; value: number } | null;
+};
+
 /** Page title, description, and the one sentence used on the share card and as its alt text. */
 export type ShareCopy = {
   kicker: string;
@@ -110,10 +119,70 @@ export function spendingSentence(year: string, servicesBn: number | null, totalM
   return `In ${year}, public spending on services was ${services} and total managed expenditure was ${formatBillions(totalManagedBn)}.`;
 }
 
-export function spendingCard(year: string, servicesBn: number | null, totalManagedBn: number | null, version: string): ShareCopy | null {
-  const sentence = spendingSentence(year, servicesBn, totalManagedBn);
+export function spendingBreakdownSentence(year: string, pounds: { name: string; pounds: number }[]): string | null {
+  const top = pounds.filter((row) => row.pounds > 0).slice(0, 3);
+  if (top.length === 0) return null;
+  const parts = top.map((row) => `£${row.pounds} on ${row.name.toLowerCase()}`);
+  const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
+  return `Of each £100 of UK spending on services in ${year}, ${list}.`;
+}
+
+export function spendingCard(
+  year: string,
+  servicesBn: number | null,
+  totalManagedBn: number | null,
+  version: string,
+  pounds: { name: string; pounds: number }[] = [],
+): ShareCopy | null {
+  const totals = spendingSentence(year, servicesBn, totalManagedBn);
+  if (!totals) return null;
+  const breakdown = spendingBreakdownSentence(year, pounds);
+  const sentence = breakdown ? `${breakdown} ${totals}` : totals;
+  return {
+    kicker: "Spending",
+    title: fitTitle(`UK spending breakdown, ${year}`, "UK government spending breakdown"),
+    description: clampDescription(breakdown ? `${breakdown} Tax is not earmarked.` : totals),
+    sentence,
+    version,
+  };
+}
+
+function quarterLabel(period: string): string {
+  const match = /^(\d{4})Q([1-4])$/.exec(period);
+  if (!match?.[1] || !match[2]) return period;
+  const names = ["first", "second", "third", "fourth"] as const;
+  return `the ${names[Number(match[2]) - 1]} quarter of ${match[1]}`;
+}
+
+export function forecastHeadlinesSentence(headlines: ForecastHeadlines): string | null {
+  const bits: string[] = [];
+  if (headlines.gdp) bits.push(`real GDP growth of ${formatPercent(headlines.gdp.value)} in ${headlines.gdp.period}`);
+  if (headlines.cpi) bits.push(`CPI inflation of ${formatPercent(headlines.cpi.value)} in ${headlines.cpi.period}`);
+  if (headlines.bankRate) bits.push(`Bank Rate of ${formatPercent(headlines.bankRate.value)} in ${quarterLabel(headlines.bankRate.period)}`);
+  if (headlines.borrowing) bits.push(`borrowing of ${formatBillions(headlines.borrowing.value)} in ${headlines.borrowing.period}`);
+  if (headlines.debt) bits.push(`public sector net debt of ${formatBillions(headlines.debt.value)} in ${headlines.debt.period}`);
+  if (bits.length === 0) return null;
+  const list = bits.length === 1 ? bits[0] : `${bits.slice(0, -1).join(", ")} and ${bits.at(-1)}`;
+  return `The OBR's ${headlines.label} forecast is for ${list}.`;
+}
+
+export function forecastsCard(headlines: ForecastHeadlines, version: string): ShareCopy | null {
+  const sentence = forecastHeadlinesSentence(headlines);
   if (!sentence) return null;
-  return { kicker: "Spending", title: fitTitle(`UK public spending, ${year}`, "What the UK government spends on"), description: clampDescription(sentence), sentence, version };
+  const bits = [
+    headlines.gdp ? `GDP ${formatPercent(headlines.gdp.value)}` : null,
+    headlines.cpi ? `CPI ${formatPercent(headlines.cpi.value)}` : null,
+    headlines.bankRate ? `Bank Rate ${formatPercent(headlines.bankRate.value)}` : null,
+    headlines.borrowing ? `borrowing ${formatBillions(headlines.borrowing.value)}` : null,
+    headlines.debt ? `debt ${formatBillions(headlines.debt.value)}` : null,
+  ].filter((bit): bit is string => bit != null);
+  return {
+    kicker: "OBR forecast",
+    title: fitTitle(`OBR budget forecast, ${headlines.label}`, "OBR budget forecast"),
+    description: clampDescription(`OBR ${headlines.label} forecast: ${bits.join(", ")}.`),
+    sentence,
+    version,
+  };
 }
 
 /** Year-ahead borrowing forecast for one fiscal event. Null when the OBR figure is not loaded. */

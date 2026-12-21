@@ -16,9 +16,13 @@ import {
   receiptsCard,
   spendingCard,
   taxpayersCard,
+  forecastsCard,
+  type ForecastHeadlines,
   type ShareCopy,
 } from "@/lib/headlines";
 import { PAGE_COPY } from "@/lib/page-copy";
+import { firstForecast, seriesNamed } from "@/lib/forecasts-view";
+import { hundredPounds, spendingShares } from "@/lib/spending-shares";
 import { readSnapshot, takeSnapshot } from "@/lib/store";
 
 /**
@@ -33,6 +37,7 @@ export async function shareCard(path: string): Promise<ShareCopy | null> {
   if (path === "/receipts") return receiptsShare();
   if (path === "/spending") return spendingShare();
   if (path === "/taxpayers") return taxpayersShare();
+  if (path === "/forecasts") return forecastsShare();
   if (path === "/forecasts/economy") return economyShare();
   const taxPath = /^\/taxes\/([^/]+)$/.exec(path);
   if (taxPath?.[1]) return taxShare(taxPath[1]);
@@ -98,12 +103,79 @@ async function receiptsShare(): Promise<ShareCopy | null> {
 async function spendingShare(): Promise<ShareCopy | null> {
   const pesa = takeSnapshot("pesa", (await readSnapshot("pesa")).snapshot);
   if (!pesa) return null;
+  const pounds = hundredPounds(spendingShares(pesa.data.functions.items, pesa.data.functions.totalServices));
   return spendingCard(
     pesa.data.functions.year,
     pesa.data.functions.totalServices,
     pesa.data.functions.totalManagedExpenditure,
     cardVersion(pesa.releaseDate, pesa.retrievedAt),
+    pounds,
   );
+}
+
+export function headlinesFromSnapshots(input: {
+  central: {
+    currentLabel: string;
+    gdp: { period: string; value: number }[];
+    cpi: { period: string; value: number }[];
+    borrowing: { period: string; value: number }[];
+    bankRate: { period: string; current: number | null }[];
+  } | null;
+  efo: {
+    eventDate: string | null;
+    currentLabel: string | null;
+    gdp: { points: { period: string; current: number | null }[] } | null;
+    cpi: { points: { period: string; current: number | null }[] } | null;
+    psnb: { points: { period: string; current: number | null }[] } | null;
+  } | null;
+  databank: { series: { name: string; points: { year: string; outturn: number | null; forecast: number | null }[] }[] } | null;
+}): ForecastHeadlines | null {
+  const year = input.efo?.eventDate?.slice(0, 4) ?? input.central?.gdp[0]?.period ?? null;
+  const fy = year ? `${year}-${String(Number(year) + 1).slice(2)}` : null;
+  const gdp = asHeadline(input.central?.gdp[0] ?? firstCurrent(input.efo?.gdp?.points, year));
+  const cpiFromCentral = input.central && gdp ? input.central.cpi.find((point) => point.period === gdp.period) : undefined;
+  const cpi = asHeadline(cpiFromCentral ?? firstCurrent(input.efo?.cpi?.points, year));
+  const bankPoint = input.central && gdp ? input.central.bankRate.find((point) => point.period === `${gdp.period}Q4` && point.current != null) : undefined;
+  const bankRate = bankPoint?.current != null ? { period: bankPoint.period, value: bankPoint.current } : null;
+  const borrowing = asHeadline(input.central?.borrowing[0] ?? firstCurrent(input.efo?.psnb?.points, fy));
+  const debtSeries = seriesNamed(input.databank?.series, /^public sector net debt$/i);
+  const matchedDebt = fy ? debtSeries?.points.find((point) => point.year === fy) : undefined;
+  const fallbackDebt = firstForecast(debtSeries);
+  const debtYear = matchedDebt?.forecast != null ? matchedDebt.year : fallbackDebt?.year ?? null;
+  const debtValue = matchedDebt?.forecast ?? fallbackDebt?.value ?? null;
+  const debt = debtYear && debtValue != null ? { period: debtYear, value: debtValue } : null;
+  const label = input.central?.currentLabel ?? input.efo?.currentLabel;
+  if (!label) return null;
+  if (!gdp && !cpi && !bankRate && !borrowing && !debt) return null;
+  return { label, gdp, cpi, bankRate, borrowing, debt };
+}
+
+function asHeadline(point: { period: string; value?: number; current?: number | null } | null | undefined): { period: string; value: number } | null {
+  if (!point) return null;
+  const value = point.value ?? point.current;
+  return value == null ? null : { period: point.period, value };
+}
+
+function firstCurrent(
+  points: { period: string; current: number | null }[] | undefined,
+  from: string | null,
+): { period: string; current: number } | null {
+  if (!points || !from) return null;
+  const point = points.find((item) => item.period >= from && item.current != null);
+  return point?.current != null ? { period: point.period, current: point.current } : null;
+}
+
+async function forecastsShare(): Promise<ShareCopy | null> {
+  const [efoLoaded, obrLoaded] = await Promise.all([readSnapshot("budgets-obr"), readSnapshot("obr-databank")]);
+  const efo = takeSnapshot("budgets-obr", efoLoaded.snapshot);
+  const obr = takeSnapshot("obr-databank", obrLoaded.snapshot);
+  const headlines = headlinesFromSnapshots({
+    central: efo?.data.efo?.data?.central ?? null,
+    efo: efo?.data.efo?.data ?? null,
+    databank: obr?.data ?? null,
+  });
+  if (!headlines) return null;
+  return forecastsCard(headlines, cardVersion(efo?.releaseDate, obr?.releaseDate, efo?.retrievedAt));
 }
 
 async function taxpayersShare(): Promise<ShareCopy | null> {

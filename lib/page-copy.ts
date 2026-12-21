@@ -22,16 +22,18 @@ export const PAGE_COPY = {
     description: "UK tax receipts by tax: income tax, National Insurance, VAT, corporation tax and the rest. Cash collected by HMRC, by year and by month.",
   },
   spending: {
-    title: "What the UK government spends on",
-    description: "What the UK government spends money on, including health, welfare, education, defence and debt interest. From HM Treasury.",
+    title: "UK government spending breakdown",
+    description:
+      "UK government spending breakdown: each £100 of public spending on services, from HM Treasury. Tax is not earmarked.",
   },
   taxpayers: {
     title: "How many people pay UK income tax?",
     description: "How many people pay income tax in the UK, by rate, and the share paid by the top 1% and top 10%. HMRC's projection.",
   },
   forecasts: {
-    title: "OBR forecast for UK borrowing",
-    description: "The OBR forecast for UK government borrowing this year, set against how much the ONS has recorded so far.",
+    title: "OBR budget forecast",
+    description:
+      "Latest OBR budget forecast for UK GDP, inflation, Bank Rate, borrowing and debt, from the Economic and fiscal outlook.",
   },
   economy: {
     title: "OBR GDP, inflation and Bank Rate",
