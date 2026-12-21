@@ -8,6 +8,7 @@ export const SOURCE_IDS = [
   "dmo-gilts",
   "boe-yields",
   "hmrc-income-tax",
+  "hmrc-income-percentiles",
   "obr-databank",
   "budgets-events",
   "budgets-obr",
@@ -250,6 +251,58 @@ export const incomeTaxDataSchema = z.object({
     top1Percent: finite.min(0).max(100).nullable(),
     top10Percent: finite.min(0).max(100).nullable(),
     totalTaxBillion: finite.nonnegative().nullable(),
+  }),
+});
+
+const percentileGroupValues = z.object({
+  bottom1: finite.nullable(),
+  bottom5: finite.nullable(),
+  bottom10: finite.nullable(),
+  bottom25: finite.nullable(),
+  bottom50: finite.nullable(),
+  top50: finite.nullable(),
+  top25: finite.nullable(),
+  top10: finite.nullable(),
+  top5: finite.nullable(),
+  top1: finite.nullable(),
+});
+
+const percentileAttachment = {
+  contentUrl: z.string(),
+  attachmentUrl: z.string(),
+  attachmentFilename: z.string(),
+  releaseDate: z.string().nullable(),
+};
+
+export const incomePercentilesDataSchema = z.object({
+  points: z.object({
+    ...percentileAttachment,
+    latestYear: fiscalYear,
+    years: z
+      .array(
+        z.object({
+          year: fiscalYear,
+          yearLabel: z.string().min(1),
+          points: z.array(finite.nullable()).length(99),
+        }),
+      )
+      .min(1),
+  }),
+  shares: z.object({
+    ...percentileAttachment,
+    latestYear: fiscalYear,
+    years: z
+      .array(
+        z.object({
+          year: fiscalYear,
+          yearLabel: z.string().min(1),
+          projected: z.boolean(),
+          breakpoints: percentileGroupValues,
+          taxShares: percentileGroupValues,
+          totalTaxBillion: finite.nonnegative().nullable(),
+        }),
+      )
+      .min(1),
   }),
 });
 
@@ -530,6 +583,7 @@ export const snapshotSchemas = {
   "dmo-gilts": envelope(dmoDataSchema),
   "boe-yields": envelope(boeDataSchema),
   "hmrc-income-tax": envelope(incomeTaxDataSchema),
+  "hmrc-income-percentiles": envelope(incomePercentilesDataSchema),
   "obr-databank": envelope(obrDataSchema),
   "budgets-events": envelope(budgetsEventsDataSchema),
   "budgets-obr": envelope(budgetsObrDataSchema),

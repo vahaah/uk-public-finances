@@ -22,7 +22,8 @@ describe("site nav", () => {
     const tax = groups.find((group) => group.id === "tax");
     expect(tax?.links[0]?.label).toBe("Tax and receipts");
     expect(tax?.links[1]).toMatchObject({ label: "Income tax", dividerBefore: true });
-    expect(tax?.links.at(-1)).toMatchObject({ label: "Income taxpayers", dividerBefore: true });
+    expect(tax?.links.at(-2)).toMatchObject({ label: "Income taxpayers", dividerBefore: true });
+    expect(tax?.links.at(-1)).toMatchObject({ label: "Income percentiles" });
   });
 
   it("marks the longest matching page", () => {
@@ -37,5 +38,7 @@ describe("site nav", () => {
     expect(currentHref("/budgets/2026-10-budget", hrefs)).toBe("/budgets/2026-10-budget");
     expect(currentHref("/budgets/2010-06-emergency-budget", hrefs)).toBe("/budgets");
     expect(currentHref("/methodology", hrefs)).toBe("/methodology");
+    expect(currentHref("/taxpayers/percentiles", hrefs)).toBe("/taxpayers/percentiles");
+    expect(currentHref("/taxpayers", hrefs)).toBe("/taxpayers");
   });
 });

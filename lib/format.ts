@@ -33,6 +33,10 @@ export function formatCount(value: number): string {
   return value.toLocaleString("en-GB");
 }
 
+export function formatPounds(value: number): string {
+  return `£${value.toLocaleString("en-GB", { maximumFractionDigits: 0 })}`;
+}
+
 export function formatRelease(iso: string | null): string {
   if (!iso) return "Not available";
   const date = new Date(iso);

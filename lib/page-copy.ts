@@ -29,6 +29,10 @@ export const PAGE_COPY = {
     title: "How many people pay UK income tax?",
     description: "How many people pay income tax in the UK, by rate, and the share paid by the top 1% and top 10%. HMRC's projection.",
   },
+  percentiles: {
+    title: "Where do you sit among UK taxpayers?",
+    description: "Enter a pre-tax income to see the HMRC percentile among UK income taxpayers, the median, and the top 10%, 5% and 1%.",
+  },
   forecasts: {
     title: "OBR forecast for UK borrowing",
     description: "The OBR forecast for UK government borrowing this year, set against how much the ONS has recorded so far.",

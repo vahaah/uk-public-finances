@@ -1,6 +1,6 @@
 import type { CentralForecast } from "@/lib/budgets/economy-forecast";
 import { TITLE_SUFFIX, TITLE_TAG_MAX, clampDescription } from "@/lib/page-copy";
-import { formatBillions, formatDateLong, formatGbpFromMillions, formatMillions, formatMonthLong, formatPercent } from "@/lib/format";
+import { formatBillions, formatDateLong, formatGbpFromMillions, formatMillions, formatMonthLong, formatPercent, formatPounds } from "@/lib/format";
 
 /** Page title, description, and the one sentence used on the share card and as its alt text. */
 export type ShareCopy = {
@@ -157,6 +157,21 @@ export function taxpayersSentence(millions: number, year: string, top1: number |
   const people = millions.toLocaleString("en-GB", { maximumFractionDigits: 1 });
   const share = top1 == null ? "" : ` The top 1% pay ${formatPercent(top1)} of income tax.`;
   return `HMRC projects ${people} million income taxpayers in ${year}.${share}`;
+}
+
+export function percentilesCard(year: string, median: number | null, top1: number | null, projected: boolean, version: string): ShareCopy {
+  const basis = projected ? "HMRC projects" : "HMRC reports";
+  const sentence =
+    median == null
+      ? `${basis} the income breakpoints for UK income taxpayers in ${year}.`
+      : `${basis} the median income taxpayer at ${formatPounds(median)} in ${year}${top1 == null ? "" : `, and the top 1% starting at ${formatPounds(top1)}`}.`;
+  return {
+    kicker: "Income tax",
+    title: fitTitle("Where do you sit among UK taxpayers?", "UK income taxpayer percentiles"),
+    description: clampDescription(sentence),
+    sentence,
+    version,
+  };
 }
 
 export function taxpayersCard(millions: number, year: string, top1: number | null, version: string): ShareCopy {

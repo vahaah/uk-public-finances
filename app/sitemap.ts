@@ -8,11 +8,12 @@ import { readSnapshot, takeSnapshot } from "@/lib/store";
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [ons, hmrc, pesa, tax, boe, dmo, prices, obr, databank] = await Promise.all([
+  const [ons, hmrc, pesa, tax, percentiles, boe, dmo, prices, obr, databank] = await Promise.all([
     readSnapshot("ons-psf"),
     readSnapshot("hmrc-receipts"),
     readSnapshot("pesa"),
     readSnapshot("hmrc-income-tax"),
+    readSnapshot("hmrc-income-percentiles"),
     readSnapshot("boe-yields"),
     readSnapshot("dmo-gilts"),
     readSnapshot("ons-prices"),
@@ -30,6 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     hmrc: takeSnapshot("hmrc-receipts", hmrc.snapshot)?.releaseDate ?? null,
     pesa: takeSnapshot("pesa", pesa.snapshot)?.releaseDate ?? null,
     tax: takeSnapshot("hmrc-income-tax", tax.snapshot)?.releaseDate ?? null,
+    percentiles: takeSnapshot("hmrc-income-percentiles", percentiles.snapshot)?.releaseDate ?? null,
     boe: takeSnapshot("boe-yields", boe.snapshot)?.releaseDate ?? null,
     dmo: takeSnapshot("dmo-gilts", dmo.snapshot)?.releaseDate ?? null,
     prices: takeSnapshot("ons-prices", prices.snapshot)?.releaseDate ?? null,

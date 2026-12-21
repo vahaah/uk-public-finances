@@ -12,6 +12,7 @@ export type SitemapDates = {
   hmrc: string | null;
   pesa: string | null;
   tax: string | null;
+  percentiles: string | null;
   boe: string | null;
   dmo: string | null;
   obr: string | null;
@@ -65,6 +66,7 @@ export function buildSitemapEntries(input: SitemapDates): SitemapEntry[] {
   const hmrc = parseStamp(input.hmrc, input.staticDate);
   const pesa = parseStamp(input.pesa, input.staticDate);
   const tax = parseStamp(input.tax, input.staticDate);
+  const percentiles = parseStamp(input.percentiles, input.staticDate);
   const boe = parseStamp(input.boe, input.staticDate);
   const dmo = parseStamp(input.dmo, input.staticDate);
   const obr = parseStamp(input.obr, input.staticDate);
@@ -83,6 +85,7 @@ export function buildSitemapEntries(input: SitemapDates): SitemapEntry[] {
     { path: "/debt/interest", lastModified: ons },
     { path: "/public-sector-finances", lastModified: ons },
     { path: "/taxpayers", lastModified: latest(tax, obr) },
+    { path: "/taxpayers/percentiles", lastModified: percentiles },
     { path: "/forecasts", lastModified: latest(ons, databank, obr) },
     { path: "/forecasts/economy", lastModified: obr },
     { path: "/forecasts/history", lastModified: databank },

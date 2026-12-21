@@ -100,6 +100,7 @@ describe("sitemap dates", () => {
     hmrc: "2026-10-21T00:00:00.000Z",
     pesa: "2026-07-01T00:00:00.000Z",
     tax: "2026-06-01T00:00:00.000Z",
+    percentiles: "2026-07-15T09:30:13+01:00",
     boe: "2026-11-24T00:00:00.000Z",
     dmo: "2026-11-01T00:00:00.000Z",
     obr: "2026-10-28T00:00:00.000Z",
@@ -140,7 +141,11 @@ describe("sitemap dates", () => {
   });
 
   it("lists the indexable sections and leaves out noindex paths", () => {
-    for (const path of ["/", "/receipts", "/taxes/april-2027", "/spending", "/borrowing", "/debt", "/debt/interest", "/public-sector-finances", "/taxpayers", "/forecasts", "/forecasts/economy", "/forecasts/history", "/budgets", "/budgets/rules", "/calendar", "/faq", "/glossary", "/methodology", "/data-sources", "/old-money", "/records"]) {
+<<<<<<< HEAD
+    for (const path of ["/", "/receipts", "/taxes/april-2027", "/spending", "/borrowing", "/debt", "/debt/interest", "/public-sector-finances", "/taxpayers", "/taxpayers/percentiles", "/forecasts", "/forecasts/economy", "/forecasts/history", "/budgets", "/budgets/rules", "/calendar", "/faq", "/glossary", "/methodology", "/data-sources", "/old-money", "/records"]) {
+=======
+    for (const path of ["/", "/receipts", "/spending", "/borrowing", "/debt", "/debt/interest", "/public-sector-finances", "/taxpayers", "/taxpayers/percentiles", "/forecasts", "/forecasts/economy", "/forecasts/history", "/budgets", "/budgets/rules", "/calendar", "/faq", "/glossary", "/methodology", "/data-sources", "/old-money", "/records"]) {
+>>>>>>> origin/main
       expect(at(path)).toBeDefined();
     }
     for (const path of NOINDEX_PATHS) expect(at(path)).toBeUndefined();

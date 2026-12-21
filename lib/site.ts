@@ -18,6 +18,7 @@ export const NAV = [
   { href: "/borrowing", label: "Borrowing" },
   { href: "/debt", label: "Debt and gilts" },
   { href: "/taxpayers", label: "Income taxpayers" },
+  { href: "/taxpayers/percentiles", label: "Income percentiles" },
   { href: "/forecasts", label: "Forecasts" },
   { href: "/budgets", label: "Budgets" },
 ] as const;
@@ -48,6 +49,7 @@ export const REVALIDATE_PATHS = [
   "/debt/interest",
   "/public-sector-finances",
   "/taxpayers",
+  "/taxpayers/percentiles",
   "/forecasts",
   "/forecasts/economy",
   "/forecasts/history",
@@ -136,6 +138,15 @@ export const SOURCES: Record<SourceId, SourceMeta> = {
     licence: "Open Government Licence v3.0",
     licenceUrl: "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
     page: "https://www.gov.uk/government/collections/income-tax-statistics-and-distributions",
+    staleAfterMs: 400 * 24 * 60 * 60 * 1000,
+  },
+  "hmrc-income-percentiles": {
+    id: "hmrc-income-percentiles",
+    title: "Income tax percentile points and percentile group shares",
+    publisher: "HM Revenue & Customs",
+    licence: "Open Government Licence v3.0",
+    licenceUrl: "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    page: "https://www.gov.uk/government/statistics/percentile-points-from-1-to-99-for-total-income-before-and-after-tax",
     staleAfterMs: 400 * 24 * 60 * 60 * 1000,
   },
   "obr-databank": {

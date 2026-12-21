@@ -12,6 +12,7 @@ const pages = [
   ["/borrowing", "borrowing", "£97.8bn"],
   ["/debt", "debt", "94.0%"],
   ["/taxpayers", "taxpayers", "26.6%"],
+  ["/taxpayers/percentiles", "percentiles", "£32,100"],
   ["/forecasts", "forecasts", "The OBR forecast is not available yet"],
   ["/budgets", "budgets", "How did each Budget's plans turn out?"],
   ["/budgets/rules", "rules", "What are the UK's fiscal rules"],

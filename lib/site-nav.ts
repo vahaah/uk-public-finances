@@ -58,6 +58,7 @@ export function siteNav(featured: { href: string; label: string } | null): NavGr
         ...taxes,
         { href: "/taxes/april-2027", label: "April 2027 tax changes" },
         { href: "/taxpayers", label: "Income taxpayers", dividerBefore: true },
+        { href: "/taxpayers/percentiles", label: "Income percentiles" },
       ],
     },
     {

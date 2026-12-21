@@ -9,6 +9,7 @@ const PAGES = [
   "/borrowing",
   "/debt",
   "/taxpayers",
+  "/taxpayers/percentiles",
   "/forecasts",
   "/budgets",
   "/methodology",

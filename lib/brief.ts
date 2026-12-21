@@ -113,6 +113,7 @@ export async function renderLlms(full: boolean): Promise<string> {
     `- [Debt interest](${SITE_URL}/debt/interest): central government net interest in the latest month, per day, and as a share of receipts.`,
     `- [Public sector finances](${SITE_URL}/public-sector-finances): the latest ONS release in one paragraph.`,
     `- [Income taxpayers](${SITE_URL}/taxpayers): payers by band and the top 1% and top 10% shares.`,
+    `- [Income taxpayer percentiles](${SITE_URL}/taxpayers/percentiles): look up an income against HMRC percentile points, the median, and the top 10%, 5% and 1%.`,
     `- [Forecasts](${SITE_URL}/forecasts): ${forecastLine}`,
     `- [OBR economy forecast](${SITE_URL}/forecasts/economy): GDP growth, CPI inflation, unemployment and Bank Rate from the latest Economic and fiscal outlook.`,
     ...(story
@@ -143,7 +144,7 @@ export async function renderLlms(full: boolean): Promise<string> {
     ...pages,
     "",
     "## Data (JSON)",
-    ...["ons-psf", "hmrc-receipts", "pesa", "hmrc-income-tax", "dmo-gilts", "boe-yields", "budgets-obr", "ofgem-cap"].map(
+    ...["ons-psf", "hmrc-receipts", "pesa", "hmrc-income-tax", "hmrc-income-percentiles", "dmo-gilts", "boe-yields", "budgets-obr", "ofgem-cap"].map(
       (id) => `- ${SITE_URL}/api/snapshots/${id}`,
     ),
     "",

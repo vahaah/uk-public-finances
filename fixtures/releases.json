@@ -59,6 +59,12 @@
       "sourceId": "ofgem-cap",
       "publishedAt": "2026-08-26",
       "sha256": "e80eaa157b5674c61947cd3969871de03cc9542a226662c68470c93ac458a818"
+    },
+    {
+      "releaseId": "hmrc-income-percentiles@2026-07-15T09:30:13+01:00+points@2026-04-29T09:30:04+01:00+shares@2026-07-15T09:30:13+01:00#7932a878d8ad57b5625ed77d431cae108e9af7bbed21aaa4b521a6e45eb43808",
+      "sourceId": "hmrc-income-percentiles",
+      "publishedAt": "2026-07-15T09:30:13+01:00",
+      "sha256": "7932a878d8ad57b5625ed77d431cae108e9af7bbed21aaa4b521a6e45eb43808"
     }
   ]
 }
