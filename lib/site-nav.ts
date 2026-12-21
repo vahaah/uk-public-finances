@@ -57,6 +57,7 @@ export function siteNav(featured: { href: string; label: string } | null): NavGr
         { href: "/receipts", label: "Tax and receipts" },
         ...taxes,
         { href: "/taxpayers", label: "Income taxpayers", dividerBefore: true },
+        { href: "/taxpayers/percentiles", label: "Income percentiles" },
       ],
     },
     {

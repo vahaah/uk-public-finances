@@ -8,6 +8,8 @@ import {
   pickHmrcReceiptsWorkbook,
   pickIncomeTaxPublication,
   pickIncomeTaxWorkbook,
+  pickPercentilePointsWorkbook,
+  pickPercentileSharesWorkbook,
   pickPesaChapters,
   pickSearchHit,
   spreadsheetAttachments,
@@ -17,6 +19,7 @@ import {
 } from "@/lib/govuk";
 import { parseHmrcReceipts } from "@/lib/parsers/hmrc";
 import { parseIncomeTax } from "@/lib/parsers/taxpayers";
+import { parseIncomePercentiles } from "@/lib/parsers/percentiles";
 import { ONS_FILES, parseOnsRecords } from "@/lib/parsers/ons";
 import { parsePriceRecords } from "@/lib/parsers/prices";
 import { applyContentDate, discoverEvents, type GovukHit } from "@/lib/budgets/events";
@@ -343,6 +346,48 @@ export async function runIncomeTax(force: boolean): Promise<Record<string, unkno
       }),
     }),
   );
+}
+
+export async function runIncomePercentiles(force: boolean): Promise<Record<string, unknown>> {
+  "use step";
+  const pointsContent = (await getJson(`https://www.gov.uk/api/content${GOVUK_PATHS.percentilePoints}`)) as GovukContent;
+  const sharesContent = (await getJson(`https://www.gov.uk/api/content${GOVUK_PATHS.percentileShares}`)) as GovukContent;
+  const pointsWorkbook = pickPercentilePointsWorkbook(pointsContent);
+  const sharesWorkbook = pickPercentileSharesWorkbook(sharesContent);
+  const pointsBytes = await getBytes(pointsWorkbook.url ?? "");
+  const sharesBytes = await getBytes(sharesWorkbook.url ?? "");
+  const pointsDate = pointsContent.public_updated_at ?? null;
+  const sharesDate = sharesContent.public_updated_at ?? null;
+  const releaseDate = laterDate(pointsDate, sharesDate);
+  return finish("hmrc-income-percentiles", () =>
+    buildEnvelope({
+      sourceId: "hmrc-income-percentiles",
+      retrievedAt: new Date().toISOString(),
+      releaseDate,
+      nextRelease: null,
+      sourceUrl: `https://www.gov.uk${GOVUK_PATHS.percentilePoints}`,
+      data: parseIncomePercentiles(pointsBytes, sharesBytes, {
+        points: {
+          contentUrl: `https://www.gov.uk${GOVUK_PATHS.percentilePoints}`,
+          attachmentUrl: pointsWorkbook.url ?? "",
+          attachmentFilename: pointsWorkbook.filename ?? "",
+          releaseDate: pointsDate,
+        },
+        shares: {
+          contentUrl: `https://www.gov.uk${GOVUK_PATHS.percentileShares}`,
+          attachmentUrl: sharesWorkbook.url ?? "",
+          attachmentFilename: sharesWorkbook.filename ?? "",
+          releaseDate: sharesDate,
+        },
+      }),
+    }),
+  );
+}
+
+function laterDate(left: string | null, right: string | null): string | null {
+  if (!left) return right;
+  if (!right) return left;
+  return new Date(left).getTime() >= new Date(right).getTime() ? left : right;
 }
 
 export async function runBoe(force: boolean): Promise<Record<string, unknown>> {

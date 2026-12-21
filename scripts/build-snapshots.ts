@@ -14,7 +14,10 @@ import { parseHeadroomWorkbook } from "@/lib/budgets/forecasts";
 import { loadSeedEvents } from "@/lib/budgets/seed";
 import { readXlsx } from "@/lib/sheets";
 import { parseIncomeTax } from "@/lib/parsers/taxpayers";
+import { parseIncomePercentiles } from "@/lib/parsers/percentiles";
+import { pickPercentilePointsWorkbook, pickPercentileSharesWorkbook } from "@/lib/govuk";
 import { snapshotSchemas, type SourceId } from "@/lib/schema";
+import { laterStamp } from "@/lib/sitemap-entries";
 import { buildEnvelope } from "@/lib/snapshot";
 import { FIXTURE_RETRIEVED_AT } from "@/lib/site";
 
@@ -131,6 +134,46 @@ async function main(): Promise<void> {
       attachmentUrl: itlFile.url,
       attachmentFilename: itlFile.filename ?? "",
     }),
+  }));
+
+  const pointsContent = JSON.parse(readFileSync(path.join(root, "fixtures/raw/govuk/percentile-points-content.json"), "utf8")) as {
+    public_updated_at?: string;
+    base_path?: string;
+    details: { attachments: { url?: string; filename?: string; content_type?: string; title?: string }[] };
+  };
+  const sharesContent = JSON.parse(readFileSync(path.join(root, "fixtures/raw/govuk/percentile-shares-content.json"), "utf8")) as {
+    public_updated_at?: string;
+    base_path?: string;
+    details: { attachments: { url?: string; filename?: string; content_type?: string; title?: string }[] };
+  };
+  const pointsFile = pickPercentilePointsWorkbook(pointsContent);
+  const sharesFile = pickPercentileSharesWorkbook(sharesContent);
+  const pointsDate = pointsContent.public_updated_at ?? null;
+  const sharesDate = sharesContent.public_updated_at ?? null;
+  write("hmrc-income-percentiles", buildEnvelope({
+    sourceId: "hmrc-income-percentiles",
+    retrievedAt: FIXTURE_RETRIEVED_AT,
+    releaseDate: laterStamp(pointsDate, sharesDate),
+    nextRelease: null,
+    sourceUrl: `https://www.gov.uk${pointsContent.base_path}`,
+    data: parseIncomePercentiles(
+      readFileSync(path.join(root, "fixtures/raw/hmrc/percentile-points.ods")),
+      readFileSync(path.join(root, "fixtures/raw/hmrc/percentile-shares.ods")),
+      {
+        points: {
+          contentUrl: `https://www.gov.uk${pointsContent.base_path}`,
+          attachmentUrl: pointsFile.url ?? "",
+          attachmentFilename: pointsFile.filename ?? "",
+          releaseDate: pointsDate,
+        },
+        shares: {
+          contentUrl: `https://www.gov.uk${sharesContent.base_path}`,
+          attachmentUrl: sharesFile.url ?? "",
+          attachmentFilename: sharesFile.filename ?? "",
+          releaseDate: sharesDate,
+        },
+      },
+    ),
   }));
 
   const sales = JSON.parse(readFileSync(path.join(root, "fixtures/raw/dmo/sales.json"), "utf8")) as {
