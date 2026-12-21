@@ -69,7 +69,13 @@ export default async function ForecastsPage() {
     databank: obr?.data ?? null,
   });
   const headlineSentence = headlines ? forecastHeadlinesSentence(headlines) : null;
-  const faqs = forecastFaq(headlineSentence, headlines, fy, ytd, forecast ?? headlines?.borrowing?.value ?? null);
+  const faqs = forecastFaq(
+    headlineSentence,
+    headlines,
+    fy,
+    ytd,
+    forecast ?? (headlines?.borrowing?.period === fy ? headlines.borrowing.value : null),
+  );
   return (
     <>
       <JsonLd data={breadcrumbJsonLd("OBR budget forecast", "/forecasts")} />

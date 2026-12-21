@@ -137,7 +137,7 @@ export function spendingCard(
   const totals = spendingSentence(year, servicesBn, totalManagedBn);
   if (!totals) return null;
   const breakdown = spendingBreakdownSentence(year, pounds);
-  const sentence = breakdown ? `${breakdown} ${totals}` : totals;
+  const sentence = breakdown ?? totals;
   return {
     kicker: "Spending",
     title: fitTitle(`UK spending breakdown, ${year}`, "UK government spending breakdown"),
@@ -167,8 +167,7 @@ export function forecastHeadlinesSentence(headlines: ForecastHeadlines): string 
 }
 
 export function forecastsCard(headlines: ForecastHeadlines, version: string): ShareCopy | null {
-  const sentence = forecastHeadlinesSentence(headlines);
-  if (!sentence) return null;
+  if (!forecastHeadlinesSentence(headlines)) return null;
   const bits = [
     headlines.gdp ? `GDP ${formatPercent(headlines.gdp.value)}` : null,
     headlines.cpi ? `CPI ${formatPercent(headlines.cpi.value)}` : null,
@@ -176,11 +175,12 @@ export function forecastsCard(headlines: ForecastHeadlines, version: string): Sh
     headlines.borrowing ? `borrowing ${formatBillions(headlines.borrowing.value)}` : null,
     headlines.debt ? `debt ${formatBillions(headlines.debt.value)}` : null,
   ].filter((bit): bit is string => bit != null);
+  const description = clampDescription(`OBR ${headlines.label} forecast: ${bits.join(", ")}.`);
   return {
     kicker: "OBR forecast",
     title: fitTitle(`OBR budget forecast, ${headlines.label}`, "OBR budget forecast"),
-    description: clampDescription(`OBR ${headlines.label} forecast: ${bits.join(", ")}.`),
-    sentence,
+    description,
+    sentence: description,
     version,
   };
 }

@@ -21,7 +21,7 @@ import {
   type ShareCopy,
 } from "@/lib/headlines";
 import { PAGE_COPY } from "@/lib/page-copy";
-import { firstForecast, seriesNamed } from "@/lib/forecasts-view";
+import { firstForecast, seriesNamed, vintageLabel } from "@/lib/forecasts-view";
 import { hundredPounds, spendingShares } from "@/lib/spending-shares";
 import { readSnapshot, takeSnapshot } from "@/lib/store";
 
@@ -128,7 +128,7 @@ export function headlinesFromSnapshots(input: {
     cpi: { points: { period: string; current: number | null }[] } | null;
     psnb: { points: { period: string; current: number | null }[] } | null;
   } | null;
-  databank: { series: { name: string; points: { year: string; outturn: number | null; forecast: number | null }[] }[] } | null;
+  databank: { round?: string | null; series: { name: string; points: { year: string; outturn: number | null; forecast: number | null }[] }[] } | null;
 }): ForecastHeadlines | null {
   const year = input.efo?.eventDate?.slice(0, 4) ?? input.central?.gdp[0]?.period ?? null;
   const fy = year ? `${year}-${String(Number(year) + 1).slice(2)}` : null;
@@ -138,16 +138,28 @@ export function headlinesFromSnapshots(input: {
   const bankPoint = input.central && gdp ? input.central.bankRate.find((point) => point.period === `${gdp.period}Q4` && point.current != null) : undefined;
   const bankRate = bankPoint?.current != null ? { period: bankPoint.period, value: bankPoint.current } : null;
   const borrowing = asHeadline(input.central?.borrowing[0] ?? firstCurrent(input.efo?.psnb?.points, fy));
-  const debtSeries = seriesNamed(input.databank?.series, /^public sector net debt$/i);
-  const matchedDebt = fy ? debtSeries?.points.find((point) => point.year === fy) : undefined;
-  const fallbackDebt = firstForecast(debtSeries);
-  const debtYear = matchedDebt?.forecast != null ? matchedDebt.year : fallbackDebt?.year ?? null;
-  const debtValue = matchedDebt?.forecast ?? fallbackDebt?.value ?? null;
-  const debt = debtYear && debtValue != null ? { period: debtYear, value: debtValue } : null;
   const label = input.central?.currentLabel ?? input.efo?.currentLabel;
+  const debt = sameForecastVintage(label, input.databank?.round ?? null) ? debtHeadline(input.databank, fy) : null;
   if (!label) return null;
   if (!gdp && !cpi && !bankRate && !borrowing && !debt) return null;
   return { label, gdp, cpi, bankRate, borrowing, debt };
+}
+
+function sameForecastVintage(efoLabel: string | null | undefined, databankRound: string | null): boolean {
+  const vintage = vintageLabel(databankRound);
+  if (!efoLabel || !vintage) return false;
+  return vintage.toLowerCase().includes(efoLabel.toLowerCase());
+}
+
+function debtHeadline(
+  databank: { series: { name: string; points: { year: string; outturn: number | null; forecast: number | null }[] }[] } | null,
+  fy: string | null,
+): { period: string; value: number } | null {
+  const debtSeries = seriesNamed(databank?.series, /^public sector net debt$/i);
+  const matchedDebt = fy ? debtSeries?.points.find((point) => point.year === fy) : undefined;
+  if (matchedDebt?.forecast != null) return { period: matchedDebt.year, value: matchedDebt.forecast };
+  const fallbackDebt = firstForecast(debtSeries);
+  return fallbackDebt ? { period: fallbackDebt.year, value: fallbackDebt.value } : null;
 }
 
 function asHeadline(point: { period: string; value?: number; current?: number | null } | null | undefined): { period: string; value: number } | null {
