@@ -7,7 +7,6 @@ type Marker = { lastmod: Record<string, string> };
 
 /**
  * Submits changed sitemap URLs once each production server starts.
- * `deployment_status` on GitHub has not been firing, so the deploy itself pings IndexNow.
  * A missing key, a build, or a failed ping does not stop the server.
  */
 export async function submitIndexNowOnBoot(): Promise<void> {

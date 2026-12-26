@@ -30,6 +30,7 @@ Next.js 16.4 App Router, React 19, TypeScript, Tailwind CSS v4, Geist, Recharts 
 | `boe-yields` | Bank of England IADB CSV | `IUDBEDR` Bank Rate, `IUDMNPY` 10-year nominal par yield |
 | `hmrc-income-tax` | HMRC income tax liabilities, discovered via GOV.UK | Tables 2.1 and 2.4 |
 | `hmrc-income-percentiles` | HMRC Tables 3.1a and 2.4, discovered via GOV.UK | Percentile points 1 to 99, and percentile-group breakpoints and tax shares |
+| `hmt-tax-rates` | HM Treasury Annex A and HMRC April 2027 notes, via GOV.UK | Rates, allowances, April 2027 changes and the OBR-certified scorecard |
 | `dmo-gilts` | UK DMO `GetSalesData` | Portfolio total, conventional, index-linked, average maturity |
 | `obr-databank` | OBR, or `manual/obr-public-finances.xlsx` in Blob | Sheets with an Outturn column and a Forecast column |
 
@@ -51,4 +52,4 @@ The September 2026 ONS bulletin says borrowing was £24.5 billion and the financ
 
 ## Cron
 
-`vercel.json` schedules the ONS release window (`5 6,7 18-23 * *`), ONS follow-ups at 09:30 and 12:30 London on those days, HMRC receipts at the same hours on the 19th–25th, an OBR afternoon pass at 14:00 and 16:30 London, and the daily pass (`30 6,7 * * *`). `evaluateSlot` accepts a 20-minute window, dedupes by London date, slot and window, and a skip response always includes `reason`. Each route starts its workflows with `Promise.allSettled`. A matching content hash does not rewrite the Blob snapshot. A new snapshot calls `revalidatePath` and pings IndexNow for the URLs that source changes. Production deploys submit the sitemap URLs whose `lastmod` changed. `fixtures/releases.json` is append-only: publish-check refuses an edit to a release id that already exists on the base branch.
+`vercel.json` schedules the ONS release window (`5 6,7 18-23 * *`), ONS follow-ups at 09:30 and 12:30 London on those days, HMRC receipts at the same hours on the 19th–25th, an OBR afternoon pass at 14:00 and 16:30 London, and the daily pass (`30 6,7 * * *`). `evaluateSlot` accepts a 20-minute window, dedupes by London date, slot and window, and a skip response always includes `reason`. Each route starts its workflows with `Promise.allSettled`. A matching content hash does not rewrite the Blob snapshot. A new snapshot calls `revalidatePath` and pings IndexNow for the URLs that source changes. Production deploys submit the sitemap URLs whose `lastmod` changed, on server boot. `fixtures/releases.json` is append-only: publish-check refuses an edit to a release id that already exists on the base branch.

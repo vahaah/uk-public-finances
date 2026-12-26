@@ -20,6 +20,7 @@ import {
 import { parseHmrcReceipts } from "@/lib/parsers/hmrc";
 import { parseIncomeTax } from "@/lib/parsers/taxpayers";
 import { parseIncomePercentiles } from "@/lib/parsers/percentiles";
+import { parseTaxRates, type TaxRatesPage } from "@/lib/parsers/tax-rates";
 import { ONS_FILES, parseOnsRecords } from "@/lib/parsers/ons";
 import { parsePriceRecords } from "@/lib/parsers/prices";
 import { applyContentDate, discoverEvents, type GovukHit } from "@/lib/budgets/events";
@@ -43,6 +44,7 @@ import { droppedTooFar, snapshotRows } from "@/lib/quality";
 import { pesaDataSchema, priceSeriesSchema, snapshotSchemas, type AnySnapshot, type SnapshotOf, type SourceId } from "@/lib/schema";
 import { buildEnvelope, decidePublish, shouldWriteSnapshot } from "@/lib/snapshot";
 import { readSnapshot, takeSnapshot } from "@/lib/store";
+import { reportHealth } from "@/lib/sentry-cron";
 import { indexNowUrls, postIndexNow } from "@/lib/indexnow";
 import { latestStory } from "@/lib/story";
 import { REVALIDATE_PATHS, USER_AGENT } from "@/lib/site";
@@ -60,6 +62,12 @@ export async function revalidateDashboard(): Promise<void> {
 }
 
 /** Ping IndexNow for URLs this source changes. A missing key or a rejected ping does not fail the publish. */
+/** Runs after a workflow has written its health journal. `ok: false` opens a Sentry issue once the DSN is set. */
+export async function reportHealthStep(): Promise<void> {
+  "use step";
+  await reportHealth();
+}
+
 export async function pingIndexNow(sourceId: SourceId): Promise<void> {
   "use step";
   if (!process.env.INDEXNOW_KEY) return;
@@ -382,6 +390,67 @@ export async function runIncomePercentiles(force: boolean): Promise<Record<strin
       }),
     }),
   );
+}
+
+export async function runTaxRates(_force: boolean): Promise<Record<string, unknown>> {
+  "use step";
+  const annexA = await fetchGovukHtml(GOVUK_PATHS.annexA);
+  const ootlar = await fetchGovukHtml(GOVUK_PATHS.ootlar);
+  const savingsProperty = await fetchGovukHtml(GOVUK_PATHS.savingsProperty);
+  const pensionsIht = await fetchGovukHtml(GOVUK_PATHS.pensionsIht);
+  const pensionsTechnical = await fetchGovukHtml(GOVUK_PATHS.pensionsTechnical);
+  const selfAssessment = await fetchGovukHtml(GOVUK_PATHS.selfAssessmentDeadlines);
+  const tradingAllowance = await fetchGovukHtml(GOVUK_PATHS.tradingAllowance);
+  const badr = await fetchGovukHtml(GOVUK_PATHS.badrLimit);
+  const founders = await fetchGovukHtml(GOVUK_PATHS.foundersRelief);
+  const pta = await fetchGovukHtml(GOVUK_PATHS.pensionTaxAllowance);
+  const budget2026 = await fetchGovukHtml(GOVUK_PATHS.budget2026);
+  return finish("hmt-tax-rates", () =>
+    buildEnvelope({
+      sourceId: "hmt-tax-rates",
+      retrievedAt: new Date().toISOString(),
+      releaseDate: annexA.public_updated_at ?? null,
+      nextRelease: null,
+      sourceUrl: `https://www.gov.uk${GOVUK_PATHS.annexA}`,
+      data: parseTaxRates({
+        annexA,
+        ootlar,
+        savingsProperty,
+        pensionsIht,
+        pensionsTechnical,
+        selfAssessment,
+        tradingAllowance,
+        badr,
+        founders,
+        pta,
+        budget2026,
+      }),
+    }),
+  );
+}
+
+async function fetchGovukHtml(path: string): Promise<TaxRatesPage> {
+  const content = (await getJson(`https://www.gov.uk/api/content${path}`)) as GovukContent;
+  const child = (content.links?.children ?? []).find((item) => item.base_path);
+  if (content.schema_name === "publication" && child?.base_path) return fetchGovukHtml(child.base_path);
+  const body = htmlBody(content);
+  if (body) {
+    return {
+      title: content.title,
+      base_path: content.base_path,
+      public_updated_at: content.public_updated_at,
+      body,
+    };
+  }
+  if (!child?.base_path) throw new Error(`GOV.UK content ${path} has no HTML body`);
+  return fetchGovukHtml(child.base_path);
+}
+
+function htmlBody(content: GovukContent): string | null {
+  if (typeof content.details?.body === "string" && content.details.body.trim()) return content.details.body;
+  const parts = content.details?.parts ?? [];
+  if (parts.length === 0) return null;
+  return parts.map((part) => part.body ?? "").join("\n");
 }
 
 function laterDate(left: string | null, right: string | null): string | null {

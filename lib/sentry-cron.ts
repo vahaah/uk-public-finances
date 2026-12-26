@@ -42,12 +42,6 @@ export async function runCron<T>(slot: Slot, window: string, run: () => Promise<
   });
 }
 
-/** Runs after a workflow has written its health journal. `ok: false` opens a Sentry issue once the DSN is set. */
-export async function reportHealthStep(): Promise<void> {
-  "use step";
-  await reportHealth();
-}
-
 /** One check-in for the health report. `ok: false` opens a Sentry issue once the DSN is set. */
 export async function reportHealth(): Promise<void> {
   if (!process.env.SENTRY_DSN) return;
