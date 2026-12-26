@@ -90,6 +90,10 @@ export default async function TaxpayersPage() {
             </p>
             <p className="mt-2">
               Cash income tax received is on{" "}
+              <Link className="underline decoration-neutral-500 underline-offset-4" href="/taxes/income-tax">
+                income tax receipts
+              </Link>{" "}
+              and{" "}
               <Link className="underline decoration-neutral-500 underline-offset-4" href="/receipts">
                 tax receipts
               </Link>
@@ -98,6 +102,13 @@ export default async function TaxpayersPage() {
           </>
         }
       />
+      <div className="mb-3 grid gap-3 sm:grid-cols-3">
+        <Stat
+          label={`Income taxpayers, ${year}`}
+          value={totalPeople == null ? "Not available" : `${totalPeople.toLocaleString("en-GB", { maximumFractionDigits: 1 })} million`}
+          detail="HMRC projection of people paying UK income tax."
+        />
+      </div>
       <CiteShare
         sentence={answer}
         citation={`${answer} Source: ${meta.publisher}, Income Tax liabilities statistics. Via budget.vahaah.com/taxpayers.`}
@@ -179,6 +190,7 @@ export default async function TaxpayersPage() {
       <RelatedPages
         links={[
           { href: "/taxpayers/percentiles", label: "Where you sit among UK income taxpayers" },
+          { href: "/taxes/income-tax", label: "How much income tax HMRC collects" },
           { href: "/receipts", label: "UK tax receipts" },
         ]}
       />

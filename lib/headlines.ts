@@ -82,7 +82,12 @@ export function borrowingCard(
   if (!sentence || !fy || borrowingMillions == null) return null;
   const amount = formatGbpFromMillions(Math.abs(borrowingMillions));
   const title = borrowingMillions < 0 ? `UK surplus: ${amount} in ${fy.year}` : `UK borrowing: ${amount} in ${fy.year}`;
-  return { kicker: "Borrowing", title: fitTitle(title, fallbackTitle), description: clampDescription(sentence), sentence, version };
+  const description = clampDescription(
+    borrowingMillions < 0
+      ? `UK budget surplus: ${sentence}`
+      : `UK budget deficit and borrowing: ${sentence}`,
+  );
+  return { kicker: "Borrowing", title: fitTitle(title, fallbackTitle), description, sentence, version };
 }
 
 export function debtSentence(month: string | null, debtMillions: number | null, ratio: number | null): string | null {
@@ -100,7 +105,8 @@ export function debtCard(
   const sentence = debtSentence(month, debtMillions, ratio);
   if (!sentence || debtMillions == null || ratio == null) return null;
   const title = `UK debt: ${formatGbpFromMillions(debtMillions)}, ${formatPercent(ratio)} of GDP`;
-  return { kicker: "Debt", title: fitTitle(title, fallbackTitle), description: clampDescription(sentence), sentence, version };
+  const description = clampDescription(`UK national debt: ${sentence}`);
+  return { kicker: "Debt", title: fitTitle(title, fallbackTitle), description, sentence, version };
 }
 
 export function receiptsSentence(year: string, totalMillions: number): string {
@@ -175,7 +181,7 @@ export function forecastsCard(headlines: ForecastHeadlines, version: string): Sh
     headlines.borrowing ? `borrowing ${formatBillions(headlines.borrowing.value)}` : null,
     headlines.debt ? `debt ${formatBillions(headlines.debt.value)}` : null,
   ].filter((bit): bit is string => bit != null);
-  const description = clampDescription(`OBR ${headlines.label} forecast: ${bits.join(", ")}.`);
+  const description = clampDescription(`OBR budget forecast, ${headlines.label}: ${bits.join(", ")}.`);
   return {
     kicker: "OBR forecast",
     title: fitTitle(`OBR budget forecast, ${headlines.label}`, "OBR budget forecast"),
@@ -183,6 +189,16 @@ export function forecastsCard(headlines: ForecastHeadlines, version: string): Sh
     sentence: description,
     version,
   };
+}
+
+export function forecastsMetaDescription(headlines: ForecastHeadlines): string {
+  const bits = [
+    headlines.gdp ? `GDP ${formatPercent(headlines.gdp.value)} in ${headlines.gdp.period}` : null,
+    headlines.cpi ? `CPI ${formatPercent(headlines.cpi.value)}` : null,
+    headlines.bankRate ? `Bank Rate ${formatPercent(headlines.bankRate.value)}` : null,
+    headlines.borrowing ? `borrowing ${formatBillions(headlines.borrowing.value)}` : null,
+  ].filter((bit): bit is string => bit != null);
+  return clampDescription(`Latest OBR forecast and OBR interest rate forecast, ${headlines.label}: ${bits.join(", ")}.`);
 }
 
 /** Year-ahead borrowing forecast for one fiscal event. Null when the OBR figure is not loaded. */
@@ -222,6 +238,20 @@ export function explainedSentence(input: {
   return `${formatDateLong(input.date)}. What the OBR's ${currentLabel} forecast says about the economy and the public finances, compared with its ${previousLabel} forecast.`;
 }
 
+export function explainedMetaDescription(label: string, sentence: string): string {
+  return clampDescription(`UK ${label} explained. ${sentence}`);
+}
+
+export function explainedBorrowingFigures(input: {
+  fy: string;
+  psnb?: { current: number | null; previous: number | null } | null;
+  central?: { borrowing: { period: string; value: number }[] } | null;
+}): { current: number | null; previous: number | null } {
+  if (input.psnb?.current != null) return { current: input.psnb.current, previous: input.psnb.previous };
+  const point = input.central?.borrowing.find((item) => item.period === input.fy);
+  return { current: point?.value ?? null, previous: input.psnb?.previous ?? null };
+}
+
 export function taxpayersSentence(millions: number, year: string, top1: number | null): string {
   const people = millions.toLocaleString("en-GB", { maximumFractionDigits: 1 });
   const share = top1 == null ? "" : ` The top 1% pay ${formatPercent(top1)} of income tax.`;
@@ -249,7 +279,7 @@ export function taxpayersCard(millions: number, year: string, top1: number | nul
   return {
     kicker: "Income tax",
     title: fitTitle(`${people} million UK income taxpayers`, "How many people pay UK income tax?"),
-    description: clampDescription(sentence),
+    description: clampDescription(`How many UK income taxpayers? HMRC projects ${people} million in ${year}.`),
     sentence,
     version,
   };

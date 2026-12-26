@@ -10,13 +10,16 @@ import {
   debtInterestCard,
   economyCard,
   eventCard,
+  explainedBorrowingFigures,
   explainedCard,
+  explainedMetaDescription,
   explainedSentence,
   homeCard,
   receiptsCard,
   spendingCard,
   taxpayersCard,
   forecastsCard,
+  forecastsMetaDescription,
   percentilesCard,
   type ForecastHeadlines,
   type ShareCopy,
@@ -189,7 +192,8 @@ async function forecastsShare(): Promise<ShareCopy | null> {
     databank: obr?.data ?? null,
   });
   if (!headlines) return null;
-  return forecastsCard(headlines, cardVersion(efo?.releaseDate, obr?.releaseDate, efo?.retrievedAt));
+  const card = forecastsCard(headlines, cardVersion(efo?.releaseDate, obr?.releaseDate, efo?.retrievedAt));
+  return card ? { ...card, description: forecastsMetaDescription(headlines) } : null;
 }
 
 async function percentilesShare(): Promise<ShareCopy | null> {
@@ -245,13 +249,15 @@ async function explainedShare(slug: string): Promise<ShareCopy | null> {
   if (!event) return null;
   const fy = financialYearOf(event.date);
   const point = efo.psnb?.points.find((item) => item.period === fy);
+  const figures = explainedBorrowingFigures({ fy, psnb: point, central: efo.central });
   const sentence = explainedSentence({
     currentLabel: efo.currentLabel,
     previousLabel: efo.previousLabel,
     fy,
-    current: point?.current ?? null,
-    previous: point?.previous ?? null,
+    current: figures.current,
+    previous: figures.previous,
     date: event.date,
   });
-  return explainedCard(eventLabel(event), sentence, cardVersion(obr?.releaseDate, obr?.retrievedAt, event.date));
+  const card = explainedCard(eventLabel(event), sentence, cardVersion(obr?.releaseDate, obr?.retrievedAt, event.date));
+  return { ...card, description: explainedMetaDescription(eventLabel(event), sentence) };
 }

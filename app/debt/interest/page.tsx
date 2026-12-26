@@ -102,6 +102,14 @@ export default async function DebtInterestPage() {
         <Link className="underline decoration-neutral-500 underline-offset-4" href="/debt">
           UK national debt
         </Link>
+        . Borrowing is on{" "}
+        <Link className="underline decoration-neutral-500 underline-offset-4" href="/borrowing">
+          UK government borrowing
+        </Link>
+        . The OBR path is on{" "}
+        <Link className="underline decoration-neutral-500 underline-offset-4" href="/forecasts">
+          forecasts
+        </Link>
         . Spending by function, which counts debt interest inside general public services, is on{" "}
         <Link className="underline decoration-neutral-500 underline-offset-4" href="/spending">
           spending
@@ -111,8 +119,9 @@ export default async function DebtInterestPage() {
       <RelatedPages
         links={[
           { href: "/debt", label: "UK national debt" },
-          { href: "/spending", label: "What the government spends on" },
           { href: "/borrowing", label: "UK government borrowing" },
+          { href: "/forecasts", label: "OBR forecast" },
+          { href: "/spending", label: "What the government spends on" },
         ]}
       />
     </>

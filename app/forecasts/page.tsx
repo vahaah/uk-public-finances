@@ -116,6 +116,12 @@ export default async function ForecastsPage() {
                   ? `UK government borrowing in ${fy} so far is ${formatBillions(ytd)}${forecast != null ? `, against an OBR forecast of ${formatBillions(forecast)} for the full year` : ""}.`
                   : "The OBR publishes an Economic and fiscal outlook with each Budget. It covers GDP, inflation, Bank Rate, borrowing and debt.")}
             </p>
+            {headlines?.bankRate ? (
+              <p className="mt-2">
+                The OBR interest rate forecast puts Bank Rate at {formatPercent(headlines.bankRate.value)} in the fourth quarter of {headlines.bankRate.period.slice(0, 4)}. That is the OBR assumption, not the Bank of England outturn.
+              </p>
+            ) : null}
+            {budgetForecast ? <p className="mt-2">{budgetForecast}</p> : null}
             <p className="mt-2">
               {fy && ytd != null
                 ? `UK government borrowing in ${fy} so far is ${formatBillions(ytd)}${forecast != null ? `, against an OBR forecast of ${formatBillions(forecast)} for the full year` : ""}. `
@@ -128,19 +134,16 @@ export default async function ForecastsPage() {
               <Link className="underline decoration-neutral-500 underline-offset-4" href="/forecasts/history">
                 forecast history
               </Link>
+              . Monthly borrowing is on{" "}
+              <Link className="underline decoration-neutral-500 underline-offset-4" href="/borrowing">
+                UK government borrowing
+              </Link>
               .
             </p>
             <Reviewed updated={laterStamp(efo?.releaseDate, obr?.releaseDate, ons?.releaseDate)} reviewed={laterStamp(efo?.retrievedAt, obr?.retrievedAt)} />
           </>
         }
       />
-      {headlineSentence ? (
-        <CiteShare
-          sentence={headlineSentence}
-          citation={`${headlineSentence} Source: Office for Budget Responsibility, ${headlines?.label ?? "latest"} Economic and fiscal outlook. Via budget.vahaah.com/forecasts.`}
-          url={`${SITE_URL}/forecasts`}
-        />
-      ) : null}
       {headlines ? (
         <section id="headlines" className="mb-8 mt-6 scroll-mt-28" aria-labelledby="headlines-title">
           <h2 id="headlines-title" className="text-xl font-semibold tracking-tight">
@@ -189,8 +192,19 @@ export default async function ForecastsPage() {
             <Link className="underline decoration-neutral-400 underline-offset-4" href="/forecasts/history">
               Borrowing and debt history
             </Link>
+            {" · "}
+            <Link className="underline decoration-neutral-400 underline-offset-4" href="/borrowing">
+              UK government borrowing
+            </Link>
           </p>
         </section>
+      ) : null}
+      {headlineSentence ? (
+        <CiteShare
+          sentence={headlineSentence}
+          citation={`${headlineSentence} Source: Office for Budget Responsibility, ${headlines?.label ?? "latest"} Economic and fiscal outlook. Via budget.vahaah.com/forecasts.`}
+          url={`${SITE_URL}/forecasts`}
+        />
       ) : null}
       {budgetForecast || inflation || bankRate ? (
         <section className="mb-8 max-w-[68ch] space-y-6 text-sm leading-6">
