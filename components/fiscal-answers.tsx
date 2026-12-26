@@ -7,6 +7,7 @@ import {
   debtLeadSentence,
   deficitLeadSentence,
   deficitWords,
+  formatYearAmount,
   type FiscalAnswers,
 } from "@/lib/fiscal-answers";
 import { formatGbpFromMillions, formatMonthLong, formatPercent } from "@/lib/format";
@@ -21,6 +22,9 @@ export function FiscalAnswerBoard({
   const debt = debtLeadSentence(answers);
   const deficit = deficitLeadSentence(answers);
   const borrowing = borrowingLeadSentence(answers);
+  const fyWords = answers.financialYearBorrowingMillions == null ? null : borrowingWords(answers.financialYearBorrowingMillions);
+  const monthWords = answers.borrowingLatestMillions == null ? null : borrowingWords(answers.borrowingLatestMillions);
+  const deficitLatest = answers.currentBudgetDeficitLatestMillions == null ? null : deficitWords(answers.currentBudgetDeficitLatestMillions);
   return (
     <section id="answers" className="mb-8 scroll-mt-28" aria-labelledby="answers-title">
       <h2 id="answers-title" className="text-xl font-semibold tracking-tight">
@@ -29,42 +33,40 @@ export function FiscalAnswerBoard({
       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Stat
           href="/debt"
-          label={answers.monthLabel ? `National debt at end of ${answers.monthLabel}` : "National debt"}
+          label={answers.debtMonthLabel ? `National debt at end of ${answers.debtMonthLabel}` : "National debt"}
           value={answers.debtMillions == null ? "Not available" : formatGbpFromMillions(answers.debtMillions)}
           detail="Public sector net debt, excluding public sector banks. ONS KSE6."
         />
         <Stat
           href="/debt#ratio"
-          label="National debt as a share of GDP"
+          label={answers.debtRatioMonthLabel ? `National debt as a share of GDP, ${answers.debtRatioMonthLabel}` : "National debt as a share of GDP"}
           value={answers.debtShareOfGdp == null ? "Not available" : `${formatPercent(answers.debtShareOfGdp)} of GDP`}
           detail={
             answers.debtExBoeShareOfGdp == null
               ? "ONS HF6X, excluding public sector banks."
-              : `${formatPercent(answers.debtExBoeShareOfGdp)} of GDP excluding the Bank of England as well (CPOA). CPOA is published as a percentage, not in pounds.`
+              : `${formatPercent(answers.debtExBoeShareOfGdp)} of GDP excluding the Bank of England as well (CPOA)${
+                  answers.debtExBoeMonthLabel ? `, ${answers.debtExBoeMonthLabel}` : ""
+                }. CPOA is published as a percentage, not in pounds.`
           }
         />
         <Stat
           href="/borrowing"
-          label={answers.monthLabel ? `Current budget deficit, ${answers.monthLabel}` : "Current budget deficit"}
-          value={
-            answers.currentBudgetDeficitLatestMillions == null
-              ? "Not available"
-              : deficitWords(answers.currentBudgetDeficitLatestMillions).amount
+          label={
+            deficitLatest && answers.deficitMonthLabel
+              ? `${deficitLatest.noun[0]?.toUpperCase()}${deficitLatest.noun.slice(1)}, ${answers.deficitMonthLabel}`
+              : "Current budget deficit"
           }
-          detail={
-            answers.currentBudgetDeficitLatestMillions == null
-              ? "ONS JW2T."
-              : `${deficitWords(answers.currentBudgetDeficitLatestMillions).noun}, ONS JW2T. Shown with the bulletin sign.`
-          }
+          value={deficitLatest?.amount ?? "Not available"}
+          detail={deficitLatest ? `${deficitLatest.noun}, ONS JW2T.` : "ONS JW2T."}
         />
         <Stat
           href="/borrowing"
-          label={answers.financialYear ? `Borrowing so far in ${answers.financialYear}` : "Borrowing this financial year"}
-          value={
-            answers.financialYearBorrowingMillions == null
-              ? "Not available"
-              : borrowingWords(answers.financialYearBorrowingMillions).amount
+          label={
+            fyWords
+              ? `${fyWords.noun === "surplus" ? "Surplus" : "Borrowing"} so far in ${answers.financialYear ?? "this financial year"}`
+              : "Borrowing this financial year"
           }
+          value={fyWords?.amount ?? "Not available"}
           detail={
             answers.financialYearThrough
               ? `Public sector net borrowing, April to ${formatMonthLong(answers.financialYearThrough)}. ONS J5II.`
@@ -73,8 +75,12 @@ export function FiscalAnswerBoard({
         />
         <Stat
           href="/borrowing"
-          label={answers.monthLabel ? `Borrowing in ${answers.monthLabel}` : "Borrowing this month"}
-          value={answers.borrowingLatestMillions == null ? "Not available" : borrowingWords(answers.borrowingLatestMillions).amount}
+          label={
+            monthWords && answers.borrowingMonthLabel
+              ? `${monthWords.noun === "surplus" ? "Surplus" : "Borrowing"} in ${answers.borrowingMonthLabel}`
+              : "Borrowing this month"
+          }
+          value={monthWords?.amount ?? "Not available"}
           detail="Public sector net borrowing in the latest month. ONS J5II."
         />
       </div>
@@ -94,7 +100,7 @@ export function FiscalAnswerBoard({
           </p>
           <DataTable
             columns={["Financial year", "Public sector net borrowing"]}
-            rows={answers.borrowingByFinancialYear.map((row) => [row.year, formatGbpFromMillions(row.millions)])}
+            rows={answers.borrowingByFinancialYear.map((row) => [row.year, formatYearAmount(row.millions)])}
           />
         </div>
       ) : null}

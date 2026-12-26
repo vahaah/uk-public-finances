@@ -10,8 +10,8 @@ import { RelatedPages } from "@/components/related-pages";
 import { WhenVisible } from "@/components/when-visible";
 import { Breadcrumb, ChartFrame, DataTable, breadcrumbJsonLd, datasetJsonLd, EmptySource, JsonLd, PageIntro, SourceNote } from "@/components/blocks";
 import { fiscalMarkers } from "@/lib/budgets/markers";
-import { deficitLeadSentence, fiscalAnswersFromOns } from "@/lib/fiscal-answers";
-import { formatDateLong, formatGbpFromMillions, formatMonth, formatMonthLong, previousFinancialYear } from "@/lib/format";
+import { borrowingLeadSentence, deficitLeadSentence, fiscalAnswersFromOns } from "@/lib/fiscal-answers";
+import { formatDateLong, formatGbpFromMillions, formatMonth, previousFinancialYear } from "@/lib/format";
 import { pageMeta } from "@/lib/meta";
 import { PAGE_COPY } from "@/lib/page-copy";
 import { shareCard } from "@/lib/share-card";
@@ -38,13 +38,12 @@ export default async function BorrowingPage() {
   const meta = SOURCES["ons-psf"];
   if (!snapshot) return <EmptySource name="ONS borrowing" />;
   const fy = snapshot.data.financialYear;
-  const sign = snapshot.data.bulletinSign;
   const answers = fiscalAnswersFromOns(snapshot.data);
   const deficit = deficitLeadSentence(answers);
-  const answer =
-    fy && sign.financialYearBorrowing != null
-      ? `Public sector net borrowing in the financial year ${fy.year} to date (April to ${formatMonthLong(fy.through)}) was ${formatGbpFromMillions(sign.financialYearBorrowing)}. In the same months of the previous financial year it was ${sign.previousFinancialYearBorrowing == null ? "not available" : formatGbpFromMillions(sign.previousFinancialYearBorrowing)}.${deficit ? ` ${deficit}` : ""}`
-      : "Monthly public sector net borrowing, excluding public sector banks.";
+  const borrowingAnswer = borrowingLeadSentence(answers);
+  const answer = borrowingAnswer
+    ? `${borrowingAnswer}${deficit ? ` ${deficit}` : ""}`
+    : "Monthly public sector net borrowing, excluding public sector banks.";
   const source = (
     <SourceNote
       publisher={meta.publisher}
