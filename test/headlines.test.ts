@@ -9,7 +9,10 @@ import {
   cardVersion,
   debtCard,
   eventForecastSentence,
+  explainedBorrowingFigures,
+  explainedMetaDescription,
   explainedSentence,
+  forecastsMetaDescription,
   homeCard,
   receiptsSentence,
   spendingBreakdownSentence,
@@ -132,10 +135,20 @@ describe("live headlines", () => {
       },
       "2026-10-28",
     );
-    expect(card?.description).toBe("OBR October 2026 forecast: GDP 1.2%, CPI 3.1%, Bank Rate 3.9%, borrowing £133.2bn, debt £3,082.3bn.");
+    expect(card?.description).toBe("OBR budget forecast, October 2026: GDP 1.2%, CPI 3.1%, Bank Rate 3.9%, borrowing £133.2bn, debt £3,082.3bn.");
     expect(card?.sentence).toBe(card?.description);
     expect(card!.description.length).toBeLessThanOrEqual(DESCRIPTION_MAX);
     expect(card!.sentence.length).toBeLessThanOrEqual(220);
+    expect(
+      forecastsMetaDescription({
+        label: "October 2026",
+        gdp: { period: "2026", value: 1.243 },
+        cpi: { period: "2026", value: 3.113 },
+        bankRate: { period: "2026Q4", value: 3.865 },
+        borrowing: { period: "2026-27", value: 133.196 },
+        debt: { period: "2026-27", value: 3082.347 },
+      }),
+    ).toBe("Latest OBR forecast and OBR interest rate forecast, October 2026: GDP 1.2% in 2026, CPI 3.1%, Bank Rate 3.9%, borrowing £133.2bn.");
   });
 
   it("uses the year-ahead borrowing forecast and the explained sentence", () => {
@@ -151,6 +164,13 @@ describe("live headlines", () => {
         date: "2026-10-28",
       }),
     ).toBe("The OBR's October 2026 forecast puts UK public sector net borrowing at £100.0bn in 2026-27, compared with £90.0bn in its March 2026 forecast.");
+    expect(explainedBorrowingFigures({ fy: "2026-27", psnb: null, central: { borrowing: [{ period: "2026-27", value: 133.2 }] } })).toEqual({
+      current: 133.2,
+      previous: null,
+    });
+    expect(explainedMetaDescription("Budget 2026", "The OBR's October 2026 forecast puts UK public sector net borrowing at £133.2bn in 2026-27.")).toContain(
+      "UK Budget 2026 explained",
+    );
   });
 
   it("keeps the newest stamp, to 16 characters", () => {

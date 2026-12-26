@@ -11,11 +11,11 @@ export const PAGE_COPY = {
   },
   borrowing: {
     title: "UK government borrowing",
-    description: "How much the UK government is borrowing this month and this financial year, from the ONS. Borrowing adds to the national debt.",
+    description: "UK government borrowing and the budget deficit this month and this financial year, from the ONS. Borrowing adds to the national debt.",
   },
   debt: {
     title: "UK national debt and gilt yields",
-    description: "UK national debt in pounds and as a share of GDP, debt interest, Bank Rate and gilt yields. From the ONS, the Bank of England and the DMO.",
+    description: "UK national debt in pounds and as a share of GDP, including debt excluding the Bank of England, plus the current budget deficit. From the ONS.",
   },
   receipts: {
     title: "UK tax receipts by tax",
@@ -28,7 +28,7 @@ export const PAGE_COPY = {
   },
   taxpayers: {
     title: "How many people pay UK income tax?",
-    description: "How many people pay income tax in the UK, by rate, and the share paid by the top 1% and top 10%. HMRC's projection.",
+    description: "How many people pay income tax in the UK, from HMRC. The latest projection, by tax rate, and the share paid by the top 1%.",
   },
   percentiles: {
     title: "Where do you sit among UK taxpayers?",
@@ -37,7 +37,7 @@ export const PAGE_COPY = {
   forecasts: {
     title: "OBR budget forecast",
     description:
-      "Latest OBR budget forecast for UK GDP, inflation, Bank Rate, borrowing and debt, from the Economic and fiscal outlook.",
+      "Latest OBR budget forecast and OBR interest rate forecast for UK GDP, inflation, Bank Rate, borrowing and debt.",
   },
   economy: {
     title: "OBR GDP, inflation and Bank Rate",

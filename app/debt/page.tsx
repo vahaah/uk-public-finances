@@ -7,10 +7,12 @@ import { RelatedPages } from "@/components/related-pages";
 import { WhenVisible } from "@/components/when-visible";
 import { Breadcrumb, ChartFrame, DataTable, EmptySource, JsonLd, PageIntro, SourceNote, Stat, breadcrumbJsonLd, datasetJsonLd } from "@/components/blocks";
 import { CiteShare } from "@/components/cite-share";
+import { FiscalAnswerBoard } from "@/components/fiscal-answers";
 import { JumpTo } from "@/components/jump-to";
 import { fiscalMarkers } from "@/lib/budgets/markers";
 import { lastObservationByMonth } from "@/lib/chart-time";
 import { laterStamp } from "@/lib/sitemap-entries";
+import { fiscalAnswersFromOns } from "@/lib/fiscal-answers";
 import { formatBillions, formatDateLong, formatGbpFromMillions, formatMonthLong, formatPercent, formatRelease } from "@/lib/format";
 import { reconcileSignedDisplay } from "@/lib/display-rounding";
 import { SITE_URL } from "@/lib/site";
@@ -83,6 +85,8 @@ export default async function DebtPage() {
       <JumpTo
         links={[
           { href: "#answer", label: "The debt" },
+          { href: "#answers", label: "Debt and deficit" },
+          { href: "#by-year", label: "By year" },
           ...(interestShare ? [{ href: "#interest", label: "Debt interest" }] : []),
           { href: "#ratio", label: "Share of GDP" },
           { href: "#yields", label: "Bank Rate and yields" },
@@ -95,18 +99,27 @@ export default async function DebtPage() {
         lede={
           <>
             <p id="answer">{debtCite}</p>
-            <p className="mt-2">
-              Public sector net debt and central government net interest come from the ONS. Bank Rate and gilt yields come from the Bank of England. Gilts in issue come from the UK Debt Management Office. Borrowing, which adds to the debt, is on{" "}
-              <Link className="underline decoration-neutral-500 underline-offset-4" href="/borrowing">
-                UK government borrowing
-              </Link>
-              .
-            </p>
           </>
         }
       />
-      <StoryStepper current="/debt" />
+      {ons ? <FiscalAnswerBoard answers={fiscalAnswersFromOns(ons.data)} emphasis="debt" /> : null}
+      <p className="mb-6 max-w-[68ch] text-sm leading-6 text-neutral-800 dark:text-neutral-200">
+        Public sector net debt and central government net interest come from the ONS. Bank Rate and gilt yields come from the Bank of England. Gilts in issue come from the UK Debt Management Office. Borrowing, which adds to the debt, is on{" "}
+        <Link className="underline decoration-neutral-500 underline-offset-4" href="/borrowing">
+          UK government borrowing
+        </Link>
+        . Debt interest is on{" "}
+        <Link className="underline decoration-neutral-500 underline-offset-4" href="/debt/interest">
+          debt interest
+        </Link>
+        . The OBR path is on{" "}
+        <Link className="underline decoration-neutral-500 underline-offset-4" href="/forecasts">
+          forecasts
+        </Link>
+        .
+      </p>
       <CiteShare sentence={debtCite} citation={`${debtCite} Source: Office for National Statistics, KSE6, HF6X, NMFX, JW2O. Via budget.vahaah.com/debt.`} url={`${SITE_URL}/debt`} />
+      <StoryStepper current="/debt" />
       {balance ? (
         <section className="mt-6 border border-neutral-200 p-6 dark:border-neutral-800" data-balanced={balance.balanced ? "true" : "false"}>
           <h2 className="text-sm font-medium">Why debt is not the same as borrowing</h2>
@@ -267,6 +280,8 @@ export default async function DebtPage() {
       <RelatedPages
         links={[
           { href: "/borrowing", label: "UK government borrowing" },
+          { href: "/debt/interest", label: "UK debt interest" },
+          { href: "/forecasts", label: "OBR forecast" },
           { href: "/spending", label: "What the UK government spends on" },
         ]}
       />

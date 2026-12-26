@@ -24,7 +24,7 @@ import {
 } from "@/components/story-sections";
 import { eventLabel, financialYearOf } from "@/lib/budgets/events";
 import { formatDateLong } from "@/lib/format";
-import { cardVersion, explainedSentence } from "@/lib/headlines";
+import { cardVersion, explainedBorrowingFigures, explainedMetaDescription, explainedSentence } from "@/lib/headlines";
 import { pageMeta } from "@/lib/meta";
 import { laterStamp } from "@/lib/sitemap-entries";
 import { rhdiByDecade } from "@/lib/rhdi-decades";
@@ -47,20 +47,29 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const story = await latestStory();
   const label = story && story.event.slug === slug ? eventLabel(story.event) : "Budget";
+  const fy = story && story.event.slug === slug ? financialYearOf(story.event.date) : null;
+  const figures =
+    story && fy
+      ? explainedBorrowingFigures({
+          fy,
+          psnb: story.efo.psnb?.points.find((point) => point.period === fy),
+          central: story.efo.central,
+        })
+      : null;
   const sentence =
-    story && story.event.slug === slug
+    story && story.event.slug === slug && fy
       ? explainedSentence({
           currentLabel: story.efo.currentLabel,
           previousLabel: story.efo.previousLabel,
-          fy: financialYearOf(story.event.date),
-          current: story.efo.psnb?.points.find((point) => point.period === financialYearOf(story.event.date))?.current ?? null,
-          previous: story.efo.psnb?.points.find((point) => point.period === financialYearOf(story.event.date))?.previous ?? null,
+          fy,
+          current: figures?.current ?? null,
+          previous: figures?.previous ?? null,
           date: story.event.date,
         })
       : null;
   return pageMeta({
     title: `UK ${label} explained`,
-    description: sentence ?? `What ${label} means: the OBR forecast for growth, prices, incomes, borrowing, tax and debt, against the previous forecast.`,
+    description: sentence ? explainedMetaDescription(label, sentence) : `What ${label} means: the OBR forecast for growth, prices, incomes, borrowing, tax and debt, against the previous forecast.`,
     path: `/budgets/${slug}/explained`,
     og: {
       kicker: "Budgets",
@@ -81,14 +90,18 @@ export default async function ExplainedPage({ params }: { params: Promise<{ slug
   const path = `/budgets/${slug}/explained`;
   const parents = [{ href: "/budgets", label: "Budgets" }, { href: `/budgets/${slug}`, label }];
   const fy = financialYearOf(event.date);
-  const psnb = efo.psnb?.points.find((point) => point.period === fy);
+  const figures = explainedBorrowingFigures({
+    fy,
+    psnb: efo.psnb?.points.find((point) => point.period === fy),
+    central: efo.central,
+  });
   const headline = `UK ${label} explained`;
   const answer = explainedSentence({
     currentLabel: efo.currentLabel,
     previousLabel: efo.previousLabel,
     fy,
-    current: psnb?.current ?? null,
-    previous: psnb?.previous ?? null,
+    current: figures.current,
+    previous: figures.previous,
     date: event.date,
   });
   const [events, pricesLoaded, pesaLoaded, ofgemLoaded] = await Promise.all([storyEvents(), readSnapshot("ons-prices"), readSnapshot("pesa"), readSnapshot("ofgem-cap")]);
@@ -117,6 +130,25 @@ export default async function ExplainedPage({ params }: { params: Promise<{ slug
         <div className="mt-3"><StoryStepper current={path} /></div>
         <p className="mt-3 text-base text-neutral-900 dark:text-neutral-100">
           {answer} {formatDateLong(event.date)} · {event.chancellor}.
+        </p>
+        <p className="mt-3 text-sm text-neutral-800 dark:text-neutral-200">
+          Tax changes from 6 April 2027 are on{" "}
+          <Link className="underline decoration-neutral-500 underline-offset-4" href="/taxes/april-2027">
+            April 2027 tax changes
+          </Link>
+          . The latest OBR forecast is on{" "}
+          <Link className="underline decoration-neutral-500 underline-offset-4" href="/forecasts">
+            forecasts
+          </Link>
+          . Spending is on{" "}
+          <Link className="underline decoration-neutral-500 underline-offset-4" href="/spending">
+            UK government spending
+          </Link>
+          . The debt stock is on{" "}
+          <Link className="underline decoration-neutral-500 underline-offset-4" href="/debt">
+            UK national debt
+          </Link>
+          .
         </p>
       </header>
       <ChapterBar

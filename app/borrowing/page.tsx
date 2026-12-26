@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { CiteShare } from "@/components/cite-share";
+import { FiscalAnswerBoard } from "@/components/fiscal-answers";
 import { JumpTo } from "@/components/jump-to";
 import { TopicStory } from "@/components/topic-story";
 import { StoryStepper } from "@/components/story-stepper";
@@ -9,7 +10,8 @@ import { RelatedPages } from "@/components/related-pages";
 import { WhenVisible } from "@/components/when-visible";
 import { Breadcrumb, ChartFrame, DataTable, breadcrumbJsonLd, datasetJsonLd, EmptySource, JsonLd, PageIntro, SourceNote } from "@/components/blocks";
 import { fiscalMarkers } from "@/lib/budgets/markers";
-import { formatDateLong, formatGbpFromMillions, formatMonth, formatMonthLong, previousFinancialYear } from "@/lib/format";
+import { borrowingLeadSentence, deficitLeadSentence, fiscalAnswersFromOns } from "@/lib/fiscal-answers";
+import { formatDateLong, formatGbpFromMillions, formatMonth, previousFinancialYear } from "@/lib/format";
 import { pageMeta } from "@/lib/meta";
 import { PAGE_COPY } from "@/lib/page-copy";
 import { shareCard } from "@/lib/share-card";
@@ -36,11 +38,12 @@ export default async function BorrowingPage() {
   const meta = SOURCES["ons-psf"];
   if (!snapshot) return <EmptySource name="ONS borrowing" />;
   const fy = snapshot.data.financialYear;
-  const sign = snapshot.data.bulletinSign;
-  const answer =
-    fy && sign.financialYearBorrowing != null
-      ? `Public sector net borrowing in the financial year ${fy.year} to date (April to ${formatMonthLong(fy.through)}) was ${formatGbpFromMillions(sign.financialYearBorrowing)}. In the same months of the previous financial year it was ${sign.previousFinancialYearBorrowing == null ? "not available" : formatGbpFromMillions(sign.previousFinancialYearBorrowing)}.`
-      : "Monthly public sector net borrowing, excluding public sector banks.";
+  const answers = fiscalAnswersFromOns(snapshot.data);
+  const deficit = deficitLeadSentence(answers);
+  const borrowingAnswer = borrowingLeadSentence(answers);
+  const answer = borrowingAnswer
+    ? `${borrowingAnswer}${deficit ? ` ${deficit}` : ""}`
+    : "Monthly public sector net borrowing, excluding public sector banks.";
   const source = (
     <SourceNote
       publisher={meta.publisher}
@@ -71,6 +74,8 @@ export default async function BorrowingPage() {
       <JumpTo
         links={[
           { href: "#answer", label: "So far this year" },
+          { href: "#answers", label: "Debt and deficit" },
+          { href: "#by-year", label: "By year" },
           { href: "#by-month", label: "By month" },
           { href: "#so-far", label: "Running total" },
           { href: "#forecast", label: "Latest forecast" },
@@ -82,24 +87,29 @@ export default async function BorrowingPage() {
         lede={
           <>
             <p id="answer">{answer}</p>
-            <p className="mt-2">
-              Borrowing is the gap between what the public sector spends and what it receives. Figures are revised in later releases. The running total adds to{" "}
-              <a className="underline decoration-neutral-500 underline-offset-4" href="/debt">
-                net debt
-              </a>
-              . Comparison with a forecast is on{" "}
-              <a className="underline decoration-neutral-500 underline-offset-4" href="/forecasts">
-                forecasts
-              </a>
-              , and how past forecasts turned out is on{" "}
-              <Link className="underline decoration-neutral-500 underline-offset-4" href="/budgets">
-                Budgets
-              </Link>
-              .
-            </p>
           </>
         }
       />
+      <FiscalAnswerBoard answers={answers} emphasis="borrowing" />
+      <p className="mb-6 max-w-[68ch] text-sm leading-6 text-neutral-800 dark:text-neutral-200">
+        Borrowing is the gap between what the public sector spends and what it receives. Figures are revised in later releases. The running total adds to{" "}
+        <Link className="underline decoration-neutral-500 underline-offset-4" href="/debt">
+          net debt
+        </Link>
+        . Comparison with a forecast is on{" "}
+        <Link className="underline decoration-neutral-500 underline-offset-4" href="/forecasts">
+          forecasts
+        </Link>
+        , and how past forecasts turned out is on{" "}
+        <Link className="underline decoration-neutral-500 underline-offset-4" href="/budgets">
+          Budgets
+        </Link>
+        . Debt interest is on{" "}
+        <Link className="underline decoration-neutral-500 underline-offset-4" href="/debt/interest">
+          debt interest
+        </Link>
+        .
+      </p>
       <CiteShare
         sentence={answer}
         citation={`${answer} Source: ${meta.publisher}, J5II, published ${formatDateLong(snapshot.releaseDate)}. Via budget.vahaah.com/borrowing.`}
@@ -145,6 +155,7 @@ export default async function BorrowingPage() {
       <RelatedPages
         links={[
           { href: "/debt", label: "UK national debt" },
+          { href: "/debt/interest", label: "UK debt interest" },
           { href: "/forecasts", label: "OBR forecast" },
           { href: "/budgets", label: "Budgets" },
         ]}
