@@ -1,13 +1,13 @@
 name: indexnow
 
-# Changed URLs after a successful production deploy of main.
+# Manual IndexNow submit. Production deploys ping IndexNow on server boot.
+# A new snapshot also pings IndexNow from the source workflow.
 # workflow_dispatch with "all" submits every sitemap URL.
 # The checkpoint is the previous successful run's indexnow-marker artifact.
 # A missing artifact submits every URL that has a lastmod.
 # Do not echo INDEXNOW_KEY. GitHub masks the secret; the script logs a count only.
 
 on:
-  deployment_status:
   workflow_dispatch:
     inputs:
       all:
@@ -24,18 +24,6 @@ concurrency:
 
 jobs:
   submit:
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (
-        github.event_name == 'deployment_status' &&
-        github.event.deployment_status.state == 'success' &&
-        (
-          github.event.deployment_status.environment == 'Production' ||
-          github.event.deployment_status.environment == 'production' ||
-          github.event.deployment.environment == 'Production' ||
-          github.event.deployment.environment == 'production'
-        )
-      )
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -43,43 +31,12 @@ jobs:
       actions: write
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.deployment.sha || github.sha }}
-      - name: Confirm the deployment is on main
-        id: main
-        if: github.event_name == 'deployment_status'
-        env:
-          DEPLOY_REF: ${{ github.event.deployment.ref }}
-          DEPLOY_SHA: ${{ github.event.deployment.sha }}
-        run: |
-          set -euo pipefail
-          ref="${DEPLOY_REF}"
-          sha="${DEPLOY_SHA}"
-          on_main=false
-          if [ "$ref" = "main" ] || [ "$ref" = "refs/heads/main" ]; then
-            on_main=true
-          else
-            if [ -z "$sha" ]; then
-              sha="$ref"
-            fi
-            git fetch --no-tags origin main
-            if git merge-base --is-ancestor "$sha" origin/main; then
-              on_main=true
-            fi
-          fi
-          echo "on_main=${on_main}" >> "$GITHUB_OUTPUT"
-          if [ "$on_main" != "true" ]; then
-            echo "deployment is not on main"
-          fi
       - uses: actions/setup-node@v7
-        if: github.event_name == 'workflow_dispatch' || steps.main.outputs.on_main == 'true'
         with:
           node-version: "22"
           cache: npm
       - run: npm ci
-        if: github.event_name == 'workflow_dispatch' || steps.main.outputs.on_main == 'true'
       - name: Restore the IndexNow marker
-        if: github.event_name == 'workflow_dispatch' || steps.main.outputs.on_main == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -108,22 +65,14 @@ jobs:
           if [ ! -f artifacts/indexnow-marker.json ]; then
             echo "marker: none"
           fi
-      - name: Submit changed URLs
-        if: github.event_name == 'deployment_status' && steps.main.outputs.on_main == 'true'
-        env:
-          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
-          INDEXNOW_HOST: budget.vahaah.com
-          INDEXNOW_MARKER: artifacts/indexnow-marker.json
-        run: npm run indexnow
-      - name: Submit every URL
-        if: github.event_name == 'workflow_dispatch'
+      - name: Submit sitemap URLs
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
           INDEXNOW_HOST: budget.vahaah.com
           INDEXNOW_MARKER: artifacts/indexnow-marker.json
         run: npm run indexnow -- ${{ inputs.all && '--all' || '' }}
       - name: Upload the IndexNow marker
-        if: success() && (github.event_name == 'workflow_dispatch' || steps.main.outputs.on_main == 'true')
+        if: success()
         uses: actions/upload-artifact@v7
         with:
           name: indexnow-marker

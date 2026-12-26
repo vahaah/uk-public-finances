@@ -16,9 +16,10 @@ import {
   runPesa,
   runOfgem,
   runPrices,
+  runTaxRates,
+  reportHealthStep,
 } from "@/lib/workflows/steps";
 import type { SourceId } from "@/lib/schema";
-import { reportHealthStep } from "@/lib/sentry-cron";
 
 type Input = { force?: boolean };
 type Runner = (force: boolean) => Promise<Record<string, unknown>>;
@@ -56,6 +57,7 @@ const DAILY_RUNS: { sourceId: SourceId; run: Runner }[] = [
   { sourceId: "pesa", run: runPesa },
   { sourceId: "hmrc-income-tax", run: runIncomeTax },
   { sourceId: "hmrc-income-percentiles", run: runIncomePercentiles },
+  { sourceId: "hmt-tax-rates", run: runTaxRates },
   { sourceId: "boe-yields", run: runBoe },
   { sourceId: "dmo-gilts", run: runDmo },
   { sourceId: "obr-databank", run: runObr },
@@ -102,6 +104,11 @@ export async function incomeTaxWorkflow(input: Input): Promise<Record<string, un
 export async function incomePercentilesWorkflow(input: Input): Promise<Record<string, unknown>> {
   "use workflow";
   return runAndReport("hmrc-income-percentiles", runIncomePercentiles, Boolean(input.force));
+}
+
+export async function taxRatesWorkflow(input: Input): Promise<Record<string, unknown>> {
+  "use workflow";
+  return runAndReport("hmt-tax-rates", runTaxRates, Boolean(input.force));
 }
 
 export async function boeYieldsWorkflow(input: Input): Promise<Record<string, unknown>> {

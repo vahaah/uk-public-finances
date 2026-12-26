@@ -66,4 +66,4 @@ Production deploys from `main` on Vercel (project `uk-public-finances`, team Com
 
 To cut a release: `git tag vX.Y.Z && git push origin vX.Y.Z`. The `release` workflow creates a GitHub Release with generated notes.
 
-A production deploy runs the `indexnow` workflow for sitemap URLs whose `lastmod` changed. A new snapshot also pings IndexNow from the source workflow. Run the workflow by hand with "all" only for a full resubmit. The key stays in `INDEXNOW_KEY` and is not printed.
+A production deploy pings IndexNow on server boot for sitemap URLs whose `lastmod` changed. A new snapshot also pings IndexNow from the source workflow. Run the `indexnow` workflow by hand with "all" only for a full resubmit. The key stays in `INDEXNOW_KEY` and is not printed.

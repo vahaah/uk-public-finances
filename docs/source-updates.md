@@ -27,6 +27,7 @@ Times are Europe/London. Vercel cron is UTC, so each slot is scheduled at both c
 | HMRC receipts | GOV.UK Content API for `/government/statistics/hmrc-tax-and-nics-receipts-for-the-uk`. The spreadsheet is the ODS attachment whose name matches the receipts table. `public_updated_at` is the publication. | `hmrc-receipts@` that timestamp |
 | HMRC income tax | The income-tax statistics collection. The publication whose path starts `income-tax-liabilities-statistics-`. Tables 2.1 and 2.4. | `hmrc-income-tax@` `public_updated_at` |
 | HMRC income percentiles | The Content API pages for Table 3.1a and Table 2.4. Each spreadsheet URL comes from that page. | Composite id from both `public_updated_at` values and the content hash |
+| HM Treasury tax rates | Content API HTML for Budget 2026 Annex A, OOTLAR, and the HMRC notes on savings and property rates, unused-pension Inheritance Tax, Self Assessment deadlines, the Trading Allowance, Business Asset Disposal Relief, Founders' Relief and the Pension Tax Allowance. A publication path is followed to its HTML child. | `hmt-tax-rates@` the Annex A date |
 | HM Treasury PESA | GOV.UK search for the national statistics whose path starts `public-expenditure-statistical-analyses-`. Chapter 4 sheet `4_2` and chapter 6 sheet `6_1`. The attachment URL comes from the Content API. The snapshot also holds the GDP deflators, the independent-forecast comparison and DfE funding per pupil, each with its own publication date. | `pesa@` the PESA date, plus `deflators@`, `forecasts@` and `dfe@`, plus the content hash. The envelope date stays the PESA publication. |
 | DMO gilts | `GetSalesData` on dmo.gov.uk. `LastUpdated` is the publication. | `dmo-gilts@` that timestamp |
 | Bank of England | IADB CSV for `IUDBEDR` and `IUDMNPY`. The release date is the latest observation date. | `boe-yields@` that date |
@@ -39,6 +40,6 @@ GOV.UK attachment hosts are not hard-coded. The search or collection picks the p
 
 ## IndexNow
 
-A production server also calls `submitIndexNowOnBoot` once, because GitHub `deployment_status` has not been a reliable trigger. That ping uses the sitemap and a Blob marker, and it does not print `INDEXNOW_KEY`.
+A production server calls `submitIndexNowOnBoot` once. That ping uses the sitemap and a Blob marker, and it does not print `INDEXNOW_KEY`. A new snapshot also pings IndexNow from the source workflow.
 
-Production deploys of `main` still run `.github/workflows/indexnow.yml`. It restores the marker from the last successful run, reads the live sitemap, and submits URLs whose `lastmod` changed. A manual run with "all" submits every sitemap URL. `INDEXNOW_KEY` is a GitHub Actions secret and a Vercel env var. The workflow and the scripts do not print it.
+`.github/workflows/indexnow.yml` is a manual `workflow_dispatch` run. It restores the marker from the last successful run, reads the live sitemap, and submits URLs whose `lastmod` changed. A manual run with "all" submits every sitemap URL. `INDEXNOW_KEY` is a GitHub Actions secret and a Vercel env var. The workflow and the scripts do not print it.
