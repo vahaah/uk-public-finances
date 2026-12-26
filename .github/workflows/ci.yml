@@ -49,6 +49,7 @@ jobs:
         if: steps.playwright-cache.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
       - run: npm run build
+      - run: npm run check-workflow-bundle
       - run: npm run test:e2e
         env:
           CI: "1"

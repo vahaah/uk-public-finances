@@ -15,10 +15,16 @@ import {
 } from "@/lib/schema";
 import { SOURCES } from "@/lib/site";
 
-const ROOT = process.cwd();
+/** Lazy so a workflow sandbox that lacks `process.cwd` does not crash at import time. */
+function repoRoot(): string {
+  if (typeof process.cwd !== "function") {
+    throw new Error("process.cwd is not available in this runtime");
+  }
+  return process.cwd();
+}
 
 export function fixturePath(sourceId: SourceId): string {
-  return path.join(ROOT, "fixtures", "snapshots", `${sourceId}.json`);
+  return path.join(repoRoot(), "fixtures", "snapshots", `${sourceId}.json`);
 }
 
 export async function readSnapshot(sourceId: SourceId): Promise<{

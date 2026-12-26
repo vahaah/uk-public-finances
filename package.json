@@ -17,6 +17,7 @@
     "test:a11y": "playwright test --project=a11y",
     "fixtures": "tsx scripts/build-snapshots.ts",
     "publish-check": "tsx scripts/publish-check.ts",
+    "check-workflow-bundle": "tsx scripts/check-workflow-bundle.ts",
     "indexnow": "tsx scripts/indexnow.ts"
   },
   "dependencies": {

@@ -15,6 +15,17 @@ export const GOVUK_PATHS = {
   independentCollection: "/government/collections/data-forecasts",
   independentPrefix: "/government/statistics/forecasts-for-the-uk-economy-",
   deflatorsPrefix: "/government/statistics/gdp-deflators-at-market-prices-and-money-gdp-",
+  annexA: "/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances",
+  ootlar: "/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/budget-2026-overview-of-tax-legislation-and-rates-ootlar",
+  savingsProperty: "/government/publications/income-tax-changes-to-tax-rates-for-property-and-savings-income/income-tax-changes-to-tax-rates-for-property-and-savings-income",
+  pensionsIht: "/government/publications/inheritance-tax-unused-pension-funds-and-death-benefits/inheritance-tax-unused-pension-funds-and-death-benefits",
+  pensionsTechnical: "/government/publications/inheritance-tax-on-pensions-technical-note-3",
+  selfAssessmentDeadlines: "/self-assessment-tax-returns/deadlines",
+  tradingAllowance: "/government/publications/income-tax-increasing-the-trading-allowance",
+  badrLimit: "/government/publications/capital-gains-tax-reduction-in-the-business-asset-disposal-relief-lifetime-limit",
+  foundersRelief: "/government/publications/capital-gains-tax-introduction-of-a-founder-relief",
+  pensionTaxAllowance: "/government/publications/income-tax-reduction-for-eligible-pensioners",
+  budget2026: "/government/publications/budget-2026-document",
 } as const;
 
 export type GovukAttachment = {
@@ -28,8 +39,16 @@ export type GovukContent = {
   title?: string;
   base_path?: string;
   document_type?: string;
+  schema_name?: string;
   public_updated_at?: string;
-  details?: { attachments?: GovukAttachment[] };
+  details?: {
+    attachments?: GovukAttachment[];
+    body?: string;
+    parts?: { slug?: string; title?: string; body?: string }[];
+  };
+  links?: {
+    children?: { base_path?: string; title?: string; schema_name?: string }[];
+  };
 };
 
 export type GovukSearchHit = {
