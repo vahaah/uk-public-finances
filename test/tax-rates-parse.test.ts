@@ -55,4 +55,37 @@ describe("April 2027 tax rates parser", () => {
     expect(data.selfAssessment.onlineDeadline).toBe("2027-01-31");
     expect(data.annexUpdated).toBe("2026-11-05");
   });
+
+  it("keeps the 2025-26 filing dates when the Self Assessment guide rolls forward", () => {
+    const rolled = page("self-assessment");
+    rolled.body = rolled.body
+      .replaceAll("31 October 2026", "31 October 2027")
+      .replaceAll("31 January 2027", "31 January 2028")
+      .replaceAll("30 December 2026", "30 December 2027");
+    const data = parseTaxRates({
+      annexA: page("annex-a"),
+      ootlar: page("ootlar"),
+      savingsProperty: page("savings-property"),
+      pensionsIht: page("pensions-iht"),
+      pensionsTechnical: page("pensions-technical"),
+      selfAssessment: rolled,
+      tradingAllowance: page("trading-allowance"),
+      badr: page("badr"),
+      founders: page("founders"),
+      pta: page("pta"),
+      budget2026: {
+        title: "Budget 2026",
+        base_path: "/government/publications/budget-2026-document",
+        public_updated_at: "2026-10-28T13:30:00+00:00",
+        body: "Budget 2026",
+      },
+    });
+    expect(data.selfAssessment).toEqual({
+      taxYear: "2025-26",
+      onlineDeadline: "2027-01-31",
+      paperDeadline: "2026-10-31",
+      taxCodeDeadline: "2026-12-30",
+    });
+    expect(data.incomeTax.savingsRates.y202728.basic).toBe(24);
+  });
 });

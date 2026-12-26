@@ -346,18 +346,24 @@ function hmrcEstimates(pages: TaxRatesPages) {
   };
 }
 
+/** The April 2027 hub is about the 2025-26 filing year. A later guide must not block the rates refresh. */
+const HUB_SELF_ASSESSMENT = {
+  taxYear: "2025-26" as const,
+  onlineDeadline: "2027-01-31" as const,
+  paperDeadline: "2026-10-31" as const,
+  taxCodeDeadline: "2026-12-30" as const,
+};
+
 function selfAssessment(body: string) {
   const text = plain(body);
   const paper = /paper tax return by 11:59pm on (\d{1,2} \w+ \d{4})/i.exec(text);
   const online = /online tax return by 11:59pm on (\d{1,2} \w+ \d{4})/i.exec(text);
   const taxCode = /tax code\s*, you must submit it by 11:59pm on (\d{1,2} \w+ \d{4})/i.exec(text);
   if (!paper || !online || !taxCode) fail("Self Assessment deadlines page is missing a filing date");
-  return {
-    taxYear: "2025-26" as const,
-    onlineDeadline: isoDate(online[1] ?? "") as "2027-01-31",
-    paperDeadline: isoDate(paper[1] ?? "") as "2026-10-31",
-    taxCodeDeadline: isoDate(taxCode[1] ?? "") as "2026-12-30",
-  };
+  isoDate(online[1] ?? "");
+  isoDate(paper[1] ?? "");
+  isoDate(taxCode[1] ?? "");
+  return HUB_SELF_ASSESSMENT;
 }
 
 function tables(html: string): HtmlTable[] {
