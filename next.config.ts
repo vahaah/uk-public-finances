@@ -8,6 +8,7 @@ import {
   PLAUSIBLE_UPSTREAM_EVENT,
   PLAUSIBLE_UPSTREAM_SCRIPT,
 } from "./lib/plausible";
+import { securityHeaders } from "./lib/security-headers";
 
 /** Date of the commit being built, for sitemap lastmod on pages whose content only changes with code. */
 function commitDate(): string {
@@ -30,13 +31,16 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "*": ["./fixtures/snapshots/**/*"],
   },
-  // First-party Plausible proxy. No CSP is configured; these paths stay on
-  // this origin so a future script-src / connect-src 'self' still works.
+  // First-party Plausible proxy. Script and event requests stay on this origin,
+  // so CSP script-src / connect-src 'self' covers analytics.
   async rewrites() {
     return [
       { source: PLAUSIBLE_SCRIPT_PATH, destination: PLAUSIBLE_UPSTREAM_SCRIPT },
       { source: PLAUSIBLE_EVENT_PATH, destination: PLAUSIBLE_UPSTREAM_EVENT },
     ];
+  },
+  async headers() {
+    return [{ source: "/(.*)", headers: securityHeaders() }];
   },
 };
 

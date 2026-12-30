@@ -1,6 +1,6 @@
 import { StoryFigure } from "@/components/story-figure";
 import { CompareBars, LongRunLine, MultiLine, RangeCompare, SignedBars, StackedBars, VintagesLine } from "@/components/lazy-charts";
-import { formatUnit } from "@/lib/story-format";
+import { debtVsOutturnTakeaway, formatUnit } from "@/lib/story-format";
 import type { RhdiDecade } from "@/lib/rhdi-decades";
 import { financialYearOf } from "@/lib/budgets/events";
 import { efoSourceTitle, OBR_SOURCE, SERIES_META, type EfoData, type EventCompare } from "@/lib/story";
@@ -274,7 +274,17 @@ export function DebtVsOutturnFigure({ efo, path }: Props) {
       path={path}
       title={gap != null && gap !== 0 && firstVintage ? `Debt came in ${gap < 0 ? "below" : "above"} the ${firstVintage} forecast` : "Debt forecasts and what happened"}
       subtitle="Debt as a share of GDP: past OBR forecasts against the outturn, as shown in the OBR Forecast evaluation report."
-      takeaway={lastOut && firstVintage ? `For ${lastOut.period}, debt was ${formatUnit(lastOut.outturn, "pctGdp")} of GDP. The ${firstVintage} forecast was ${formatUnit(firstForecast, "pctGdp")}${gap != null && gap !== 0 ? `, an ${gap < 0 ? "over" : "under"}-forecast of ${Math.abs(gap).toFixed(1)} percentage points` : ""}.` : "Past debt forecasts against outturn."}
+      takeaway={
+        lastOut && firstVintage
+          ? debtVsOutturnTakeaway({
+              period: lastOut.period,
+              outturn: lastOut.outturn,
+              vintage: firstVintage,
+              forecast: firstForecast,
+              gap,
+            })
+          : "Past debt forecasts against outturn."
+      }
       csv={{ header: ["period", ...data.vintages.map((vintage) => `${vintage} forecast`), "outturn"], rows: data.points.map((point) => [point.period, ...point.values, point.outturn]) }}
       source={{ ...OBR_SOURCE, title: "Forecast evaluation report: charts and tables, chart 'Debt as a share of GDP'", releaseDate: null }}
     >

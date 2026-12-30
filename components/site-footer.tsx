@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { LogoMark } from "@/components/logo";
 import { latestBudgetNav } from "@/lib/nav-event";
+import { FEEDBACK_LABEL, FEEDBACK_URL } from "@/lib/site";
 import { siteNav } from "@/lib/site-nav";
 
 export async function SiteFooter() {
@@ -29,6 +30,9 @@ export async function SiteFooter() {
         ))}
       </div>
       <div className="mx-auto flex max-w-6xl flex-col items-start gap-2 px-4 py-6 text-[13px] text-neutral-900 md:flex-row md:flex-wrap md:gap-x-4 dark:text-neutral-100">
+        <a href={FEEDBACK_URL} className="underline decoration-neutral-400 underline-offset-4">
+          {FEEDBACK_LABEL}
+        </a>
         <a href="/llms.txt" className="underline decoration-neutral-400 underline-offset-4">
           llms.txt
         </a>

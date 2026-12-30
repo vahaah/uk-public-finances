@@ -14,7 +14,9 @@ import {
   explainedSentence,
   forecastsMetaDescription,
   homeCard,
+  receiptsMetaDescription,
   receiptsSentence,
+  taxpayersMetaDescription,
   spendingBreakdownSentence,
   spendingCard,
   spendingSentence,
@@ -60,6 +62,10 @@ describe("live headlines", () => {
 
   it("states HMRC and PESA totals without inventing a personal split", () => {
     expect(receiptsSentence("2025-26", 937763)).toBe("HMRC received £937.8bn in tax and National Insurance in 2025-26.");
+    expect(receiptsMetaDescription("2025-26", 937763).length).toBeGreaterThanOrEqual(120);
+    expect(receiptsMetaDescription("2025-26", 937763).length).toBeLessThanOrEqual(DESCRIPTION_MAX);
+    expect(taxpayersMetaDescription(40.8, "2026-27", 26.6).length).toBeGreaterThanOrEqual(120);
+    expect(taxpayersMetaDescription(40.8, "2026-27", 26.6).length).toBeLessThanOrEqual(DESCRIPTION_MAX);
     expect(spendingSentence("2025-26", 1227.6, 1360.1)).toBe(
       "In 2025-26, public spending on services was £1,227.6bn and total managed expenditure was £1,360.1bn.",
     );
