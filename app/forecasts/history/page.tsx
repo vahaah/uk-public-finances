@@ -70,6 +70,7 @@ export default async function ForecastHistoryPage() {
             <section key={item.name} id={anchor(item.name)} className="mt-6 scroll-mt-28">
               <h2 className="text-sm font-medium">{item.name}</h2>
               <DataTable
+                caption={`${item.name}, ${item.points[0]?.year ?? ""} to ${item.points.at(-1)?.year ?? ""}, Office for Budget Responsibility`}
                 columns={["Financial year", "Outturn", "Forecast"]}
                 rows={item.points.map((point) => [
                   point.year,

@@ -65,7 +65,9 @@ export default async function DataHealthPage() {
               <p className="font-medium">{SOURCES[source.source].title}</p>
               <p className="text-sm text-neutral-700 dark:text-neutral-300">
                 {SOURCES[source.source].publisher}
-                {` · stale after ${Math.round(source.staleAfterMs / 86_400_000)} days`}
+                {source.source === "boe-yields"
+                  ? " · stale after 5 UK business days"
+                  : ` · stale after ${Math.round(source.staleAfterMs / 86_400_000)} days`}
                 {source.validationError ? " · Latest file could not be read" : ""}
                 {source.usingLastGood ? " · showing the previous release" : ""}
               </p>

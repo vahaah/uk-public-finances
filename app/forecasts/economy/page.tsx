@@ -106,6 +106,7 @@ export default async function EconomyForecastPage() {
           </div>
           <Disclosure summary="Show the forecast table">
             <DataTable
+              caption={`GDP growth, CPI inflation, unemployment and public sector net borrowing, ${central.gdp[0]?.period ?? ""} to ${central.gdp.at(-1)?.period ?? ""}, ${central.currentLabel}, Office for Budget Responsibility`}
               columns={["Year", "GDP growth", "CPI inflation", "Unemployment", "Borrowing"]}
               rows={central.gdp.map((point) => {
                 const cpi = central.cpi.find((item) => item.period === point.period)?.value;

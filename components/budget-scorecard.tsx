@@ -11,7 +11,7 @@ export function BudgetScorecard({ rows, ruleLabel }: { rows: YearAheadComparison
   return (
     <div>
       <ScorecardControls />
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Year-ahead borrowing forecast and outturn for each fiscal event">
         <table className="w-full min-w-[720px] text-sm tabular-nums">
           <caption className="sr-only">Year-ahead borrowing forecast and outturn for each fiscal event</caption>
           <thead>

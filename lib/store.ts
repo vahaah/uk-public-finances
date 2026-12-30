@@ -14,6 +14,7 @@ import {
   SOURCE_IDS,
 } from "@/lib/schema";
 import { SOURCES } from "@/lib/site";
+import { boeYieldsAreStale } from "@/lib/uk-business-days";
 
 /** Lazy so a workflow sandbox that lacks `process.cwd` does not crash at import time. */
 function repoRoot(): string {
@@ -138,7 +139,10 @@ function toHealthSource(
   }
   const reference = loaded.snapshot.releaseDate ?? loaded.snapshot.retrievedAt;
   const age = now.getTime() - new Date(reference).getTime();
-  const stale = Number.isFinite(age) && age > SOURCES[source].staleAfterMs;
+  const stale =
+    source === "boe-yields"
+      ? boeYieldsAreStale(reference, now)
+      : Number.isFinite(age) && age > SOURCES[source].staleAfterMs;
   // The daily run writes the journal on every check. A journal older than this means the update step itself has stopped running or is crashing.
   const checkedAge = journal?.checkedAt ? now.getTime() - new Date(journal.checkedAt).getTime() : Number.NaN;
   const notRefreshing = Number.isFinite(checkedAge) && checkedAge > UPDATE_STOPPED_AFTER_MS;

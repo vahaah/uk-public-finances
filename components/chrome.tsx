@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -7,12 +8,13 @@ import { Dialog, DialogBackdrop, DialogContent, DialogTitle, DialogTrigger } fro
 import { useShortcut, useShortcutHint } from "@ui-sdk/react/shortcuts";
 import { Toggle } from "@ui-sdk/react/toggle";
 
-import { CommandPalette } from "@/components/command-palette";
 import { LogoMark } from "@/components/logo";
 import { MenuLinks, PrimaryNav } from "@/components/site-nav";
 import { prefetchCommandIndex } from "@/lib/command-prefetch";
 import { SITE_NAME } from "@/lib/site";
 import type { NavLink } from "@/lib/site-nav";
+
+const CommandPalette = dynamic(() => import("@/components/command-palette").then((mod) => mod.CommandPalette), { ssr: false });
 
 export function ThemeScript() {
   return (

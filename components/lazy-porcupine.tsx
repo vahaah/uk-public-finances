@@ -39,7 +39,7 @@ export function LazyPorcupine() {
         observer.disconnect();
         load();
       },
-      { rootMargin: "800px 0px" },
+      { rootMargin: "200px 0px" },
     );
     observer.observe(node);
     return () => {

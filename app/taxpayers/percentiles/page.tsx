@@ -173,6 +173,7 @@ export default async function PercentilesPage() {
           />
         </WhenVisible>
         <DataTable
+          caption={`Income breakpoints for UK income taxpayers, ${shares.years[0]?.year ?? shares.latestYear} to ${shares.latestYear}, HM Revenue & Customs`}
           columns={["Tax year", "Median", "Top 10%", "Top 5%", "Top 1%", "Basis"]}
           rows={shares.years.map((row) => [
             row.year,

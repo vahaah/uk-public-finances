@@ -142,6 +142,7 @@ export default async function BorrowingPage() {
           ) : null}
           {fy ? (
             <DataTable
+              caption={`Public sector net borrowing excluding public sector banks (J5II), ${fy.year} against ${previousFinancialYear(fy.year)}, Office for National Statistics`}
               columns={["Month", `${fy.year}, £bn`, `${previousFinancialYear(fy.year)}, £bn`]}
               rows={fy.months.map((row) => [
                 formatMonth(row.period),

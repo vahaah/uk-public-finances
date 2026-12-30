@@ -92,6 +92,7 @@ export default async function April2027TaxPage() {
           Annex A lists the main rates for non-savings, non-dividend, non-property income, including employment and pensions. Those main rates apply in England, Wales and Northern Ireland. The Scottish Parliament sets separate rates and bands for Scottish taxpayers on earnings and pensions. From April 2027, property rates are separated from the main rates. In 2026-27, property income is charged at the main rates. Savings rates apply across the UK. Property rates apply in England, Wales and Northern Ireland.
         </p>
         <DataTable
+          caption="Income Tax rates, 2026-27 and 2027-28, HM Treasury"
           columns={["Rate", "2026-27", "2027-28"]}
           rows={[
             ["Main basic rate", formatRate(tax.mainRates.y202627.basic), formatRate(tax.mainRates.y202728.basic)],
@@ -131,6 +132,7 @@ export default async function April2027TaxPage() {
           The Personal Allowance, Marriage Allowance, dividend allowance, Personal Savings Allowance and starting-rate limit for savings are unchanged. Married Couple’s Allowance and Blind Person’s Allowance rise with CPI. The Trading Allowance rises from {formatPounds(tax.tradingAllowance.y202627)} to {formatPounds(tax.tradingAllowance.y202728)}.
         </p>
         <DataTable
+          caption="Income Tax allowances and bands, 2026-27 and 2027-28, HM Treasury"
           columns={["Allowance or band", "2026-27", "2027-28"]}
           rows={[
             ["Personal Allowance", formatPounds(tax.personalAllowance.y202627), formatPounds(tax.personalAllowance.y202728)],
@@ -160,6 +162,7 @@ export default async function April2027TaxPage() {
           Annex A keeps the estate rate at {formatRate(iht.estateRate.y202728)}, the nil-rate band at {formatPounds(iht.nilRateBand.y202728)} and the residence nil-rate band at {formatPounds(iht.residenceNilRateBand.y202728)}. From 6 April 2027, HMRC will bring most unused pension funds and pension death benefits into the estate. Death-in-service benefits from a registered pension scheme stay out of scope. Personal representatives report and pay the tax. They may direct a scheme to withhold {iht.withholdPercent}% of taxable benefits for up to {iht.withholdMonths} months. The withholding rules do not apply to funds under {formatPounds(iht.fundsUnder)}.
         </p>
         <DataTable
+          caption="Inheritance Tax rates, allowances and unused pensions, 2026-27 and 2027-28, HM Treasury and HM Revenue & Customs"
           columns={["Inheritance Tax", "2026-27", "2027-28"]}
           rows={[
             ["Estate rate", formatRate(iht.estateRate.y202627), formatRate(iht.estateRate.y202728)],
@@ -188,6 +191,7 @@ export default async function April2027TaxPage() {
       <section className="mt-10">
         <h2 className="text-sm font-medium">National Insurance, Capital Gains Tax and other 6 April 2027 changes</h2>
         <DataTable
+          caption="National Insurance, Capital Gains Tax and other tax changes, 2026-27 and 2027-28, HM Treasury and HM Revenue & Customs"
           columns={["Item", "2026-27", "2027-28"]}
           rows={[
             ["Class 1 Lower Earnings Limit, weekly", formatPounds(nics.lelWeekly.y202627), formatPounds(nics.lelWeekly.y202728)],
@@ -226,6 +230,7 @@ export default async function April2027TaxPage() {
           Budget 2026 Table 6.1, certified by the Office for Budget Responsibility, scores the further 2 percentage point rise in savings and property rates. A plus figure is extra receipts. HMRC’s note on unused pensions uses the Autumn Budget 2024 costing, also certified by the OBR. These are scorecard effects, not cash receipts.
         </p>
         <DataTable
+          caption="Budget scorecard revenue effects, 2027-28 to 2030-31, HM Treasury"
           columns={["Measure", "2027-28", "2028-29", "2029-30", "2030-31"]}
           rows={[
             data.revenue.savingsFurtherTwoPoints,

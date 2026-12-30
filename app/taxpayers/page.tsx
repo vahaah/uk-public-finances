@@ -159,6 +159,7 @@ export default async function TaxpayersPage() {
           })}
         </ul>
         <DataTable
+          caption={`Income taxpayers by highest rate paid, ${year}, HM Revenue & Customs`}
           columns={["Highest rate paid", "Taxpayers (thousands)", "Share"]}
           rows={payers.bands.map((band) => [
             bandLabel(band.name),

@@ -290,6 +290,7 @@ export default async function ForecastsPage() {
           </p>
           <Disclosure summary="Show table">
             <DataTable
+              caption={`Public sector net borrowing excluding public sector banks (J5II), ${fy} against ${lastFy ?? "the previous year"}, Office for National Statistics`}
               columns={["Month", `${fy}, £bn`, `${lastFy}, £bn`]}
               rows={fyData.months.map((row, index) => [formatMonth(row.period), formatBillions(roundBn(-row.cumulative / 1000)), lastYear[index] != null ? formatBillions(lastYear[index] ?? 0) : "—"])}
             />
@@ -317,6 +318,7 @@ export default async function ForecastsPage() {
             {series.slice(0, 4).map((item) => (
               <Disclosure key={item.name} summary={`Show table: ${item.name}`}>
                 <DataTable
+                  caption={`${item.name}, ${recentWindow(item.points)[0]?.year ?? ""} to ${recentWindow(item.points).at(-1)?.year ?? ""}, Office for Budget Responsibility`}
                   columns={["Financial year", "Outturn", "Forecast"]}
                   rows={recentWindow(item.points).map((point) => [
                     point.year,
