@@ -113,9 +113,15 @@ export function receiptsSentence(year: string, totalMillions: number): string {
   return `HMRC received ${formatGbpFromMillions(totalMillions)} in tax and National Insurance in ${year}.`;
 }
 
+export function receiptsMetaDescription(year: string, totalMillions: number): string {
+  return clampDescription(
+    `${receiptsSentence(year, totalMillions)} Cash collected by tax, including income tax, National Insurance, VAT and corporation tax.`,
+  );
+}
+
 export function receiptsCard(year: string, totalMillions: number, version: string): ShareCopy {
   const sentence = receiptsSentence(year, totalMillions);
-  return { kicker: "Receipts", title: `UK tax receipts, ${year}`, description: clampDescription(sentence), sentence, version };
+  return { kicker: "Receipts", title: `UK tax receipts, ${year}`, description: receiptsMetaDescription(year, totalMillions), sentence, version };
 }
 
 export function spendingSentence(year: string, servicesBn: number | null, totalManagedBn: number | null): string | null {
@@ -273,13 +279,21 @@ export function percentilesCard(year: string, median: number | null, top1: numbe
   };
 }
 
+export function taxpayersMetaDescription(millions: number, year: string, top1: number | null): string {
+  const people = millions.toLocaleString("en-GB", { maximumFractionDigits: 1 });
+  const share = top1 == null ? "" : ` The top 1% pay ${formatPercent(top1)} of income tax.`;
+  return clampDescription(
+    `How many UK income taxpayers? HMRC projects ${people} million in ${year}.${share} Counts by tax rate, from HMRC.`,
+  );
+}
+
 export function taxpayersCard(millions: number, year: string, top1: number | null, version: string): ShareCopy {
   const sentence = taxpayersSentence(millions, year, top1);
   const people = millions.toLocaleString("en-GB", { maximumFractionDigits: 1 });
   return {
     kicker: "Income tax",
     title: fitTitle(`${people} million UK income taxpayers`, "How many people pay UK income tax?"),
-    description: clampDescription(`How many UK income taxpayers? HMRC projects ${people} million in ${year}.`),
+    description: taxpayersMetaDescription(millions, year, top1),
     sentence,
     version,
   };

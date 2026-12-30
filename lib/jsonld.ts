@@ -89,6 +89,67 @@ export function datasetJsonLd(input: {
 /** The site's author. Matches the "Made by" credit in the footer. */
 export const AUTHOR_JSON_LD = { "@type": "Person", "@id": "https://vahaah.com/#person", name: AUTHOR.name, url: AUTHOR.url } as const;
 
+const OGL = "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/";
+
+/**
+ * Dataset markup for a past fiscal event. Historical Budgets are background
+ * for the forecast-versus-outturn figures, not schema.org Events.
+ */
+export function budgetEventDatasetJsonLd(input: {
+  path: string;
+  name: string;
+  description: string;
+  keywords: string[];
+  temporalCoverage: string;
+  dateModified: string | null;
+  eventName: string;
+  eventUrl: string | null;
+}) {
+  const url = `${SITE_URL}${input.path}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    "@id": `${url}#dataset`,
+    name: input.name,
+    description: input.description,
+    url,
+    inLanguage: "en-GB",
+    isAccessibleForFree: true,
+    keywords: input.keywords,
+    temporalCoverage: input.temporalCoverage,
+    spatialCoverage: UK_PLACE,
+    dateModified: input.dateModified ?? undefined,
+    creator: AUTHOR_JSON_LD,
+    publisher: AUTHOR_JSON_LD,
+    license: OGL,
+    isBasedOn: [
+      officialDataset({
+        name: "OBR public finances databank and historical forecasts database",
+        url: "https://obr.uk/data/",
+        publisher: "Office for Budget Responsibility",
+        licenceUrl: OGL,
+      }),
+      officialDataset({
+        name: "ONS public sector finances, J5II",
+        url: "https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance",
+        publisher: "Office for National Statistics",
+        licenceUrl: OGL,
+      }),
+    ],
+    about: {
+      "@type": "Thing",
+      name: input.eventName,
+      ...(input.eventUrl ? { url: input.eventUrl } : {}),
+    },
+    distribution: (["budgets-obr", "ons-psf"] as const).map((id) => ({
+      "@type": "DataDownload" as const,
+      encodingFormat: "application/json",
+      contentUrl: `${SITE_URL}/api/snapshots/${id}`,
+      license: OGL,
+    })),
+  };
+}
+
 export function articleJsonLd(input: { path: string; headline: string; description: string; datePublished: string; dateModified: string }) {
   const url = `${SITE_URL}${input.path}`;
   return {

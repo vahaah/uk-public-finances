@@ -49,6 +49,15 @@ export function formatRelease(iso: string | null): string {
   }).format(date);
 }
 
+/** Methodology copy for the latest ONS public sector finances release, from the snapshot. */
+export function onsReleaseSentence(releaseDate: string | null, nextRelease: string | null): string {
+  const published = releaseDate
+    ? `The latest public sector finances release was published on ${formatDateLong(releaseDate)}.`
+    : "The latest public sector finances release is not loaded.";
+  const next = nextRelease ? ` The series file names ${nextRelease} as the next release.` : " The series file does not name a next release.";
+  return `${published}${next}`;
+}
+
 export function formatDateLong(iso: string | null): string {
   if (!iso) return "Not available";
   const date = new Date(iso);

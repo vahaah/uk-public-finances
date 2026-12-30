@@ -23,10 +23,11 @@ import { loadRuleRegimes, loadSeedEvents, withSeedEvents } from "@/lib/budgets/s
 import { databankForecast } from "@/lib/budgets/year-ahead";
 import { seriesPoints, yearAheadComparisons, type YearAheadComparison } from "@/lib/budgets/view";
 import { formatBillions, formatDateLong, formatMillions, formatMonthYear, formatPercent } from "@/lib/format";
-import { AUTHOR_JSON_LD, officialDataset, UK_PLACE } from "@/lib/jsonld";
+import { budgetEventDatasetJsonLd } from "@/lib/jsonld";
 import { cardVersion, eventForecastSentence } from "@/lib/headlines";
 import { pageMeta } from "@/lib/meta";
 import { SITE_URL } from "@/lib/site";
+import { laterStamp } from "@/lib/sitemap-entries";
 import { readSnapshot, takeSnapshot } from "@/lib/store";
 
 export const revalidate = 3600;
@@ -110,14 +111,16 @@ function eventKeywords(event: FiscalEvent, label: string): string[] {
 
 function eventDescription(event: FiscalEvent, label: string, borrowing: YearAheadComparison | null | undefined): string {
   const popular = event.slug === "2022-09-growth-plan" ? " The September 2022 mini-budget." : "";
-  if (event.obrForecast === "no") return `${label}: the OBR did not publish a forecast.${popular}`;
+  if (event.obrForecast === "no") {
+    return `${label}: the Office for Budget Responsibility did not publish a forecast for this fiscal event, so there is no year-ahead comparison.${popular}`;
+  }
   if (!borrowing || borrowing.forecast == null) {
     return event.status === "pending"
-      ? `${label}: the OBR forecast for UK borrowing is still to come on this site.${popular}`
-      : `${label}: the OBR borrowing forecast and what the ONS later recorded.${popular}`;
+      ? `${label}: the OBR forecast for UK public sector net borrowing is still to come. Figures appear here once the OBR data files are available.${popular}`
+      : `${label}: the OBR borrowing forecast for the year ahead, and the outturn the Office for National Statistics later recorded.${popular}`;
   }
   if (borrowing.outturn == null || borrowing.difference == null) {
-    return `${label}: the OBR forecast borrowing of ${formatBillions(borrowing.forecast)} in ${borrowing.fy}.${popular}`;
+    return `${label}: the OBR forecast public sector net borrowing of ${formatBillions(borrowing.forecast)} in ${borrowing.fy}. The ONS outturn is shown once that year has ended.${popular}`;
   }
   const result =
     borrowing.direction === "matched"
@@ -150,7 +153,7 @@ export default async function BudgetEventPage({ params }: { params: Promise<{ sl
   return (
     <>
       <JsonLd data={breadcrumbJsonLd(label, `/budgets/${event.slug}`, [{ href: "/budgets", label: "Budgets" }])} />
-      <JsonLd data={eventJsonLd(event, label, borrowing)} />
+      <JsonLd data={eventJsonLd(event, label, borrowing, obr?.releaseDate ?? null, ons?.releaseDate ?? null)} />
       <Breadcrumb current={label} parents={[{ href: "/budgets", label: "Budgets" }]} />
       <PageIntro kicker="Budgets" title={eventHeading(event, label, borrowing)} lede={cite} />
       <CiteShare sentence={cite} citation={`${cite} Via budget.vahaah.com/budgets/${event.slug}.`} url={`${SITE_URL}/budgets/${event.slug}`} />
@@ -418,48 +421,23 @@ async function findEvent(slug: string): Promise<FiscalEvent | null> {
   return (await allEvents()).find((event) => event.slug === slug) ?? null;
 }
 
-function eventJsonLd(event: FiscalEvent, label: string, borrowing: YearAheadComparison | null | undefined) {
-  const url = `${SITE_URL}/budgets/${event.slug}`;
-  const description = eventDescription(event, label, borrowing);
-  return {
-    "@context": "https://schema.org",
-    "@type": "Dataset",
-    "@id": `${url}#dataset`,
+function eventJsonLd(
+  event: FiscalEvent,
+  label: string,
+  borrowing: YearAheadComparison | null | undefined,
+  obrRelease: string | null,
+  onsRelease: string | null,
+) {
+  return budgetEventDatasetJsonLd({
+    path: `/budgets/${event.slug}`,
     name: `OBR forecast and ONS outturn: ${label}`,
-    description,
-    url,
-    inLanguage: "en-GB",
-    isAccessibleForFree: true,
+    description: eventDescription(event, label, borrowing),
     keywords: eventKeywords(event, label),
     temporalCoverage: borrowing?.fy ?? yearAheadFy(event.date),
-    spatialCoverage: UK_PLACE,
-    creator: AUTHOR_JSON_LD,
-    publisher: AUTHOR_JSON_LD,
-    license: "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
-    isBasedOn: [
-      officialDataset({
-        name: "OBR public finances databank and historical forecasts database",
-        url: "https://obr.uk/data/",
-        publisher: "Office for Budget Responsibility",
-        licenceUrl: "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
-      }),
-      officialDataset({
-        name: "ONS public sector finances, J5II",
-        url: "https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance",
-        publisher: "Office for National Statistics",
-        licenceUrl: "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
-      }),
-    ],
-    about: {
-      "@type": "Event",
-      name: event.name,
-      startDate: event.date,
-      eventStatus: "https://schema.org/EventScheduled",
-      location: { "@type": "Place", name: "House of Commons, London" },
-      organizer: { "@type": "Organization", name: "HM Treasury", url: "https://www.gov.uk/government/organisations/hm-treasury" },
-      ...(event.govukPath ? { url: `https://www.gov.uk${event.govukPath}` } : {}),
-    },
-  };
+    dateModified: laterStamp(obrRelease, onsRelease),
+    eventName: event.name,
+    eventUrl: event.govukPath ? `https://www.gov.uk${event.govukPath}` : null,
+  });
 }
 
 /** This event's OBR forecast against the one before it: growth, inflation, borrowing and debt. */
