@@ -59,9 +59,10 @@ test.describe("chart surfaces", () => {
 test("percentile table is a named keyboard-scrollable region", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/taxpayers/percentiles", { waitUntil: "networkidle" });
-  const region = page.getByRole("region", { name: "Income breakpoints for UK income taxpayers" });
+  const caption = "Income breakpoints for UK income taxpayers, 1999\u201100 to 2026\u201127, HM Revenue & Customs";
+  const region = page.getByRole("region", { name: caption });
   await expect(region).toBeVisible();
   await expect(region).toHaveAttribute("tabindex", "0");
-  await expect(page.locator("table caption", { hasText: "Income breakpoints for UK income taxpayers" })).toHaveCount(1);
-  await expect(page.locator("table").filter({ has: page.locator("caption", { hasText: "Income breakpoints for UK income taxpayers" }) }).locator("th[scope='col']").first()).toBeVisible();
+  await expect(page.locator("table caption", { hasText: caption })).toHaveCount(1);
+  await expect(page.locator("table").filter({ has: page.locator("caption", { hasText: caption }) }).locator("th[scope='col']").first()).toBeVisible();
 });

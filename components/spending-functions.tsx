@@ -5,7 +5,7 @@ import { Suspense } from "react";
 
 import { SpendingVisuals } from "@/components/lazy-charts";
 import { WhenVisible } from "@/components/when-visible";
-import { formatBillions, formatPercent } from "@/lib/format";
+import { formatBillions, formatPercent, glueYears } from "@/lib/format";
 import type { PriceBundle } from "@/lib/prices";
 
 const SORTS = ["value-desc", "value-asc", "name-asc", "name-desc"] as const;
@@ -65,9 +65,9 @@ function SpendingFunctionsInner({ items, year, total, prices }: { items: Item[];
       <WhenVisible>
         <SpendingVisuals items={rows.filter((item) => item.value > 0)} year={year} prices={prices} keepOrder />
       </WhenVisible>
-      <div className="mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label={`Spending on services by function, ${year}`}>
+      <div className="mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label={glueYears(`Public sector spending on services by function, ${year}, HM Treasury`)}>
         <table className="w-full text-left font-sans text-sm tabular-nums">
-          <caption className="sr-only">{`Spending on services by function, ${year}`}</caption>
+          <caption className="sr-only">{glueYears(`Public sector spending on services by function, ${year}, HM Treasury`)}</caption>
           <thead>
             <tr>
               {header("name", "Function", false)}

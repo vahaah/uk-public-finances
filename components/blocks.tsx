@@ -246,10 +246,11 @@ export function DataTable({
   columns: string[];
   rows: (string | number)[][];
 }) {
+  const labelled = glueYears(caption);
   return (
-    <div className="mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label={caption}>
+    <div className="mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label={labelled}>
       <table className="w-full text-left font-sans text-sm tabular-nums">
-        <caption className="sr-only">{glueYears(caption)}</caption>
+        <caption className="sr-only">{labelled}</caption>
         <thead>
           <tr>
             {columns.map((column, index) => (
