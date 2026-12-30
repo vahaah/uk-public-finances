@@ -99,6 +99,7 @@ export function FiscalAnswerBoard({
             Complete financial years, summed from monthly ONS public sector net borrowing. The current year so far is in the figures above.
           </p>
           <DataTable
+            caption="Borrowing by financial year"
             columns={["Financial year", "Public sector net borrowing"]}
             rows={answers.borrowingByFinancialYear.map((row) => [row.year, formatYearAmount(row.millions)])}
           />

@@ -20,12 +20,12 @@ export default defineConfig({
   projects: [
     {
       name: "1280",
-      testIgnore: /layout-guard|axe/,
+      testIgnore: /layout-guard|axe|charts-a11y/,
       use: { viewport: { width: 1280, height: 900 } },
     },
     {
       name: "390",
-      testIgnore: /layout-guard|axe/,
+      testIgnore: /layout-guard|axe|charts-a11y/,
       use: { viewport: { width: 390, height: 844 } },
     },
     {
@@ -34,7 +34,7 @@ export default defineConfig({
     },
     {
       name: "a11y",
-      testMatch: /axe\.spec\.ts/,
+      testMatch: /axe\.spec\.ts|charts-a11y\.spec\.ts/,
       use: { viewport: { width: 1280, height: 900 } },
     },
   ],

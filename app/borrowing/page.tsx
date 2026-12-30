@@ -142,6 +142,7 @@ export default async function BorrowingPage() {
           ) : null}
           {fy ? (
             <DataTable
+              caption={`Borrowing so far in ${fy.year} against ${previousFinancialYear(fy.year)}`}
               columns={["Month", `${fy.year}, £bn`, `${previousFinancialYear(fy.year)}, £bn`]}
               rows={fy.months.map((row) => [
                 formatMonth(row.period),

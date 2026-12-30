@@ -20,7 +20,7 @@ export function WhenVisible({ children, minHeight = 256 }: { children: ReactNode
           observer.disconnect();
         }
       },
-      { rootMargin: "800px 0px" },
+      { rootMargin: "200px 0px" },
     );
     observer.observe(node);
     return () => observer.disconnect();

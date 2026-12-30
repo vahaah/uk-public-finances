@@ -106,6 +106,7 @@ export default async function EconomyForecastPage() {
           </div>
           <Disclosure summary="Show the forecast table">
             <DataTable
+              caption="OBR economy forecast"
               columns={["Year", "GDP growth", "CPI inflation", "Unemployment", "Borrowing"]}
               rows={central.gdp.map((point) => {
                 const cpi = central.cpi.find((item) => item.period === point.period)?.value;

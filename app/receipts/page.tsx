@@ -156,11 +156,13 @@ export default async function ReceiptsPage() {
           <ReceiptsChart taxes={annual.taxes} year={annual.year} prices={bundle} />
         </WhenVisible>
         <DataTable
+          caption={`Receipts by tax, ${annual.year}`}
           columns={["Tax", "£bn", "Share of total"]}
           rows={rows.slice(0, 10).map((tax) => [tax.name, receiptCell(tax.value), formatReceiptShare(tax.value, annual.total)])}
         />
         <Disclosure summary={`All ${rows.length} taxes`}>
           <DataTable
+            caption={`All HMRC taxes, ${annual.year}`}
             columns={["Tax", "£bn", "Share of total"]}
             rows={rows.map((tax) => [tax.name, receiptCell(tax.value), formatReceiptShare(tax.value, annual.total)])}
           />
@@ -227,6 +229,7 @@ export default async function ReceiptsPage() {
           <Disclosure summary="Show table">
             <p className="mt-2 text-xs text-neutral-700 dark:text-neutral-300">Last 18 months, £m. Source figures are £ million, so 75,778 is £75.8bn.</p>
             <DataTable
+              caption="Total HMRC receipts by month, last 18 months"
               columns={["Month", "£m"]}
               rows={monthly.slice(-18).map((row) => [formatMonth(row.period), row.total.toLocaleString("en-GB", { maximumFractionDigits: 0 })])}
             />

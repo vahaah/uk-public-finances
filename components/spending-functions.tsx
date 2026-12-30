@@ -65,8 +65,9 @@ function SpendingFunctionsInner({ items, year, total, prices }: { items: Item[];
       <WhenVisible>
         <SpendingVisuals items={rows.filter((item) => item.value > 0)} year={year} prices={prices} keepOrder />
       </WhenVisible>
-      <div className="mt-4 overflow-x-auto">
+      <div className="mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label={`Spending on services by function, ${year}`}>
         <table className="w-full text-left font-sans text-sm tabular-nums">
+          <caption className="sr-only">{`Spending on services by function, ${year}`}</caption>
           <thead>
             <tr>
               {header("name", "Function", false)}
@@ -79,14 +80,14 @@ function SpendingFunctionsInner({ items, year, total, prices }: { items: Item[];
           <tbody>
             {rows.map((item) => (
               <tr key={item.name} className="h-9 border-b border-neutral-200 dark:border-neutral-800">
-                <td className="pr-3">{cleanName(item.name)}</td>
+                <th scope="row" className="pr-3 text-left font-normal">{cleanName(item.name)}</th>
                 <td className="pr-3 text-right">{formatBillions(item.value)}</td>
                 <td className="pr-3 text-right">{total ? formatPercent((item.value / total) * 100) : "—"}</td>
               </tr>
             ))}
             {total ? (
               <tr className="h-9 border-b border-neutral-200 font-medium dark:border-neutral-800">
-                <td className="pr-3">Total</td>
+                <th scope="row" className="pr-3 text-left font-medium">Total</th>
                 <td className="pr-3 text-right">{formatBillions(total)}</td>
                 <td className="pr-3 text-right">{formatPercent(100)}</td>
               </tr>

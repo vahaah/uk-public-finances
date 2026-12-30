@@ -251,6 +251,7 @@ export default async function DebtPage() {
             }
           >
             <DataTable
+              caption="Gilts in issue by type"
               columns={["Measure", "£bn"]}
               rows={[
                 ["All gilts, nominal value including inflation uplift", formatBillions(portfolio.rawTotal / 1e6)],
@@ -259,6 +260,7 @@ export default async function DebtPage() {
               ]}
             />
             <DataTable
+              caption="Gilt portfolio measures"
               columns={["Measure", "Value"]}
               rows={[
                 ["Index-linked share of total", formatPercent(portfolio.indexLinkedShare * 100)],

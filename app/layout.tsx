@@ -6,6 +6,7 @@ import Script from "next/script";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 
 import { AgentBridge } from "@/components/agent-bridge";
+import { ChartSurfaceNames } from "@/components/chart-surface-names";
 import { ThemeScript } from "@/components/chrome";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -61,6 +62,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           </main>
           <SiteFooter />
           <AgentBridge />
+          <ChartSurfaceNames />
         </NuqsAdapter>
         {plausible ? (
           <>

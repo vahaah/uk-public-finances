@@ -155,9 +155,10 @@ export function ChartFrame({
   source: ReactNode;
   stale?: string | null;
 }) {
+  const headingId = id ? `${id}-title` : undefined;
   return (
     <section id={id} className={`scroll-mt-28 border border-neutral-200 p-6 dark:border-neutral-800 ${stale ? "border-l-2 border-l-amber-700" : ""}`}>
-      <h2 className="text-sm font-medium">{glueYears(title)}</h2>
+      <h2 id={headingId} className="text-sm font-medium">{glueYears(title)}</h2>
       {subtitle ? <p className="mt-1 text-sm text-neutral-800 dark:text-neutral-200">{glueYears(subtitle)}</p> : null}
       {stale ? <p className="mt-1 text-sm text-amber-800 dark:text-amber-300">Not updated · as of {stale}</p> : null}
       <div className="mt-3" data-ready="true">
@@ -236,15 +237,25 @@ export function trendWords(values: number[], format: (value: number) => string, 
   return `Trend over ${span}: ${direction}, from ${format(first)} to ${format(last)}.`;
 }
 
-export function DataTable({ columns, rows }: { columns: string[]; rows: (string | number)[][] }) {
+export function DataTable({
+  caption,
+  columns,
+  rows,
+}: {
+  caption: string;
+  columns: string[];
+  rows: (string | number)[][];
+}) {
   return (
-    <div className="mt-4 overflow-x-auto">
+    <div className="mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label={caption}>
       <table className="w-full text-left font-sans text-sm tabular-nums">
+        <caption className="sr-only">{glueYears(caption)}</caption>
         <thead>
           <tr>
             {columns.map((column, index) => (
               <th
                 key={column}
+                scope="col"
                 className={`h-9 border-b border-neutral-200 pr-3 text-xs font-medium text-neutral-900 dark:border-neutral-800 dark:text-neutral-100 ${index === 0 ? "" : "text-right"}`}
               >
                 {glueYears(column)}
@@ -255,11 +266,21 @@ export function DataTable({ columns, rows }: { columns: string[]; rows: (string 
         <tbody>
           {rows.map((row) => (
             <tr key={row.join("|")} className="h-9 border-b border-neutral-200 hover:bg-neutral-100 dark:border-neutral-800 dark:hover:bg-neutral-900">
-              {row.map((cell, index) => (
-                <td key={`${columns[index]}-${String(cell)}`} className={`pr-3 ${index === 0 ? "" : "text-right"}`}>
-                  {typeof cell === "string" ? glueYears(cell) : cell}
-                </td>
-              ))}
+              {row.map((cell, index) => {
+                const value = typeof cell === "string" ? glueYears(cell) : cell;
+                if (index === 0) {
+                  return (
+                    <th key={`${columns[index]}-${String(cell)}`} scope="row" className="pr-3 text-left font-normal">
+                      {value}
+                    </th>
+                  );
+                }
+                return (
+                  <td key={`${columns[index]}-${String(cell)}`} className="pr-3 text-right">
+                    {value}
+                  </td>
+                );
+              })}
             </tr>
           ))}
         </tbody>

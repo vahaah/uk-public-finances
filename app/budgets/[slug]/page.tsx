@@ -266,6 +266,7 @@ export default async function BudgetEventPage({ params }: { params: Promise<{ sl
             </p>
             {measures.length > 0 ? (
               <DataTable
+                caption="Largest policy measures"
                 columns={["Measure", "Category", `${measureYear}, £m`]}
                 rows={measures.map((row) => [row.name, measureHeadLabel(row.category), formatMillions(row.year3 ?? 0)])}
               />

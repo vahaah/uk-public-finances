@@ -290,6 +290,7 @@ export default async function ForecastsPage() {
           </p>
           <Disclosure summary="Show table">
             <DataTable
+              caption={`Borrowing so far in ${fy} against ${lastFy}`}
               columns={["Month", `${fy}, £bn`, `${lastFy}, £bn`]}
               rows={fyData.months.map((row, index) => [formatMonth(row.period), formatBillions(roundBn(-row.cumulative / 1000)), lastYear[index] != null ? formatBillions(lastYear[index] ?? 0) : "—"])}
             />
@@ -317,6 +318,7 @@ export default async function ForecastsPage() {
             {series.slice(0, 4).map((item) => (
               <Disclosure key={item.name} summary={`Show table: ${item.name}`}>
                 <DataTable
+                  caption={item.name}
                   columns={["Financial year", "Outturn", "Forecast"]}
                   rows={recentWindow(item.points).map((point) => [
                     point.year,
