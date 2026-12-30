@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { lastObservationByMonth } from "@/lib/chart-time";
 import { indexNowUrls } from "@/lib/indexnow";
-import { articleJsonLd, breadcrumbJsonLd, datasetJsonLd, officialDataset } from "@/lib/jsonld";
+import { articleJsonLd, breadcrumbJsonLd, budgetEventDatasetJsonLd, datasetJsonLd, officialDataset } from "@/lib/jsonld";
 import { DESCRIPTION_MAX, PAGE_COPY, TITLE_SUFFIX, TITLE_TAG_MAX, clampDescription, clampTitle } from "@/lib/page-copy";
 import { NOINDEX_PATHS, buildSitemapEntries, laterStamp, outturnSettledAt } from "@/lib/sitemap-entries";
 import robots from "@/app/robots";
@@ -51,6 +51,33 @@ describe("dataset JSON-LD", () => {
     const official = officialDataset(source);
     expect(official.datePublished).toBe("2026-11-20");
     expect(official.creator.name).toBe("Office for National Statistics");
+  });
+
+  it("marks a budget event as a Dataset with Thing, distribution and dateModified", () => {
+    const data = budgetEventDatasetJsonLd({
+      path: "/budgets/2026-10-budget",
+      name: "OBR forecast and ONS outturn: Budget 2026",
+      description: "Budget 2026 forecast.",
+      keywords: ["Budget 2026"],
+      temporalCoverage: "2027-28",
+      dateModified: "2026-10-28T00:00:00.000Z",
+      eventName: "Budget 2026",
+      eventUrl: "https://www.gov.uk/government/publications/budget-2026-document",
+    });
+    const encoded = JSON.stringify(data);
+    expect(data["@type"]).toBe("Dataset");
+    expect(data.about).toEqual({
+      "@type": "Thing",
+      name: "Budget 2026",
+      url: "https://www.gov.uk/government/publications/budget-2026-document",
+    });
+    expect(encoded).not.toContain("EventScheduled");
+    expect(encoded).not.toContain('"@type":"Event"');
+    expect(data.dateModified).toBe("2026-10-28T00:00:00.000Z");
+    expect(data.distribution.map((item) => item.contentUrl)).toEqual([
+      "https://budget.vahaah.com/api/snapshots/budgets-obr",
+      "https://budget.vahaah.com/api/snapshots/ons-psf",
+    ]);
   });
 });
 
@@ -155,6 +182,7 @@ describe("IndexNow targets", () => {
     const urls = indexNowUrls("ons-psf", events, "/budgets/2026-10-budget/explained");
     expect(urls).toContain("https://budget.vahaah.com/");
     expect(urls).toContain("https://budget.vahaah.com/borrowing");
+    expect(urls).toContain("https://budget.vahaah.com/methodology");
     expect(urls).toContain("https://budget.vahaah.com/budgets/2026-10-budget");
     expect(urls.join(" ")).not.toContain("/api");
     expect(urls.join(" ")).not.toContain("/data-health");

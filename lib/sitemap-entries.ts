@@ -105,7 +105,7 @@ export function buildSitemapEntries(input: SitemapDates): SitemapEntry[] {
     { path: "/old-money", lastModified: prices },
     { path: "/calendar", lastModified: latest(ons, input.staticDate) },
     { path: "/records", lastModified: latest(ons, hmrc) },
-    { path: "/methodology", lastModified: input.staticDate },
+    { path: "/methodology", lastModified: ons },
     { path: "/data-sources", lastModified: input.staticDate },
     { path: "/glossary", lastModified: input.staticDate },
     { path: "/faq", lastModified: latest(input.staticDate, ons, hmrc, databank) },

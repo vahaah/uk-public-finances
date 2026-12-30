@@ -1,8 +1,10 @@
 import Link from "next/link";
 
 import { Breadcrumb, JsonLd, PageIntro, breadcrumbJsonLd } from "@/components/blocks";
+import { onsReleaseSentence } from "@/lib/format";
 import { pageMeta } from "@/lib/meta";
 import { DERIVED_LICENCE, DERIVED_LICENCE_URL } from "@/lib/site";
+import { readSnapshot, takeSnapshot } from "@/lib/store";
 
 export const metadata = pageMeta({
   title: "Methodology: how the figures are collected",
@@ -23,7 +25,8 @@ const SECTIONS = [
   ["licence", "Licence"],
 ] as const;
 
-export default function MethodologyPage() {
+export default async function MethodologyPage() {
+  const ons = takeSnapshot("ons-psf", (await readSnapshot("ons-psf")).snapshot);
   return (
     <>
       <JsonLd data={breadcrumbJsonLd("Methodology", "/methodology")} />
@@ -48,7 +51,7 @@ export default function MethodologyPage() {
         <section id="when">
           <h2 className="text-base font-medium text-neutral-950 dark:text-white">When figures update</h2>
           <p className="mt-2">
-            The Office for National Statistics usually publishes public sector finances in the third or fourth week of each month. This site checks for that release each morning around 07:05 UK time in that window, and checks every source once a day around 07:30 UK time. The September 2026 release was published on 21 October 2026. The series file names 20 November 2026 as the next release.
+            The Office for National Statistics usually publishes public sector finances in the third or fourth week of each month. This site checks for that release each morning around 07:05 UK time in that window, and checks every source once a day around 07:30 UK time. {onsReleaseSentence(ons?.releaseDate ?? null, ons?.nextRelease ?? null)}
           </p>
         </section>
         <section id="checks">

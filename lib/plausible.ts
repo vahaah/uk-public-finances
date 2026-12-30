@@ -8,8 +8,8 @@
  * (the script also falls back to its own origin + `/api/event`).
  *
  * Tags render only when `VERCEL_ENV === "production"`. Preview and local
- * builds omit them so they do not write stats. There is no Content-Security-Policy
- * in this app; the proxy keeps both requests same-origin if one is added later.
+ * builds omit them so they do not write stats. The proxy keeps both requests
+ * same-origin so Content-Security-Policy can use script-src and connect-src 'self'.
  * Vercel rewrites forward the visitor IP in `X-Forwarded-For`, which Plausible
  * needs for location and bot filtering. `/api/event` overrides `Cookie` to empty
  * before that forward (a deleted header is not an override).

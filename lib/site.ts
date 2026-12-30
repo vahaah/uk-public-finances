@@ -11,6 +11,10 @@ export const USER_AGENT = "Budget/0.1 (+https://budget.vahaah.com)";
 export const DERIVED_LICENCE = "CC BY 4.0";
 export const DERIVED_LICENCE_URL = "https://creativecommons.org/licenses/by/4.0/";
 
+/** Public correction route. No personal email address. */
+export const FEEDBACK_URL = "https://github.com/vahaah/uk-public-finances/issues/new";
+export const FEEDBACK_LABEL = "Report a data issue or correction";
+
 export const NAV = [
   { href: "/", label: "Overview" },
   { href: "/receipts", label: "Tax and receipts" },
@@ -60,6 +64,7 @@ export const REVALIDATE_PATHS = [
   "/taxes/april-2027",
   "/records",
   "/faq",
+  "/methodology",
   "/data-sources",
   "/data-health",
   "/llms.txt",
@@ -127,7 +132,7 @@ export const SOURCES: Record<SourceId, SourceMeta> = {
     title: "Bank Rate and 10-year nominal par gilt yield",
     publisher: "Bank of England",
     licence: "Bank of England terms of use",
-    licenceUrl: "https://www.bankofengland.co.uk/legal/terms-and-conditions",
+    licenceUrl: "https://www.bankofengland.co.uk/legal",
     page: "https://www.bankofengland.co.uk/boeapps/database/",
     staleAfterMs: 5 * 24 * 60 * 60 * 1000,
   },

@@ -2,7 +2,7 @@ import { Breadcrumb, JsonLd, PageIntro, breadcrumbJsonLd } from "@/components/bl
 import { pageMeta } from "@/lib/meta";
 import { PAGE_COPY } from "@/lib/page-copy";
 import { SOURCE_IDS } from "@/lib/schema";
-import { DERIVED_LICENCE, DERIVED_LICENCE_URL, SOURCES } from "@/lib/site";
+import { DERIVED_LICENCE, DERIVED_LICENCE_URL, FEEDBACK_LABEL, FEEDBACK_URL, SOURCES } from "@/lib/site";
 
 export const metadata = pageMeta({
   title: PAGE_COPY.dataSources.title,
@@ -29,7 +29,11 @@ export default function DataSourcesPage() {
         <a className="underline decoration-neutral-500 underline-offset-4" href="/methodology">
           Methodology
         </a>{" "}
-        for how files are checked.
+        for how files are checked.{" "}
+        <a className="underline decoration-neutral-500 underline-offset-4" href={FEEDBACK_URL}>
+          {FEEDBACK_LABEL}
+        </a>
+        .
       </p>
       <div className="space-y-6">
         {publishers(SOURCE_IDS).map((group) => (

@@ -14,3 +14,23 @@ export function formatUnit(value: number | null | undefined, unit: Unit): string
   return `${sign}${abs.toFixed(decimals)}%`;
 }
 
+/** True when a unit suffix is repeated, such as "of GDP of GDP" or "bn bn". */
+export function hasDuplicateUnitSuffix(text: string): boolean {
+  return /(?:% of GDP|pp of GDP|of GDP|£[\d,.]+bn)\s+(?:of GDP|bn)\b/.test(text);
+}
+
+/** Screen-reader takeaway for the debt forecast-versus-outturn chart. `formatUnit(..., "pctGdp")` already includes "of GDP". */
+export function debtVsOutturnTakeaway(input: {
+  period: string;
+  outturn: number | null | undefined;
+  vintage: string;
+  forecast: number | null | undefined;
+  gap: number | null;
+}): string {
+  const gapText =
+    input.gap != null && input.gap !== 0
+      ? `, an ${input.gap < 0 ? "over" : "under"}-forecast of ${Math.abs(input.gap).toFixed(1)} percentage points`
+      : "";
+  return `For ${input.period}, debt was ${formatUnit(input.outturn, "pctGdp")}. The ${input.vintage} forecast was ${formatUnit(input.forecast, "pctGdp")}${gapText}.`;
+}
+
